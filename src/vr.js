@@ -37,7 +37,7 @@ function textura(w, h, pintar) {
 const mancha = (paradas) => textura(256, 256, (g, w) => {
   const d = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); paradas.forEach(([p, c]) => d.addColorStop(p, c)); g.fillStyle = d; g.fillRect(0, 0, w, w);
 });
-vr.cristal = cristal; vr.mezcla = Mundo.mezcla; Patas.avisarAlEscapar(Publico.reirse);
+vr.cristal = cristal; vr.mezcla = Mundo.mezcla; Patas.avisarAlEscapar(Publico.reirse); Patas.avisarPortero(Publico.portear); vr.mezclado = Publico.resolver;
 
 // Sombras redondas debajo de cada bola
 const N_SOM = 16, sombras = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),

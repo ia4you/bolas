@@ -28,12 +28,30 @@ const CANSADA = ['Uf… me rindo.', '¡Ya no puedo más!', 'Vale… tú ganas.']
 const huyen = () => J.state === 'playing' && !J.reduceMotion && J.mode !== 'respiro' && !J.settings.calm;
 let callaHasta = 0, tregua = 0, cogidas = 0;
 export let alEscapar = null;
+let portero = null;
+export function avisarPortero(f) { portero = f; } // f(bola) → 'para', 'falla' o nada
 export function avisarAlEscapar(f) { alEscapar = f; }
 function decir(b, lista, t, prob) {
   if (t < callaHasta || !lista.length || Math.random() > prob || J.bubbleList.some((x) => x.ball === b)) return;
   callaHasta = t + 5; J.say(b, lista[Math.floor(Math.random() * lista.length)], 2200);
 }
 
+// La ha parado un portero: la sujeta un momento y te la lanza de vuelta, ya cansada
+const SUJETA = 0.55, VUELO = 0.75;
+function volar(b, u, e, dt) {
+  const w = e.vuelo; w.t += dt;
+  const q = Math.max(0, Math.min(1, (w.t - SUJETA) / VUELO)), k = Math.min(1, w.t / 0.2);
+  const bx = w.x / w.r * (BORDE + 0.1 * k), bz = w.z / w.r * (BORDE + 0.1 * k); // en sus manos, en el borde
+  if (!w.cae) { // cae delante de ti, en el hueco más libre
+    const libre = ([x, z]) => Math.min(9, ...J.balls.filter((o) => o !== b).map((o) => Math.hypot(o.position.x - x, o.position.z - z)));
+    w.cae = [[1.4, 3.1], [0, 3.6], [2.6, 2.6], [-1.4, 3.1], [-2.6, 2.6], [0, 2.4]].map(([x, z]) => [x * Math.sign(w.x || 1), z]).reduce((m, c) => (libre(c) > libre(m) + 0.3 ? c : m));
+  }
+  const [fx, fz] = w.cae;
+  e.x = (w.x + (bx - w.x) * k) * (1 - q) + fx * q - u.casaX; e.z = (w.z + (bz - w.z) * k) * (1 - q) + fz * q - u.casaZ;
+  w.alto = 0.45 * k * (1 - q) + 2.2 * 4 * q * (1 - q);
+  if (q > 0 && !w.lanzada) { w.lanzada = true; J.sfx.pick(); }
+  if (q >= 1) { e.vuelo = null; e.cansada = u.ahora + 2.6; e.aire = 0; J.sfx.drop(); }
+}
 const p = new THREE.Vector3(), dir = new THREE.Vector3(), o = new THREE.Object3D(), cad = new THREE.Vector3(), pie = new THREE.Vector3(), ARRIBA = new THREE.Vector3(0, 1, 0), col = new THREE.Color();
 export function mover(dt, t, manos, visible) {
   zapatos.visible = piernas.visible = visible;
@@ -54,11 +72,13 @@ export function mover(dt, t, manos, visible) {
   }
   let n = 0;
   J.balls.forEach((b) => {
-    const u = b.userData, g = GENIO[u.char.name] || GENIO.Pepa;
+    const u = b.userData; u.ahora = t; const g = GENIO[u.char.name] || GENIO.Pepa;
     const e = u.patas ||= { x: 0, z: 0, vx: 0, vz: 0, aire: 1, cansada: 0, corre: false, fase: Math.random() * 6, rumbo: 0, bote: 0, ladeo: 0, ax: b.position.x, az: b.position.z };
     const mano = J.enMano.has(b), amenaza = !mano && !u.talk && miedo.get(b);
     let vx = 0, vz = 0;
-    if (mano) { e.x = e.z = e.vx = e.vz = 0; e.corre = false; e.cansada = 0; e.aire = 1; }
+    if (e.vuelo && !mano) volar(b, u, e, dt);
+    if (mano) { e.vuelo = null; e.x = e.z = e.vx = e.vz = 0; e.corre = false; e.cansada = 0; e.aire = 1; }
+    else if (e.vuelo) { e.corre = true; e.huye = true; }
     else if (amenaza && t > e.cansada && e.aire > 0) {
       if (!e.corre) { e.corre = true; e.huye = g.v > 0; e.lado = Math.random() < 0.5 ? -1 : 1; if (g.v > 4 && !g.hacia) { J.sfx.shy(); alEscapar?.(); } decir(b, g.di, t, 0.45); }
       let dx = b.position.x - amenaza.x, dz = b.position.z - amenaza.z, l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
@@ -69,13 +89,18 @@ export function mover(dt, t, manos, visible) {
       if (fuera > 0) { const nx = b.position.x / r, nz = b.position.z / r, sale = ex * nx + ez * nz; if (sale > 0) { ex -= nx * sale * fuera; ez -= nz * sale * fuera; } ex += -nz * e.lado * fuera; ez += nx * e.lado * fuera; }
       l = Math.hypot(ex, ez) || 1; const v = g.v * (0.75 + 0.45 * e.aire); vx = ex / l * v; vz = ez / l * v; // al principio sale disparada
       e.aire -= dt / g.d;
+      if (g.v > 0 && r > 3.3) { // hay quien hace de portero en el borde
+        const q = portero?.(b);
+        if (q === 'para') { e.vuelo = { t: 0, x: b.position.x, z: b.position.z, r }; vx = vz = 0; }
+        else if (q === 'falla') e.aire = Math.min(1, e.aire + 0.5); // se le cuela y sigue corriendo
+      }
       if (e.aire <= 0) { e.cansada = t + 2.8; e.corre = false; if (g.v > 4) decir(b, CANSADA, t, 0.5); }
     } else {
       e.corre = false; if (!amenaza) e.aire = Math.min(1, e.aire + dt / 3);
       if (!amenaza && t > e.cansada) { const l = Math.hypot(e.x, e.z), v = Math.min(1.8, l * 1.5); if (l > 0.02) { vx = -e.x / l * v; vz = -e.z / l * v; } } // vuelve andando a su sitio
     }
     const k = Math.min(1, dt * 11); e.vx += (vx - e.vx) * k; e.vz += (vz - e.vz) * k;
-    if (!mano) { // sin pisar a las demás ni a la del centro
+    if (!mano && !e.vuelo) { // sin pisar a las demás ni a la del centro
       const choca = (x, z, min) => { const dx = b.position.x - x, dz = b.position.z - z, d = Math.hypot(dx, dz); if (d < min && d > 0.01) { e.x += dx / d * (min - d) * Math.min(1, dt * 22); e.z += dz / d * (min - d) * Math.min(1, dt * 22); } };
       if (Math.hypot(e.x, e.z) > 0.05) { J.balls.forEach((c) => { if (c !== b && !J.enMano.has(c)) choca(c.position.x, c.position.z, R * 1.98); }); choca(0, 0, CR + R + 0.1); }
       e.x += e.vx * dt; e.z += e.vz * dt;
@@ -88,7 +113,7 @@ export function mover(dt, t, manos, visible) {
     e.fase += dt * (vuela ? 11 : 2 + e.v * 3.2) * (e.v > 0.12 || vuela ? 1 : 0);
     let meta = e.v > 0.9 ? Math.atan2(mx, mz) : Math.atan2(J.cabezaMesa.x - b.position.x, J.cabezaMesa.z - b.position.z);
     e.rumbo += Math.atan2(Math.sin(meta - e.rumbo), Math.cos(meta - e.rumbo)) * Math.min(1, dt * 9);
-    e.bote = vuela ? 0 : Math.abs(Math.sin(e.fase)) * 0.16 * rapido - (t < e.cansada ? 0.12 + 0.05 * Math.sin(t * 12) : 0); // cansada: se agacha y jadea
+    e.bote = e.vuelo ? e.vuelo.alto : vuela ? 0 : Math.abs(Math.sin(e.fase)) * 0.16 * rapido - (t < e.cansada ? 0.12 + 0.05 * Math.sin(t * 12) : 0); // cansada: se agacha y jadea
     e.ladeo = vuela || J.reduceMotion ? 0 : Math.sin(e.fase) * (0.05 + 0.1 * rapido) * Math.min(1, e.v * 2);
     if (n >= MAX) return;
     const s = Math.sin(e.rumbo), c = Math.cos(e.rumbo), suelo = vuela ? b.position.y - R - PATAS * 0.95 : 0;

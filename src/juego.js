@@ -2456,6 +2456,7 @@ function vrSoltar(b, toque, cancelar) {
     enMano.forEach((x) => { x.userData.dragPos = null; });
     enMano.clear(); drag = null; over = null; lastOver = null;
     combine(a, c);
+    vr.mezclado?.(a, c, state === 'won' || a.userData.react?.type === 'win', a.userData.react?.pending);
     return true;
   }
   enMano.delete(b); b.userData.dragPos = null;
