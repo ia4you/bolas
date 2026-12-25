@@ -5,14 +5,15 @@ export function arrancar() {
   const c = a.createDynamicsCompressor(); c.threshold.value = -14; c.ratio.value = 5; c.connect(a.destination); salida = a.createGain(); salida.gain.value = 0.7; salida.connect(c); base = a.createGain(); base.gain.value = 0.62; base.connect(c);
   ruidoBuf = a.createBuffer(1, a.sampleRate, a.sampleRate); const d = ruidoBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
 }
+export const audio = () => a && a.state === 'running' && { t: a.currentTime, salida, base };
 export const pausar = (si) => { if (a) si ? a.suspend() : a.resume(); };
 export function volumenMusica(v) { if (a) base.gain.setTargetAtTime(v, a.currentTime, 0.1); }
-function tono(d, f0, f1, cuando, dur, vol, tipo = 'sine', corte = 0) {
+export function tono(d, f0, f1, cuando, dur, vol, tipo = 'sine', corte = 0) {
   const o = a.createOscillator(), g = a.createGain(); o.type = tipo; o.frequency.setValueAtTime(f0, cuando); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), cuando + dur);
   g.gain.setValueAtTime(0.0001, cuando); g.gain.linearRampToValueAtTime(vol, cuando + Math.min(0.012, dur / 4)); g.gain.exponentialRampToValueAtTime(0.0001, cuando + dur);
   if (corte) { const f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = corte; o.connect(f).connect(g); } else o.connect(g); g.connect(d); o.start(cuando); o.stop(cuando + dur + 0.02);
 }
-function soplo(d, cuando, dur, vol, tipo, f0, f1 = f0, Q = 0.8) {
+export function soplo(d, cuando, dur, vol, tipo, f0, f1 = f0, Q = 0.8) {
   const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = ruidoBuf; f.type = tipo; f.Q.value = Q; f.frequency.setValueAtTime(f0, cuando); f.frequency.exponentialRampToValueAtTime(f1, cuando + dur);
   g.gain.setValueAtTime(vol, cuando); g.gain.exponentialRampToValueAtTime(0.0001, cuando + dur); s.connect(f).connect(g).connect(d); s.start(cuando, Math.random() * 0.5); s.stop(cuando + dur + 0.02);
 }

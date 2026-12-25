@@ -31,6 +31,14 @@ Una clase de ejercicio de 5, 10 o 15 minutos: bolas que se golpean al ritmo, tro
 - `src/fitness/main.js`: los guantes, los golpes, el menú y Bruno, el entrenador.
 - `src/fitness/musica.js`: la música y los sonidos, fabricados al momento.
 
+## Universo Turel (`/turel/`)
+
+Una aventura espacial propia: la Gran Bola y el Capitán Sombra roban los colores de los planetas y tú los recuperas.
+
+- `src/turel/main.js`: el menú, las manos y el paso de las misiones.
+- `src/turel/base.js`: el cielo, el planeta, los disparos, la pintura y los carteles que comparten las misiones.
+- `src/turel/duelo.js`: el duelo. Dificultad en `REGLAS`. `pincel.js`: el pincel de luz. `sonido.js`: música y sonidos, fabricados al momento.
+
 `npm install` y `npm run build` dejan la web lista en `dist/`.
 
 ## Publicar con Dokploy

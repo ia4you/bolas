@@ -1,0 +1,3 @@
+#portada{background:linear-gradient(#10143000 18%,#101430ee 64%)}
+#levanta{position:fixed;left:max(20px,env(safe-area-inset-left));bottom:max(24px,env(safe-area-inset-bottom));padding:24px;background:#ffc93d;color:#141a36;font-size:20px;touch-action:none;user-select:none;-webkit-user-select:none}
+#salir,#pausa{touch-action:manipulation}
