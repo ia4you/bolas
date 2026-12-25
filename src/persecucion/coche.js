@@ -41,13 +41,13 @@ export function girarVolante(a, hundido, avisa) { rueda.rotation.z = -a; botonRe
 
 // ---------- Marcador ----------
 const marcador = rotulo(768, 200, 0.5); marcador.malla.position.set(0.12, 1.155, -0.02); marcador.malla.rotation.x = -0.32; marcador.malla.material.transparent = false; coche.add(marcador.malla);
-export function marcar({ puntos, tiempo, total, cogidas, nivel, red }) {
-  marcador.escribir([puntos, tiempo, cogidas.join(), nivel, Math.round(red * 8)].join('|'), (g, w, h) => {
+export function marcar({ puntos, tiempo, total, cogidas, nivel, red, kmh }) {
+  marcador.escribir([puntos, tiempo, cogidas.join(), nivel, Math.round(red * 8), kmh].join('|'), (g, w, h) => {
     g.fillStyle = '#0c1420'; g.fillRect(0, 0, w, h); g.textBaseline = 'alphabetic'; g.textAlign = 'left'; g.fillStyle = '#8fa8c6'; g.font = `700 30px ${LETRA}`; g.fillText('Nivel ' + nivel, 28, 46); g.fillText('Puntos', 228, 46); g.fillText('Tiempo', 420, 46); g.fillText('Red', 610, 46);
     g.fillStyle = '#fff'; g.font = `800 66px ${LETRA}`; g.fillText(puntos, 226, 110); g.fillStyle = tiempo <= 15 ? '#ff7a6b' : '#fff'; g.fillText(`${Math.floor(tiempo / 60)}:${String(tiempo % 60).padStart(2, '0')}`, 418, 110);
     g.fillStyle = '#26364d'; g.beginPath(); g.roundRect(610, 74, 130, 34, 17); g.fill(); g.fillStyle = red >= 1 ? '#5fe08a' : '#ffcf3f'; g.beginPath(); g.roundRect(610, 74, Math.max(34, 130 * red), 34, 17); g.fill();
     for (let i = 0; i < total; i++) { g.beginPath(); g.arc(52 + i * 58, 154, 21, 0, 7); g.fillStyle = cogidas[i] || '#26364d'; g.fill(); }
-    g.fillStyle = '#8fa8c6'; g.font = `700 28px ${LETRA}`; g.fillText(cogidas.length === total ? '¡Todas atrapadas!' : `${total - cogidas.length} por atrapar`, 52 + total * 58, 164);
+    g.fillStyle = '#8fa8c6'; g.font = `700 28px ${LETRA}`; g.fillText(cogidas.length === total ? '¡Todas atrapadas!' : `${total - cogidas.length} por atrapar`, 52 + total * 58, 164); g.textAlign = 'right'; g.fillStyle = '#fff'; g.font = `800 44px ${LETRA}`; g.fillText(kmh, 660, 170); g.fillStyle = '#8fa8c6'; g.font = `700 28px ${LETRA}`; g.fillText('km/h', 740, 169); g.textAlign = 'left';
   });
 }
 // Las que ya has cogido, en fila sobre el salpicadero
