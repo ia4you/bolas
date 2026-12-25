@@ -37,6 +37,7 @@ Una aventura espacial propia: la Gran Bola y el Capitán Sombra roban los colore
 
 - `src/turel/main.js`: el menú, las manos y el paso de las misiones.
 - `src/turel/base.js`: el cielo, el planeta, los disparos, la pintura y los carteles que comparten las misiones.
+- `src/turel/naves.js`: la batalla: la cabina con dos palancas, las naves, los aros, las piedras y la Gran Bola. Dificultad en `REGLAS`.
 - `src/turel/duelo.js`: el duelo. Dificultad en `REGLAS`. `pincel.js`: el pincel de luz. `sonido.js`: música y sonidos, fabricados al momento.
 
 `npm install` y `npm run build` dejan la web lista en `dist/`.

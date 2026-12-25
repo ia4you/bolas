@@ -12,14 +12,15 @@
 <div id="escena"></div>
 <main id="portada">
   <h1>Universo Turel</h1>
-  <p>La Gran Bola y el Capitán Sombra se han llevado los colores del planeta. Para sus disparos con tu pincel de luz, devuélveselos y levanta bolas malas sin tocarlas.</p>
+  <p>La Gran Bola y el Capitán Sombra se han llevado los colores del planeta. Pilota tu nave contra ella y, cuando la venzas, entra a por el Capitán con tu pincel de luz.</p>
   <div class="ajustes">
+    <fieldset><legend>Misión</legend><button data-op="mision:naves">1. La batalla</button><button data-op="mision:duelo">2. El duelo</button></fieldset>
     <fieldset><legend>Dificultad</legend><button data-op="nivel:suave">Suave</button><button data-op="nivel:media">Media</button><button data-op="nivel:fuerte">Fuerte</button></fieldset>
-    <fieldset><legend>Mano del pincel</legend><button data-op="mano:izquierda">Izquierda</button><button data-op="mano:derecha">Derecha</button></fieldset>
+    <fieldset id="manopincel"><legend>Mano del pincel</legend><button data-op="mano:izquierda">Izquierda</button><button data-op="mano:derecha">Derecha</button></fieldset>
   </div>
   <div class="fila"><button class="si" id="gafas" hidden>Entrar con las gafas</button><button id="aqui">Jugar aquí</button><a href="/">Mezcla Oculta</a></div>
   <p class="nota">Con las gafas, deja unos 2 metros libres a tu alrededor: vas a mover los brazos. Para si te mareas.</p>
-  <p id="sin" hidden>Está hecho para las gafas: abre esta página en su navegador. Aquí puedes probarlo moviendo el pincel con el dedo o el ratón.</p>
+  <p id="sin" hidden>Está hecho para las gafas: abre esta página en su navegador. Aquí puedes probarlo con el dedo o el ratón.</p>
   <p id="record"></p>
 </main>
 <div id="mandos"><button id="salir">Salir</button><button id="pausa">Pausa</button><button id="levanta">Levantar</button></div>

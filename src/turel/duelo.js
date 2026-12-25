@@ -61,7 +61,7 @@ export const j = { estado: 'fuera' }; let R = REGLAS.suave, cola = [];
 const mano = (cual) => yo.manos[(j.diestra ? 1 : 0) ^ (cual ? 1 : 0)]; // 0: la del pincel; 1: la que levanta
 export function empezar(nivel, diestra) {
   R = REGLAS[nivel]; vaciar(); Object.assign(j, { nivel, diestra, estado: 'juega', ola: -1, espera: 2.2, vidas: R.vidas, puntos: 0, racha: 0, mejor: 0, devueltos: 0, tocado: 0, cadencia: 1.5, salen: 0, visto: {}, carga: 1, agarrada: null, aguanta: 0, corta: 0, total: R.n.reduce((a, b) => a + b, 0) + R.jefe * 1.5, hecho: 0, invulnerable: 0, animos: 0, t: 0 });
-  grupo.visible = B.pompon.visible = true; pincel.ver(true); B.planeta.g.position.set(-14, 13, -120); B.planeta.g.scale.setScalar(27); B.planeta.color = 0; B.pompon.casa.set(-1.45, 1.75, -2.6); B.decir('¡Ya estamos dentro! Recupera los colores', 3, 4);
+  grupo.visible = B.pompon.visible = true; B.pompon.scale.setScalar(1); pincel.ver(true); B.planeta.g.position.set(-14, 13, -120); B.planeta.g.scale.setScalar(27); B.planeta.color = 0; B.pompon.casa.set(-1.45, 1.75, -2.6); B.decir('¡Ya estamos dentro! Recupera los colores', 3, 4);
 }
 export function vaciar() { malas.forEach(quitar); malas = []; cola = []; capitan.g.visible = capitan.activo = false; capitan.pincel.ver(false); marca.g.visible = false; aros.forEach((a) => { a.visible = false; }); elegida.visible = palma.visible = false; B.limpiar(); }
 export function salir() { vaciar(); j.estado = 'fuera'; grupo.visible = false; pincel.ver(false); }
