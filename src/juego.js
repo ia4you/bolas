@@ -511,6 +511,8 @@ function updateDeco(dt, t) {
 const R = 0.62, LIFT = 0.8;
 const VR_ESCALA = 0.05 / R;            // en VR cada bola mide 10 cm
 const VR_MESA = 5.65;                  // y la mesa llega hasta la guirnalda de luces
+const PATAS = 0.3;                     // lo que levantan las patitas a cada bola
+const cabezaMesa = new THREE.Vector3(); // la cabeza de quien juega, medida sobre la mesa
 const borde = () => (vr.on ? VR_MESA - R - 0.1 : 7.8);
 const geo = new THREE.SphereGeometry(R, 44, 30);
 const WHITE = new THREE.Color(0xf4f6f8);
@@ -1194,6 +1196,7 @@ function openMenu() {
 function play() {
   $('#intro').hidden = true; $('#endBox').hidden = true;
   state = 'playing';
+  if (vr.on && timeLimit) { timeLimit += count * 2; timeLeft = timeLimit; } // en VR hay que perseguirlas: un poco más de tiempo
   saveGame(level);
   updateStats();
   $('#notebook').hidden = !(mode === 'deduccion' && nbOpen);
@@ -1855,12 +1858,12 @@ function kikoAsk() {
   sfx.kiko(lie);
   updateStats();
 }
-function say(ball, text) {
+function say(ball, text, ms) {
   bubbleList.filter((bb) => bb.ball === ball && bb.el.classList.contains('say')).forEach((bb) => { bb.until = 0; });
   const el = document.createElement('div');
   el.className = 'bub say'; el.textContent = text;
   $('#bubbles').appendChild(el);
-  bubbleList.push({ el, ball, until: performance.now() + (vr.on ? 6500 : 3400) });
+  bubbleList.push({ el, ball, until: performance.now() + (ms || (vr.on ? 6500 : 3400)) });
 }
 function kikoNotes(notes) {
   if (!kiko.said.length) return;
@@ -2541,6 +2544,7 @@ const tmp = new THREE.Vector3(), away = new THREE.Vector3();
 let last = performance.now();
 function frame(now, cuadro) {
   vr.antes?.(now, cuadro);
+  if (vr.on) scene.worldToLocal(cabezaMesa.copy(cabeza));
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   const t = now / 1000;
   if (mode === 'aventura' && levelCfg.flip && state === 'playing') {
@@ -2628,6 +2632,7 @@ function frame(now, cuadro) {
       const hl = Math.hypot(u.home.x, u.home.z);
       if (hl > borde()) { u.home.x *= borde() / hl; u.home.z *= borde() / hl; }
     }
+    if (vr.on) { u.casaX = u.home.x; u.casaZ = u.home.z; u.home.y = R + PATAS; if (u.patas) { u.home.x += u.patas.x; u.home.z += u.patas.z; } }
     tmp.copy(u.dragPos || (u.holdUntil > t ? u.holdPos : u.home));
     if (!u.dragPos && !reduceMotion) tmp.y += Math.sin(t * 1.6 + u.phase) * 0.04;
     if (state === 'won' && !reduceMotion) tmp.y += Math.abs(Math.sin(sinceEnd * 4 + u.phase)) * (u.proud ? 1.3 : 0.45) * Math.max(0, 1 - sinceEnd / (u.proud ? 6 : 4));
@@ -2654,11 +2659,13 @@ function frame(now, cuadro) {
     b.scale.set(u.sBase * P.sx * G.sx, u.sBase * P.sy * G.sy, u.sBase * P.sx * G.sx);
     b.rotation.y = P.rotY; b.rotation.z = P.tilt + G.tilt + (windPush && !reduceMotion ? -windPush * 0.12 : 0);
     b.material.emissive.setScalar(Math.max(b === over ? 0.12 : 0, P.flash * 0.5, G.glow));
+    if (vr.on && u.patas) { b.position.y += u.patas.bote; b.rotation.z += u.patas.ladeo; }
     const fu = u.face.userData; fu.spin = P.rotY; fu.yawn = P.yawn; fu.blush = P.blush; fu.ov = G.face;
 
     let goalMood = u.base != null ? u.base : 0.6, goalWow = 0;
     if (state === 'won' || state === 'party') goalMood = u.sombra ? 0.2 : (u.winMood != null ? u.winMood : 1);
     else if (state === 'lost') goalMood = -1;
+    else if (vr.on && u.patas?.corre && u.patas.huye) { goalMood = 0.6; goalWow = u.char.name === 'Coco' || u.char.name === 'Kiko' ? 0 : 0.9; }
     else if (u.shy && u.fleeing && rufoStage() < 2) { goalMood = 0.2; goalWow = 0.8; }
     else if (u.shy && u.approaching) { goalMood = 1; }
     else if (facesOn() && drag && over && (b === drag || b === over)) { const r = reaction(drag.userData.i, over.userData.i); goalMood = r.mood; goalWow = r.wow; }
@@ -2742,6 +2749,6 @@ renderer.setAnimationLoop((_, cuadro) => frame(performance.now(), cuadro));
 export {
   THREE, R, CR, VR_ESCALA, VR_MESA, ROSTER, vr, escena, scene, cabeza, camera, renderer, table, edge, tableMat, edgeMat, key, geo, centerBall,
   balls, state, mode, level, targetColor, kikoOn, drag, over, levelCfg, bubbleList, enMano, reduceMotion, settings, audio, updateMusic, actx, sfx,
-  makeFace, animateFace, makeHat, setHatLook, makeSantaHat, xmasOn, facesOn, reaction, say, fundir, lugar, vertexMat, COLORS, album,
+  PATAS, cabezaMesa, makeFace, animateFace, makeHat, setHatLook, makeSantaHat, xmasOn, facesOn, reaction, say, fundir, lugar, vertexMat, COLORS, album,
   applyTheme, refreshXmas, refreshHats, isUnlocked, resize, vrCoger, vrSoltar, vrJuntar, vrCambiar, snow, lights, deco
 };

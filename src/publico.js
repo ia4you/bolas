@@ -39,6 +39,7 @@ function repartir() {
   }
   sentados = SITIOS.map((s) => s.quien).filter(Boolean);
 }
+export function reirse() { const g = sentados[Math.floor(Math.random() * sentados.length)]; if (g && !g.userData.reir) g.userData.reir = 1; }
 const w = new THREE.Vector3();
 // Si una mano toca a alguien, se ríe. Devuelve true la primera vez.
 export function tocar(punto) {

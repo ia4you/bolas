@@ -8,6 +8,7 @@ El juego Mezcla Oculta, igual que el original en pantalla y jugable en VR desde 
 - `src/mundo.js`: el mundo gris que se pinta con cada nivel ganado.
 - `src/lugares.js`: los sitios de cada grupo de niveles (bosque, mar, espacio, taller).
 - `src/publico.js`: los personajes sentados alrededor.
+- `src/patas.js`: las patitas y cómo huye cada personaje.
 - `src/galeria.js`: la galería de colores.
 - `src/cristal.js`: las bolas de cristal con líquido.
 - `src/manos.js`: las manos virtuales.

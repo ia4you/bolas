@@ -5,6 +5,7 @@ import { pintarHTML } from './pintor-html.js';
 import { Mano } from './manos.js';
 import * as Mundo from './mundo.js';
 import * as Publico from './publico.js';
+import * as Patas from './patas.js';
 import * as Galeria from './galeria.js';
 import { LUGARES } from './lugares.js';
 import { cristal, mover as moverLiquido } from './cristal.js';
@@ -36,7 +37,7 @@ function textura(w, h, pintar) {
 const mancha = (paradas) => textura(256, 256, (g, w) => {
   const d = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); paradas.forEach(([p, c]) => d.addColorStop(p, c)); g.fillStyle = d; g.fillRect(0, 0, w, w);
 });
-vr.cristal = cristal; vr.mezcla = Mundo.mezcla;
+vr.cristal = cristal; vr.mezcla = Mundo.mezcla; Patas.avisarAlEscapar(Publico.reirse);
 
 // Sombras redondas debajo de cada bola
 const N_SOM = 16, sombras = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
@@ -255,7 +256,7 @@ function buscar(m) {
   if (J.state !== 'playing' || ventana()) return;
   let d = (R + 0.6) * VR_ESCALA;
   J.balls.forEach((b) => { b.getWorldPosition(v1); const x = v1.distanceTo(m.punto); if (!J.enMano.has(b) && x < d) { d = x; m.encima = b; } });
-  if (m.encima && ui?.zona && d > R * VR_ESCALA * 1.15) m.encima = null; // la bola está cerca, pero lo que se señala es el botón
+  if (m.encima && ui?.zona && d > R * VR_ESCALA * 0.6) m.encima = null; // la bola está cerca, pero lo que se señala es el botón
   if (m.encima) { m.ui = null; return; }
   if (ui?.zona) return; // señalar un botón manda sobre las bolas que haya por el camino
   rayo.origin.copy(m.origen); rayo.direction.copy(m.dir);
@@ -399,6 +400,7 @@ vr.antes = (now, cuadro) => {
 vr.despues = (dt, t) => {
   if (!vr.on) return;
   Mundo.mover(dt, t, scene.position, scene.rotation.y, cabeza);
+  Patas.mover(dt, t, manos, scene.visible && sala.visible);
   Publico.mover(dt, t, scene.visible && sala.visible);
   Galeria.mover(dt, t, manos.map((m) => m.sobrePlaneta));
   if (rotulo) rotulo.s.visible = jugando();
@@ -432,7 +434,7 @@ boton.addEventListener('click', async () => {
 });
 function salir() {
   if (Galeria.abierta) vr.cerrarGaleria();
-  Publico.vaciar();
+  Publico.vaciar(); Patas.mover(0, 0, manos, false);
   manos.forEach((m) => { m.pulsados.clear(); m.agarrado = null; m.bola = null; m.linea.visible = false; });
   modelos.left.raiz.visible = modelos.right.raiz.visible = false;
   sala.visible = Mundo.mundo.visible = sombras.visible = false; scene.visible = true;
@@ -442,4 +444,4 @@ function salir() {
 const movil = /Android|iPhone|iPad/i.test(navigator.userAgent) && !/OculusBrowser|Quest/i.test(navigator.userAgent);
 if (!movil) navigator.xr?.isSessionSupported('immersive-vr').then((si) => { boton.hidden = !si; }, () => {});
 
-if (new URLSearchParams(location.search).has('prueba')) window.prueba = { J, Mundo, Publico, Galeria, manos, paneles, sala, scene, renderer, modelos };
+if (new URLSearchParams(location.search).has('prueba')) window.prueba = { J, Mundo, Publico, Patas, Galeria, manos, paneles, sala, scene, renderer, modelos };
