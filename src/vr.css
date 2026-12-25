@@ -1,0 +1,45 @@
+.vr-btn { width: 100%; display: grid; gap: 2px; padding: 12px 14px; border: 0; border-radius: 16px; background: #f5c84b; color: #1d1606; font: inherit; text-align: center; cursor: pointer; }
+.vr-btn strong { font-family: var(--display); font-size: 21px; font-weight: 800; }
+.vr-btn span { font-size: 12.5px; }
+
+/* Con las gafas puestas cada ventana tiene medidas fijas: vr.js las pinta en paneles sobre la mesa */
+html.vr *, html.vr *::before { animation: none !important; transition: none !important; }
+html.vr { --panel: #1b2129; }
+html.vr body { overflow: hidden; font-size: 16px; }
+html.vr #vrBtn, html.vr #codeIn, html.vr #codeLoad { display: none !important; }
+html.vr .hud, html.vr .history, html.vr .overlay, html.vr .toast, html.vr .reltoast, html.vr .notebook, html.vr .party, html.vr .breath, html.vr .checkin {
+  position: absolute; inset: 0 auto auto 0; transform: none; padding: 0; margin: 0; height: auto; max-width: none; max-height: none; overflow: visible; }
+html.vr .hud { width: 760px; flex-wrap: nowrap; }
+html.vr .target { min-width: 250px; padding: 10px 18px 10px 10px; }
+html.vr .history { width: 760px; }
+html.vr .history .glass { max-width: none; padding: 10px 14px; }
+html.vr .history .label { display: block; }
+html.vr .chips { overflow: hidden; }
+html.vr .chip, html.vr .chips:empty::before { font-size: 16px; }
+html.vr .overlay { display: block; background: none; width: 640px; }
+html.vr .overlay[hidden] { display: none; }
+html.vr .overlay > .card, html.vr .overlay > .card.wide { width: 640px; max-width: none; margin: 0; padding: 24px; }
+html.vr #collBox, html.vr #collBox > .card { width: 860px; }
+html.vr .album { grid-template-columns: repeat(9, 1fr); }
+html.vr .album small { font-size: 13px; }
+html.vr .chargrid { grid-template-columns: repeat(7, 1fr); }
+html.vr .advent { grid-template-columns: repeat(8, 1fr); }
+html.vr .card p { max-width: 60ch; }
+html.vr .label { font-size: 13px; }
+html.vr .hex, html.vr .secs { font-size: 14px; }
+html.vr .modes button span, html.vr .respiro-btn span, html.vr #intro .check, html.vr #intro .progress, html.vr #intro .seg button, html.vr .found p, html.vr .note, html.vr .row small, html.vr .row .state, html.vr .memo { font-size: 15px !important; }
+html.vr .menu-actions { position: static; width: 100%; margin: 0; padding: 0; background: none; border: 0; }
+html.vr #intro .card { padding: 24px; gap: 14px; }
+html.vr .toast { padding: 12px 22px 12px 12px; }
+html.vr .toast strong { font-size: 26px; }
+html.vr .toast span { font-size: 17px; }
+html.vr .reltoast { font-size: 18px; padding: 12px 20px; width: max-content; max-width: 700px; }
+html.vr .notebook { width: 400px; padding: 16px; }
+html.vr .nb-scroll { overflow: visible; }
+html.vr .nb-help, html.vr .nb-legend span, html.vr .nb-log { font-size: 15px; }
+html.vr .nb-cells button { width: 50px; height: 44px; }
+html.vr .party { width: 560px; padding: 20px; }
+html.vr .breath { width: 700px; background: none; }
+html.vr .breath-sub { font-size: 18px; }
+html.vr .checkin { width: 460px; padding: 16px; font-size: 17px; }
+html.vr #bubbles, html.vr #labels, html.vr #nametag, html.vr #wind { visibility: hidden; }

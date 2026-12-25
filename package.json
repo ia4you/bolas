@@ -1,0 +1,13 @@
+{
+  "name": "mezcla-oculta-vr",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build.mjs" },
+  "dependencies": {
+    "@fontsource/bricolage-grotesque": "5.2.10",
+    "@fontsource/instrument-sans": "5.2.8",
+    "@fontsource/jetbrains-mono": "5.2.8",
+    "esbuild": "0.28.2",
+    "three": "0.180.0"
+  }
+}
