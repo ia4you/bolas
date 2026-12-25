@@ -14,6 +14,15 @@ El juego Mezcla Oculta, igual que el original en pantalla y jugable en VR desde 
 - `src/manos.js`: las manos virtuales.
 - `public/mano-*.glb`: modelos de mano de [WebXR Input Profiles](https://github.com/immersive-web/webxr-input-profiles) (licencia MIT, Amazon 2019).
 
+## La persecución (`/persecucion/`)
+
+Conduces un coche de policía detrás de las bolas malas y tu compañera las atrapa con la red. Se juega con las gafas o en la pantalla.
+
+- `src/persecucion/main.js`: las reglas, los niveles, los mandos y las manos.
+- `src/persecucion/coche.js`: el coche por dentro, el cristal que se ensucia y la compañera.
+- `src/persecucion/camino.js`: la carretera y el bosque. `bolas.js`, `sonido.js` y `piezas.js`: lo demás.
+- `src/persona.js` y `public/gente/`: la compañera, creada con `modelado/persona.py`. `src/bosque.js`: árboles, setas y plantas.
+
 `npm install` y `npm run build` dejan la web lista en `dist/`.
 
 ## Publicar con Dokploy

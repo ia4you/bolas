@@ -1,0 +1,18 @@
+// Todos los sonidos se fabrican al momento, sin archivos.
+let a = null, motor = null, sirena = null, salida = null, ruidoBuf = null;
+export function arrancar() {
+  if (a) { a.resume?.(); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return; a = new C(); salida = a.createGain(); salida.gain.value = 0.55; salida.connect(a.destination);
+  ruidoBuf = a.createBuffer(1, a.sampleRate, a.sampleRate); const d = ruidoBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const g = a.createGain(), f = a.createBiquadFilter(), o = a.createOscillator(), p = a.createOscillator(); f.type = 'lowpass'; f.frequency.value = 260; o.type = 'sawtooth'; p.type = 'triangle'; g.gain.value = 0; o.connect(f); p.connect(f); f.connect(g).connect(salida); o.start(); p.start(); motor = { g, f, o, p };
+  const s = a.createOscillator(), sg = a.createGain(), sf = a.createBiquadFilter(); s.type = 'triangle'; sf.type = 'lowpass'; sf.frequency.value = 1400; sg.gain.value = 0; s.connect(sf).connect(sg).connect(salida); s.start(); sirena = { s, g: sg };
+}
+export const pausar = (si) => { if (a) si ? a.suspend() : a.resume(); };
+export function coche(vel, t, conSirena, vivo) { if (!a) return; const n = a.currentTime, v = vel / 14; motor.o.frequency.setTargetAtTime(42 + v * 46, n, 0.1); motor.p.frequency.setTargetAtTime(63 + v * 70, n, 0.1); motor.f.frequency.setTargetAtTime(180 + v * 260, n, 0.1); motor.g.gain.setTargetAtTime(vivo ? 0.1 : 0, n, 0.15); sirena.s.frequency.setTargetAtTime(Math.sin(t * 3.4) > 0 ? 660 : 495, n, 0.03); sirena.g.gain.setTargetAtTime(conSirena && vivo ? 0.028 : 0, n, 0.1); }
+function nota(f0, f1, dur, vol, tipo = 'sine', espera = 0) { if (!a) return; const n = a.currentTime + espera, o = a.createOscillator(), g = a.createGain(); o.type = tipo; o.frequency.setValueAtTime(f0, n); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), n + dur); g.gain.setValueAtTime(0.0001, n); g.gain.exponentialRampToValueAtTime(vol, n + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, n + dur); o.connect(g).connect(salida); o.start(n); o.stop(n + dur + 0.05); }
+function ruido(dur, vol, f0, f1, tipo = 'bandpass', Q = 1) { if (!a) return; const n = a.currentTime, s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = ruidoBuf; s.loop = true; f.type = tipo; f.Q.value = Q; f.frequency.setValueAtTime(f0, n); f.frequency.exponentialRampToValueAtTime(f1, n + dur); g.gain.setValueAtTime(vol, n); g.gain.exponentialRampToValueAtTime(0.0001, n + dur); s.connect(f).connect(g).connect(salida); s.start(n); s.stop(n + dur); }
+export const son = {
+  red: () => { ruido(0.4, 0.5, 500, 2600); nota(300, 700, 0.18, 0.1, 'triangle'); }, atrapa: () => { [523, 659, 784, 1047].forEach((f, i) => nota(f, f, 0.32, 0.2, 'triangle', i * 0.09)); }, falla: () => nota(330, 180, 0.35, 0.14, 'triangle'),
+  lanza: () => ruido(0.25, 0.22, 900, 300), piedra: () => { ruido(0.3, 0.9, 2600, 500, 'highpass'); nota(150, 60, 0.25, 0.5); }, tierra: () => { ruido(0.35, 0.9, 700, 160, 'lowpass'); nota(120, 50, 0.2, 0.4); }, aceite: () => nota(420, 160, 0.25, 0.12),
+  derrape: () => ruido(1.3, 0.35, 1500, 900, 'bandpass', 7), boing: () => { nota(180, 620, 0.16, 0.35, 'triangle'); nota(620, 240, 0.35, 0.25, 'triangle', 0.15); }, limpia: () => ruido(0.12, 0.12, 1800, 2600), bocina: () => { nota(392, 392, 0.22, 0.2, 'square'); nota(494, 494, 0.22, 0.14, 'square'); },
+  gana: () => [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => nota(f, f, 0.4, 0.2, 'triangle', i * 0.13)), pierde: () => [440, 392, 330, 262].forEach((f, i) => nota(f, f * 0.97, 0.4, 0.18, 'triangle', i * 0.2)), cuenta: (ya) => nota(ya ? 880 : 440, ya ? 880 : 440, ya ? 0.5 : 0.2, 0.2, 'triangle')
+};
