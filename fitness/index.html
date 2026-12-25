@@ -12,7 +12,7 @@
 <div id="escena"></div>
 <main id="portada">
   <h1>A golpe de bola</h1>
-  <p>Haz ejercicio reventando bolas malas al ritmo de la música. La roja, con la izquierda; la turquesa, con la derecha. Si viene un tronco, agáchate. A la blanca no le pegues.</p>
+  <p>Haz ejercicio reventando bolas malas al ritmo de la música. La roja, con la izquierda; la turquesa, con la derecha. Agáchate con los troncos, gírate con los muros y aparta la cabeza de los pinchos. A la blanca no le pegues.</p>
   <div class="ajustes">
     <fieldset><legend>Duración</legend><button data-op="minutos:5">5 min</button><button data-op="minutos:10">10 min</button><button data-op="minutos:15">15 min</button></fieldset>
     <fieldset><legend>Intensidad</legend><button data-op="intensidad:suave">Suave</button><button data-op="intensidad:media">Media</button><button data-op="intensidad:fuerte">Fuerte</button></fieldset>
@@ -23,7 +23,7 @@
   <p id="sin" hidden>Para hacer ejercicio, abre esta página en el navegador de tus gafas. Aquí puedes ver cómo es tocando las bolas.</p>
   <p id="record"></p>
 </main>
-<div id="mandos"><button id="salir">Salir</button><button id="pausa">Pausa</button><button id="abajo">Agacharse</button></div>
+<div id="mandos"><button id="salir">Salir</button><button id="pausa">Pausa</button><div id="mover"><button id="izq" aria-label="Girar a la izquierda">←</button><button id="abajo">Agacharse</button><button id="der" aria-label="Girar a la derecha">→</button></div></div>
 <section id="final" aria-live="polite" hidden><h2></h2><div class="estrellas" aria-hidden="true"></div><p></p><button class="si"></button></section>
 <script type="module" src="fitness.js"></script>
 </body>

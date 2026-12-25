@@ -3,5 +3,5 @@ fieldset{border:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}legend{font-weig
 [data-op]{padding:12px 18px;font-size:17px}[data-op][aria-pressed=true]{background:#ffcf3f;color:#1b2040}
 button.si{background:#ff6f5e;color:#1b1020}.ajustes{display:flex;flex-wrap:wrap;gap:14px 28px}
 .nota{color:#c3cbea;font-size:15px}
-#abajo{position:fixed;left:50%;transform:translateX(-50%);bottom:max(22px,env(safe-area-inset-bottom));background:#ffcf3f;color:#1b2040;padding:22px 34px;touch-action:none;user-select:none;-webkit-user-select:none}
+#mover{position:fixed;left:50%;transform:translateX(-50%);bottom:max(22px,env(safe-area-inset-bottom));display:flex;gap:10px}#mover button{background:#ffcf3f;color:#1b2040;padding:20px 24px;font-size:22px;touch-action:none;user-select:none;-webkit-user-select:none}
 #pausa{position:fixed;right:16px;top:max(14px,env(safe-area-inset-top));padding:12px 18px;font-size:16px;background:#0c1522b0}

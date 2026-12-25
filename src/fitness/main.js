@@ -19,7 +19,7 @@ const opciones = { minutos: 5, intensidad: 'suave', postura: 'pie', ...guardado.
 
 // ---------- El sitio: una pista de atletismo en el bosque, al amanecer ----------
 { const h = new THREE.HemisphereLight(0xfff0e4, 0x6a5a58, 2.3), k = new THREE.DirectionalLight(0xffe6c8, 2.6); k.position.set(-3, 6, 5); todo.add(h, k, k.target); }
-C.u.uHor.value.set(0xd08a66); C.u.uCen.value.set(0x34569c); C.u.uTinte.value.setRGB(0.42, 0.72, 0.42); C.u.uFaro.value = 0.75; C.partes.estrellas.visible = C.partes.pista.visible = false; todo.add(C.mundo);
+C.u.uHor.value.set(0xd08a66); C.u.uCen.value.set(0x34569c); C.u.uTinte.value.set(0x6bb86b); C.u.uFaro.value = 0.75; C.partes.estrellas.visible = C.partes.pista.visible = false; todo.add(C.mundo);
 const lienzo = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t; };
 const std = (o = {}) => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, ...o }), pon = (g, m, p = [0, 0, 0], padre = todo) => { const x = new THREE.Mesh(g, m); x.position.set(...p); padre.add(x); return x; };
 { const t = lienzo(512, 1024, (g) => { g.fillStyle = '#c4553f'; g.fillRect(0, 0, 512, 1024); for (let i = 0; i < 13000; i++) { g.fillStyle = i % 2 ? 'rgba(90,25,20,.22)' : 'rgba(255,180,150,.18)'; g.fillRect(azar() * 512, azar() * 1024, 3, 2); } g.fillStyle = '#fff3e6'; for (const x of [6, 170, 334, 498]) g.fillRect(x, 0, 8, 1024); }); t.wrapT = THREE.RepeatWrapping; t.repeat.y = 2; const m = pon(new THREE.PlaneGeometry(4.4, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: t }), [0, 0.02, -19]); m.renderOrder = 4; }
@@ -38,8 +38,12 @@ const FLECHA = Object.fromEntries(['r', 'gI', 'gD', 'a'].map((k) => [k, new THRE
   g.beginPath(); if (k === 'r') g.arc(0, 0, 88, 0, 7); else { g.moveTo(-96, 0); g.lineTo(84, 0); g.moveTo(30, -58); g.lineTo(92, 0); g.lineTo(30, 58); } g.strokeStyle = 'rgba(20,20,50,.55)'; g.lineWidth = 44; g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 26; g.stroke();
 }) })])), flechaG = new THREE.PlaneGeometry(1.5, 1.5);
 const troncoG = (() => { const t = new Bloque(), P = new THREE.CylinderGeometry(0.12, 0.12, 3.1, 20); t.pon(P, 0x8a5a34, [0, 0.12, 0], { rot: [0, 0, Math.PI / 2] }); for (const s of [-1, 1]) t.pon(new THREE.CylinderGeometry(0.123, 0.123, 0.02, 20), 0xe8c08a, [s * 1.555, 0.12, 0], { rot: [0, 0, Math.PI / 2] }).pon(new THREE.CylinderGeometry(0.124, 0.124, 0.16, 20), 0xffcf3f, [s * 0.5, 0.12, 0], { rot: [0, 0, Math.PI / 2] }); return t.geo(); })();
+// Muro de tablas: tapa un lado; la flecha dice hacia dónde girarse
+const muroG = (() => { const b = new Bloque(), T = new THREE.BoxGeometry(1, 0.215, 0.09); for (let i = 0; i < 9; i++) b.pon(T, i % 2 ? 0xb87a45 : 0xa66a38, [-0.5 - (i % 2) * 0.012, 0.13 + i * 0.225, 0]); for (const x of [-0.12, -0.86]) b.pon(new THREE.BoxGeometry(0.09, 2.08, 0.05), 0x7a4a26, [x, 1.05, -0.07]); b.pon(new THREE.BoxGeometry(0.05, 2.08, 0.12), 0xffcf3f, [-0.01, 1.05, 0]); return b.geo(); })();
+const giraMat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, map: lienzo(256, 256, (g) => { g.fillStyle = '#ffcf3f'; g.beginPath(); g.arc(128, 128, 122, 0, 7); g.fill(); g.strokeStyle = '#1b2040'; g.lineWidth = 34; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(58, 128); g.lineTo(192, 128); g.moveTo(138, 72); g.lineTo(196, 128); g.lineTo(138, 184); g.stroke(); }) });
+const pinchoG = (() => { const b = new Bloque(), c = new THREE.ConeGeometry(0.17, 0.62, 10); b.l.push(cuerpoMalo(0, 0x4b4f5e)); const n = 34, d = new THREE.Vector3(), e = new THREE.Euler(), q = new THREE.Quaternion(), y = new THREE.Vector3(0, 1, 0); for (let i = 0; i < n; i++) { const h = 1 - 2 * (i + 0.5) / n, a = i * 2.39996, w = Math.sqrt(1 - h * h); d.set(Math.cos(a) * w, h, Math.sin(a) * w); if (d.z > 0.62) continue; e.setFromQuaternion(q.setFromUnitVectors(y, d)); b.pon(c, 0xff4d3d, [d.x * 1.2, d.y * 1.2, d.z * 1.2], { rot: [e.x, e.y, e.z] }); } return b.geo(); })(), jefeG = cuerpoMalo(2, 0x7b4fd0);
 // Gotas de pintura: una sola malla para todas
-const MAXG = 220, gotas = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), new THREE.MeshStandardMaterial({ roughness: 0.2 }), MAXG); gotas.frustumCulled = false; gotas.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(MAXG * 3), 3); todo.add(gotas); const gs = Array.from({ length: MAXG }, () => ({ t: 9, p: V(), v: V(), r: 0 })); let gi = 0; const M4 = new THREE.Matrix4(), QQ = new THREE.Quaternion(), EE = V(), cc = new THREE.Color(), Z1 = V(0, 0, 1), v1 = V(), v2 = V(), v3 = V(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), eu = new THREE.Euler();
+const MAXG = 300, gotas = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), new THREE.MeshStandardMaterial({ roughness: 0.2 }), MAXG); gotas.frustumCulled = false; gotas.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(MAXG * 3), 3); todo.add(gotas); const gs = Array.from({ length: MAXG }, () => ({ t: 9, p: V(), v: V(), r: 0 })); let gi = 0; const M4 = new THREE.Matrix4(), QQ = new THREE.Quaternion(), EE = V(), cc = new THREE.Color(), Z1 = V(0, 0, 1), v1 = V(), v2 = V(), v3 = V(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), eu = new THREE.Euler();
 function salpicar(p, color, n, empuje, f = 1) { for (let i = 0; i < n; i++) { const g = gs[gi]; g.t = 0; g.p.copy(p); g.v.randomDirection().multiplyScalar(0.8 + azar() * 2.4 * f).addScaledVector(empuje, 0.25 + azar() * 0.35); g.v.z = Math.min(g.v.z, 0.6); g.v.y += 0.8; g.r = 0.012 + azar() * 0.024; gotas.setColorAt(gi, cc.copy(color).lerp(AMARILLO, azar() < 0.25 ? 0.8 : 0)); gi = (gi + 1) % MAXG; } gotas.instanceColor.needsUpdate = true; }
 function moverGotas(dt) { let algo = false; gs.forEach((g, i) => { if (g.t > 1.1) { gotas.setMatrixAt(i, M4.makeScale(0, 0, 0)); return; } algo = true; g.t += dt; g.v.y -= 6.5 * dt; g.p.addScaledVector(g.v, dt); if (g.p.y < 0.04) { g.p.y = 0.04; g.v.set(0, 0, 0); } const e = g.r * Math.min(1, (1.1 - g.t) * 3), l = g.v.length(); QQ.setFromUnitVectors(Z1, l > 0.1 ? v1.copy(g.v).divideScalar(l) : Z1); gotas.setMatrixAt(i, M4.compose(g.p, QQ, EE.set(e, e, e * (1 + Math.min(1.6, l * 0.3))))); }); gotas.visible = algo; gotas.instanceMatrix.needsUpdate = true; }
 
@@ -75,13 +79,13 @@ const CICLO = 9, respira = () => { const f = (reloj % CICLO) / CICLO; return f <
 // ---------- Partida ----------
 // estado: 'menu', 'juega', 'pausa', 'fin'
 let reloj = 0, bolas = [], sig = 0, pasoM = 0, faseAhora = null; const cabeza = V(0, 1.62, 0), centro = V();
-const j = { estado: 'menu', alto: 1.62, seg: 0.5, cola: [] }; let cl = null;
+const AMBIENTES = [[0xd08a66, 0x34569c, 0x6bb86b], [0x8fc4e0, 0x2f6fc8, 0x7cc25a], [0xe0885a, 0x7a3f8c, 0xb8a05a], [0x3f7f92, 0x101c40, 0x4f9a86], [0xd87a9a, 0x3b3a94, 0x8a8ad0]].map((l) => l.map((c) => new THREE.Color(c))), j = { ambiente: 0, estado: 'menu', alto: 1.62, seg: 0.5, cola: [] }; let cl = null;
 const descansa = () => faseAhora && (faseAhora.tipo === 'respiro' || faseAhora.tipo === 'calma'), sentado = () => opciones.postura === 'sentado';
 function vaciar() { bolas.forEach(quitar); bolas = []; flotan.forEach((f) => { todo.remove(f.r.malla); f.r.malla.material.map.dispose(); f.r.malla.material.dispose(); }); flotan = []; }
 function quitar(b) { todo.remove(b.g); if (b.s) todo.remove(b.s); }
 function empezar() {
   arrancar(); vaciar(); guardado.opciones = { ...opciones }; guardar(); cl = clase(opciones.minutos, opciones.intensidad, sentado()); reloj = 0; sig = 1; pasoM = 0; faseAhora = null; callar = avisoHasta = animoHasta = habla = 0;
-  Object.assign(j, { estado: 'juega', seg: 60 / cl.bpm, nivel: cl.nivel, puntos: 0, racha: 0, mejor: 0, golpes: 0, total: 0, sentadillas: 0, troncos: 0, fuerzas: 0, precis: 0, fuerza: 0, precision: 0, ultimos: [], fallos: 0, flojos: 0, cuenta: 9, cola: [], alto: Math.max(0.9, cabeza.y), sat: 0.3 });
+  Object.assign(j, { estado: 'juega', seg: 60 / cl.bpm, nivel: cl.nivel, puntos: 0, racha: 0, mejor: 0, golpes: 0, total: 0, sentadillas: 0, troncos: 0, esquivas: 0, muros: 0, jefes: 0, deJefes: 0, ambiente: 0, visto: {}, fuerzas: 0, precis: 0, fuerza: 0, precision: 0, ultimos: [], fallos: 0, flojos: 0, cuenta: 9, cola: [], alto: Math.max(0.9, cabeza.y), sat: 0.3 });
   C.borrar(0.3); poniendo(false); decir('¡Puños arriba!', 3, 3); $('#final').hidden = true;
 }
 const poniendo = (si) => { pads.forEach((p) => { p.g.visible = si && xr.isPresenting && p.va(); }); titulo.malla.visible = si && xr.isPresenting; marcador.malla.visible = !si; };
@@ -89,7 +93,7 @@ function acabar() {
   j.estado = 'fin'; vaciar(); pulmon.visible = false; son.gana(); const hoy = new Date().toLocaleDateString('sv'), ayer = new Date(Date.now() - 864e5).toLocaleDateString('sv');
   if (guardado.dia !== hoy) { guardado.seguidos = guardado.dia === ayer ? (guardado.seguidos || 0) + 1 : 1; guardado.dia = hoy; } guardado.clases = (guardado.clases || 0) + 1; guardado.record = Math.max(guardado.record || 0, j.puntos); guardar();
   const por = j.total ? Math.round(j.golpes / j.total * 100) : 0; j.estrellas = por >= 85 ? 3 : por >= 60 ? 2 : 1; C.pintar(AMARILLO, 1.05); decir(por >= 60 ? '¡Qué crac! Bebe agua' : '¡Bien hecho! Bebe agua', 99, 9, 1);
-  resumen = [`${j.golpes} golpes de ${j.total} (${por} %)`, ...(sentado() ? [] : [`${j.sentadillas} sentadillas de ${j.troncos}`]), `Mejor racha: ${j.mejor}`, `Fuerza media: ${j.golpes ? Math.round(j.fuerzas / j.golpes * 100) : 0} %`, guardado.seguidos > 1 ? `${guardado.seguidos} días seguidos` : `${guardado.clases} ${guardado.clases === 1 ? 'clase hecha' : 'clases hechas'}`];
+  resumen = [`${j.golpes} golpes de ${j.total} (${por} %)`, ...(sentado() ? [] : [`${j.sentadillas} sentadillas de ${j.troncos}`]), `${j.esquivas} esquivas de ${j.muros} · ${j.jefes} jefes de ${j.deJefes}`, `Mejor racha: ${j.mejor}`, `Fuerza media: ${j.golpes ? Math.round(j.fuerzas / j.golpes * 100) : 0} %`, guardado.seguidos > 1 ? `${guardado.seguidos} días seguidos` : `${guardado.clases} ${guardado.clases === 1 ? 'clase hecha' : 'clases hechas'}`];
   mostrarMenu(); ventana('¡Clase terminada!', resumen, '★'.repeat(j.estrellas) + '☆'.repeat(3 - j.estrellas), 'Otra clase');
 }
 let resumen = [];
@@ -109,8 +113,8 @@ const pintarMenu = () => { pads.forEach((p) => p.pinta()); document.querySelecto
 let esperaMenu = 0;
 function mostrarMenu() {
   esperaMenu = reloj + 1.2; const y = Math.max(1.05, Math.min(1.75, cabeza.y)); pads.forEach((p) => { p.g.position.set(centro.x + p.x, y - 0.2 - p.f * 0.125, centro.z - 0.52); p.g.rotation.x = -0.25; p.dentro = true; }); titulo.malla.position.set(centro.x, y + 0.34, centro.z - 1.5); poniendo(true); pintarMenu();
-  const lin = j.estado === 'fin' ? resumen : j.estado === 'pausa' ? ['Descansa lo que necesites.', 'Para del todo si te mareas o te duele algo.'] : ['Roja con la izquierda, turquesa con la derecha.', 'Tronco: agáchate. Bola blanca: no le pegues.', 'Deja 2 metros libres. Botón A: pausa.', 'Toca con el guante lo que quieras elegir.'], t = j.estado === 'fin' ? '¡Clase terminada!' : j.estado === 'pausa' ? 'Pausa' : 'A golpe de bola';
-  titulo.escribir(t + lin.join(), (g, w, h) => { g.fillStyle = 'rgba(20,26,54,.92)'; g.beginPath(); g.roundRect(0, 0, w, h, 56); g.fill(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#ffcf3f'; g.font = `800 96px ${LETRA}`; g.fillText(t, w / 2, 92); g.fillStyle = '#fff'; g.font = `700 48px ${LETRA}`; lin.forEach((l, i) => g.fillText(l, w / 2, 204 + i * (lin.length > 4 ? 70 : 78))); });
+  const lin = j.estado === 'fin' ? resumen : j.estado === 'pausa' ? ['Descansa lo que necesites.', 'Para del todo si te mareas o te duele algo.'] : ['Roja con la izquierda, turquesa con la derecha.', 'Tronco: agáchate. Muro o pinchos: gírate a un lado.', 'Bola blanca: no le pegues.', 'Deja 2 metros libres. Botón A: pausa.', 'Toca con el guante lo que quieras elegir.'], t = j.estado === 'fin' ? '¡Clase terminada!' : j.estado === 'pausa' ? 'Pausa' : 'A golpe de bola';
+  titulo.escribir(t + lin.join(), (g, w, h) => { g.fillStyle = 'rgba(20,26,54,.92)'; g.beginPath(); g.roundRect(0, 0, w, h, 56); g.fill(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#ffcf3f'; g.font = `800 96px ${LETRA}`; g.fillText(t, w / 2, 92); g.fillStyle = '#fff'; g.font = `700 48px ${LETRA}`; lin.forEach((l, i) => g.fillText(l, w / 2, 204 + i * (lin.length > 5 ? 62 : lin.length > 4 ? 70 : 78))); });
 }
 const rayo = new THREE.Raycaster();
 function tocarPads() {
@@ -119,14 +123,22 @@ function tocarPads() {
 const apuntado = (o, d) => { rayo.set(o, d); const l = rayo.intersectObjects(pads.filter((p) => p.g.visible).map((p) => p.r.malla)); return l.length ? pads.find((p) => p.r.malla === l[0].object) : null; };
 
 // ---------- Lanzar lo que viene ----------
+const OBSTACULO = new Set(['t', 'e', 'd', 'p']), lisaEspejo = lisa.clone(); lisaEspejo.side = THREE.BackSide;
 const ZP = -0.5; // dónde se golpea: cerca, sin estirar el codo del todo
 function lanzar(e, T) {
-  const h = j.alto, g = new THREE.Group(), b = { ...e, T, g, fase: azar() * 6, y: h - 0.16, x: 0 }; if (e.k === 't') {
-    b.y = h - cl.baja; const t = new THREE.Mesh(troncoG, lisa); t.position.y = b.y; g.add(t); b.porta = [-1, 1].map((q) => { const m = new THREE.Mesh(lilaG, lisa); m.scale.setScalar(0.34); m.position.set(q * 1.3, 0.5, 0.05); g.add(m); return m; }); b.s = sombra(0, -20, 3); j.troncos++; bolas.push(b); todo.add(g); return;
+  const h = j.alto, g = new THREE.Group(), b = { ...e, T, g, fase: azar() * 6, y: h - 0.16, x: 0, cx: centro.x, ok: false }; todo.add(g); bolas.push(b);
+  if (OBSTACULO.has(e.k)) {
+    if (e.k === 't') j.troncos++; else j.muros++; const mala = (x, y, r) => { const m = new THREE.Mesh(lilaG, lisa); m.scale.setScalar(r); m.position.set(x, y, 0.05); m.userData.y = y; g.add(m); b.porta.push(m); }; b.porta = [];
+    if (e.k === 't') { b.y = h - cl.baja; const t = new THREE.Mesh(troncoG, lisa); t.position.y = b.y; g.add(t); mala(-1.3, 0.5, 0.34); mala(1.3, 0.5, 0.34); }
+    else if (e.k === 'd') { b.lado = e.m ? 1 : -1; b.y = h - cl.baja * 0.8; const t = new THREE.Mesh(troncoG, lisa); t.position.y = b.y; t.rotation.z = -b.lado * 0.36; g.add(t); mala(b.lado * 1.25, 0.42, 0.34); mala(-b.lado * 1.25, 0.9, 0.34); } // e.m: el lado bajo
+    else if (e.k === 'e') { b.lado = e.m ? 1 : -1; const t = new THREE.Mesh(muroG, e.m ? lisaEspejo : lisa), alto = (h + 0.3) / 2.1, borde = cl.lado - 0.06; t.scale.set(b.lado < 0 ? 1.15 : -1.15, alto, 1); t.position.x = -b.lado * borde; g.add(t); const f = new THREE.Mesh(flechaG, giraMat); f.scale.set(b.lado < 0 ? 0.24 : -0.24, 0.24, 1); f.material.side = THREE.DoubleSide; f.position.set(b.lado * 0.3, h - 0.12, 0.08); f.renderOrder = 8; g.add(f); mala(b.lado * 0.72, h + 0.5, 0.2); }
+    else { const m = new THREE.Mesh(pinchoG, lisa); m.scale.setScalar(0.15); g.add(m); b.malla = m; }
+    b.s = sombra(0, -20, e.k === 'p' ? 0.6 : 2.4); return;
   }
+  if (e.k === 'J') { const m = new THREE.Mesh(jefeG, lisa); m.scale.setScalar(0.35); g.add(m); b.malla = m; b.vida = b.golpes; b.y = h - 0.28; b.s = sombra(0, -20, 1.4); j.deJefes++; return; }
   const m = new THREE.Mesh(e.k === 'i' ? de(buenaG) : malaG[e.m], lisa); m.scale.setScalar(R); g.add(m); b.malla = m; const q = e.m ? 1 : -1;
   if (e.k === 'i') { b.x = (azar() - 0.5) * 0.3; } else { b.x = q * { r: 0.16, g: 0.11, a: 0.14 }[e.k]; if (e.k === 'a') b.y = h - 0.4; const f = new THREE.Mesh(flechaG, FLECHA[e.k === 'g' ? (e.m ? 'gD' : 'gI') : e.k]); f.scale.setScalar(R); f.position.z = R * 1.25; f.renderOrder = 8; g.add(f); j.total++; }
-  b.s = sombra(b.x, -20, 0.5); todo.add(g); bolas.push(b);
+  b.s = sombra(b.x, -20, 0.5);
 }
 const seguidos = (bien) => { j.ultimos.push(bien ? 1 : 0); if (j.ultimos.length > 12) j.ultimos.shift(); };
 function fallo(b, texto) { j.racha = 0; j.fallos++; seguidos(false); if (texto) flotar(texto, b.g.position, '#ffb3a8'); }
@@ -143,14 +155,40 @@ function golpear(b, m, f, dir) {
   // Bruno habla de lo que de verdad has hecho
   if ([10, 25, 50, 75, 100, 150, 200].includes(j.racha)) { son.racha(); decir(j.racha > 49 ? `¡${j.racha} seguidas! ¡Bestial!` : `¡${j.racha} seguidas!`, 2.4, 3, 1); } else if (j.flojos >= 5) { j.flojos = 0; decir(de(['Más fuerte, ¡gira la cadera!', '¡Pégale con ganas!']), 2.6, 2, 0.4); } else if (j.sinTecnica >= 4) { j.sinTecnica = 0; decir(b.k === 'g' ? 'El gancho va de lado' : 'De abajo hacia arriba', 2.6, 2, 0.3); }
 }
-function pasaTronco(b) {
-  b.hecho = true; const libra = cabeza.y < b.y + 0.06 || agachado2D; if (libra) { j.sentadillas++; j.puntos += 80; j.racha++; j.mejor = Math.max(j.mejor, j.racha); seguidos(true); son.agacha(); if (j.sentadillas % 5 === 0) decir(`¡${j.sentadillas} sentadillas!`, 2.2, 2, 0.95); else if (azar() < 0.3) decir(de(['¡Buena bajada!', '¡Esas piernas!']), 1.8, 1, 0.8); }
-  else { son.tronco(); punyos.forEach((m) => vibra(m, 0.8, 150)); j.racha = 0; seguidos(false); salpicar(v2.set(cabeza.x, b.y + 0.1, cabeza.z - 0.5), new THREE.Color(0x7fbf5a), 16, v3.set(0, 0, 0)); decir(de(['Baja más: culo atrás', 'Dobla las rodillas']), 2.4, 3, 0.1); }
+// ¿Tienes la cabeza fuera del obstáculo?
+function libre(b) {
+  const x = cabeza.x - b.cx; if (b.k === 't') return cabeza.y < b.y + 0.06; if (b.k === 'e') return -b.lado * x > cl.lado; if (b.k === 'd') return cabeza.y < b.y + 0.07 - Math.tan(0.36) * b.lado * x;
+  return Math.hypot(cabeza.x - b.g.position.x, cabeza.y - b.g.position.y) > 0.24;
 }
+const ANIMA = { t: ['¡Buena bajada!', '¡Esas piernas!'], d: ['¡Así, abajo y al lado!', '¡Qué cintura!'], e: ['¡Bien girado!', '¡Ni te roza!'], p: ['¡Esquivada!', '¡Qué reflejos!'] }, CORRIGE = { t: ['Baja más: culo atrás', 'Dobla las rodillas'], d: ['Agáchate hacia el lado alto'], e: ['Gírate hacia la flecha', 'Mueve todo el cuerpo al lado'], p: ['A los pinchos, ¡apártate!'] };
+function pasaObstaculo(b) {
+  b.hecho = true; seguidos(b.ok); if (b.ok) { if (b.k === 't') j.sentadillas++; else j.esquivas++; j.puntos += 80; j.racha++; j.mejor = Math.max(j.mejor, j.racha); son.agacha(); if (b.k === 't' && j.sentadillas % 5 === 0) decir(`¡${j.sentadillas} sentadillas!`, 2.2, 2, 0.95); else if (azar() < 0.25) decir(de(ANIMA[b.k]), 1.8, 1, 0.8); return; }
+  son.tronco(); punyos.forEach((m) => vibra(m, 0.8, 150)); j.racha = 0; salpicar(v2.set(cabeza.x, cabeza.y, cabeza.z - 0.55), new THREE.Color(b.k === 'p' ? 0xff4d3d : 0xb87a45), 18, v3.set(0, 0, 0)); decir(de(CORRIGE[b.k]), 2.4, 3, 0.1); if (b.k === 'p') b.fuera = true;
+}
+const AVISO = { t: '¡Agáchate!', d: '¡Abajo y al lado!', p: '¡Pinchos! Apártate' };
+function moverObstaculo(b, r, vel) {
+  const p = b.g.position; if (b.k === 'p') { if (r > 0.75 || !b.fijo) { b.fijo = v1.set(corta(cabeza.x, -0.6, 0.6), cabeza.y - 0.03, 0).clone(); } p.set(b.fijo.x, b.fijo.y, cabeza.z - 0.05 - r * vel); b.malla.rotation.z = reloj * 3; }
+  else p.set(b.cx, 0, centro.z - 0.03 - r * vel); b.porta.forEach((m, i) => { m.position.y = m.userData.y + Math.abs(Math.sin(reloj * 9 + i)) * 0.1; m.rotation.z = Math.sin(reloj * 9 + i) * 0.14; }); b.s.position.set(p.x + (b.k === 'e' ? b.lado * 0.5 : 0), 0.05, p.z);
+  if (!b.avisa && r < 1.5) { b.avisa = true; const n = j.visto[b.k] = (j.visto[b.k] || 0) + 1; if (n < 4) avisar(b.k === 'e' ? (b.lado < 0 ? 'Gírate a la derecha →' : '← Gírate a la izquierda') : AVISO[b.k], 1.4); }
+  if (!b.hecho && r < 0.09) { b.ok = b.ok || libre(b); if (r < -0.09) pasaObstaculo(b); } if (r < -0.35) { quitar(b); return false; } return true;
+}
+// El jefe: aguanta delante de ti hasta que lo revientas a puñetazos o se le acaba el tiempo
+function moverJefe(b, r, vel, dt) {
+  const p = b.g.position, dura = j.seg * 7; if (r < -dura - 1.2) { quitar(b); return false; } b.golpeado = Math.max(0, (b.golpeado || 0) - dt * 5); const e = 0.35 * (0.72 + 0.28 * b.vida / b.golpes); let z = r > 0 ? -r * vel : 0, y = b.y + Math.sin(reloj * 4) * 0.03;
+  if (r < -dura && !b.hecho) { b.hecho = true; son.burla(); decir('¡Se escapa! El próximo cae', 2.6, 3, 0.2); } if (b.hecho) { const f = -r - dura; y += f * f * 3; z -= f * 3; }
+  p.set(centro.x + Math.sin(reloj * 2.3) * 0.05, y, centro.z - 0.86 + z - b.golpeado * 0.08); b.malla.scale.set(e * (1 + b.golpeado * 0.16), e * (1 - b.golpeado * 0.12), e * (1 - b.golpeado * 0.2)); b.g.rotation.z = Math.sin(reloj * 7) * 0.05 + (b.gira || 0) * b.golpeado * 0.3; b.s.position.set(p.x, 0.05, p.z);
+  if (!b.avisa && r < 1.4) { b.avisa = true; avisar('¡El jefe! Dale sin parar', 2.6, '#ff9d8e'); son.campana(); } if (b.hecho || r > 0.2) return true;
+  for (const m of punyos) { if (!m.viva) continue; const d = m.pos.distanceTo(p); if (d > e + 0.2 || m.rapidez < 0.5) m.armado = true; if (m.armado && d < e + 0.13 && m.rapidez > 0.8) { m.armado = false; pegarJefe(b, m, corta((m.pico.length() - 0.8) / 4, 0.03, 1), m.pico); if (b.hecho) break; } } return !b.fuera || (quitar(b), false);
+}
+function pegarJefe(b, m, f, dir) {
+  b.vida--; b.golpeado = 1; b.gira = m.i ? 1 : -1; m.golpea = 0.12; vibra(m, 0.5 + 0.5 * f, 80); son.golpe(Math.max(0.4, f), false); j.puntos += 15 + Math.round(15 * f); j.fuerza += (f - j.fuerza) * 0.25; salpicar(v2.copy(m.pos), JEFE, 10, dir, 0.8 + f);
+  if (b.vida <= 0) { b.hecho = b.fuera = true; j.jefes++; j.puntos += 300; j.racha += 5; j.mejor = Math.max(j.mejor, j.racha); for (const c of [JEFE, COLOR[0], COLOR[1], AMARILLO]) salpicar(b.g.position, c, 32, v3.set(0, 1, 0), 1.6); son.gana(); j.sat = Math.min(1.1, j.sat + 0.15); C.pintar(JEFE, j.sat); decir('¡Jefe reventado!', 3, 5, 1); avisar('¡Reventado! +300', 2); }
+}
+const JEFE = new THREE.Color(0x9a62ff);
 function moverBolas(dt) {
   const V0 = 15.5 / cl.viaje; bolas = bolas.filter((b) => {
     const r = b.T - reloj, p = b.g.position; if (b.fuera) { quitar(b); return false; }
-    if (b.k === 't') { const z = -0.02 - r * V0 * 0.72; p.set(centro.x * 0.5, 0, centro.z + z); b.porta.forEach((m, i) => { m.position.y = 0.42 + Math.abs(Math.sin(reloj * 9 + i)) * 0.12; m.rotation.z = Math.sin(reloj * 9 + i) * 0.12; }); b.s.position.set(p.x, 0.05, p.z); if (!b.avisa && r < 1.5) { b.avisa = true; if (j.troncos < 4 || azar() < 0.4) avisar('¡Agáchate!', 1.3); } if (!b.hecho && r <= 0) pasaTronco(b); if (r < -0.35) { quitar(b); return false; } return true; }
+    if (OBSTACULO.has(b.k)) return moverObstaculo(b, r, V0 * (b.k === 'p' ? 1 : 0.72)); if (b.k === 'J') return moverJefe(b, r, V0, dt);
     if (b.vuela !== undefined) { b.vuela += dt; b.dir.y -= 6 * dt; p.addScaledVector(b.dir, dt); b.g.rotation.z += dt * 9; if (b.vuela > 1) { quitar(b); return false; } return true; }
     // llega deprisa y se queda un momento delante de ti; si no la golpeas, se aparta riéndose
     const espera = 0.3; let z = r > 0 ? -r * V0 : 0; if (r < -espera && !b.hecho) { b.hecho = true; b.burla = 0; if (b.k === 'i') { j.puntos += 20; seguidos(true); } else { son.burla(); fallo(b); if (j.fallos === 3) decir('Mírala llegar y ¡pum!', 2.4, 2, 0.2); else if (j.fallos === 6) decir('Tranqui, vamos más despacio', 2.8, 3, 0.4); } }
@@ -182,21 +220,22 @@ function leerManos(dt) {
 function velocidades(dt) { for (const m of punyos) { m.malla.visible = m.viva; if (!m.viva) { m.rapidez = 0; m.nueva = true; continue; } if (m.nueva) { m.antes.copy(m.pos); m.nueva = false; } v1.copy(m.pos).sub(m.antes).divideScalar(dt); m.antes.copy(m.pos); m.vel.lerp(v1, 0.6); m.rapidez = m.vel.length(); if (m.rapidez > m.pico.length()) m.pico.copy(m.vel); else m.pico.multiplyScalar(Math.exp(-dt * 7)); m.golpea = Math.max(0, m.golpea - dt); m.malla.scale.setScalar(1 + m.golpea * 1.2); } }
 
 // ---------- Sin gafas: tocar las bolas en la pantalla ----------
-let agachado2D = false, baja = 0, jugando2D = false; const lz = renderer.domElement;
-lz.addEventListener('pointerdown', (e) => { if (!jugando2D || j.estado !== 'juega') return; let mejor = null, d = Math.min(150, innerWidth * 0.3); for (const b of bolas) { if (b.hecho || b.k === 't' || b.T - reloj > 0.55) continue; v1.copy(b.g.position); todo.localToWorld(v1).project(camara); const q = Math.hypot((v1.x + 1) / 2 * innerWidth - e.clientX, (1 - v1.y) / 2 * innerHeight - e.clientY); if (q < d) { d = q; mejor = b; } } if (mejor) { const m = punyos[mejor.k === 'i' ? 0 : mejor.m]; golpear(mejor, m, 0.6, mejor.k === 'g' ? V(mejor.m ? -3 : 3, 0, -1) : mejor.k === 'a' ? V(0, 3, -1) : V(0, 0, -3)); m.puno2D = { t: 0, p: mejor.g.position.clone() }; } });
-const agachar = (si) => { agachado2D = si; }; addEventListener('keydown', (e) => { if (!jugando2D) return; if (e.key === 'ArrowDown' || e.key === ' ') { e.preventDefault(); agachar(true); } if (e.key === 'Escape') pausa(); }); addEventListener('keyup', (e) => { if (e.key === 'ArrowDown' || e.key === ' ') agachar(false); });
+let agachado2D = false, baja = 0, lado2D = 0, ladea = 0, jugando2D = false; const lz = renderer.domElement;
+lz.addEventListener('pointerdown', (e) => { if (!jugando2D || j.estado !== 'juega') return; let mejor = null, d = Math.min(150, innerWidth * 0.3); for (const b of bolas) { if (b.hecho || OBSTACULO.has(b.k) || b.T - reloj > 0.55) continue; v1.copy(b.g.position); todo.localToWorld(v1).project(camara); const q = Math.hypot((v1.x + 1) / 2 * innerWidth - e.clientX, (1 - v1.y) / 2 * innerHeight - e.clientY); if (q < d) { d = q; mejor = b; } } if (mejor?.k === 'J') { const m = punyos[mejor.vida % 2]; m.pos.copy(mejor.g.position); m.pos.z += 0.35; pegarJefe(mejor, m, 0.6, V(0, 0, -3)); m.puno2D = { t: 0, p: m.pos.clone() }; } else if (mejor) { const m = punyos[mejor.k === 'i' ? 0 : mejor.m]; golpear(mejor, m, 0.6, mejor.k === 'g' ? V(mejor.m ? -3 : 3, 0, -1) : mejor.k === 'a' ? V(0, 3, -1) : V(0, 0, -3)); m.puno2D = { t: 0, p: mejor.g.position.clone() }; } });
+const agachar = (si) => { agachado2D = si; }; addEventListener('keydown', (e) => { if (!jugando2D) return; if (e.key === 'ArrowDown' || e.key === ' ') { e.preventDefault(); agachar(true); } if (e.key === 'ArrowLeft') lado2D = -1; if (e.key === 'ArrowRight') lado2D = 1; if (e.key === 'Escape') pausa(); }); addEventListener('keyup', (e) => { if (e.key === 'ArrowDown' || e.key === ' ') agachar(false); if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') lado2D = 0; });
+for (const [id, v] of [['#izq', -1], ['#der', 1]]) { $(id).addEventListener('pointerdown', () => { lado2D = v; }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) $(id).addEventListener(n, () => { if (lado2D === v) lado2D = 0; }); }
 $('#abajo').addEventListener('pointerdown', () => agachar(true)); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) $('#abajo').addEventListener(n, () => agachar(false));
-function guantes2D(dt) { baja += ((agachado2D ? 0.42 : 0) - baja) * Math.min(1, dt * 12); cabeza.set(0, 1.62 - baja, 0); for (const m of punyos) { const q = m.i ? 1 : -1; v1.set(q * 0.19, cabeza.y - 0.27, -0.52); if (m.puno2D) { m.puno2D.t += dt; const f = m.puno2D.t / 0.24; if (f >= 1) m.puno2D = null; else v1.lerp(m.puno2D.p, Math.sin(f * Math.PI)); } m.malla.visible = jugando2D; m.malla.position.copy(v1); m.malla.rotation.set(0.35, q * 0.12, 0); m.viva = false; } }
+function guantes2D(dt) { baja += ((agachado2D ? 0.42 : 0) - baja) * Math.min(1, dt * 12); ladea += (lado2D * 0.36 - ladea) * Math.min(1, dt * 12); cabeza.set(ladea, 1.62 - baja, 0); for (const m of punyos) { const q = m.i ? 1 : -1; v1.set(cabeza.x + q * 0.19, cabeza.y - 0.27, -0.52); if (m.puno2D) { m.puno2D.t += dt; const f = m.puno2D.t / 0.24; if (f >= 1) m.puno2D = null; else v1.lerp(m.puno2D.p, Math.sin(f * Math.PI)); } m.malla.visible = jugando2D; m.malla.position.copy(v1); m.malla.rotation.set(0.35, q * 0.12, 0); m.viva = false; } }
 
 // ---------- Un paso ----------
 function cambiarFase(f) {
-  faseAhora = f; if (f.tipo === 'asalto') { son.campana(); avisar(`Asalto ${f.num}: ${f.n}`, 3); decir(f.di, 4, 4, 0.8); } else if (f.tipo === 'respiro') { son.campana(); decir(j.racha > 12 ? '¡Eso es! Ahora respira' : 'Baja los brazos y respira', 4, 4, 0.7); } else if (f.tipo === 'calma') { son.campana(); decir('¡Último esfuerzo hecho! Respira', 4, 4, 0.9); } else { avisar('Calentamiento', 3); decir(f.di, 3.5, 4); }
+  faseAhora = f; if (f.tipo === 'asalto') { j.ambiente = f.num % 5; son.campana(); avisar(`Asalto ${f.num}: ${f.n}`, 3); decir(f.di, 4, 4, 0.8); } else if (f.tipo === 'respiro') { son.campana(); decir(j.racha > 12 ? '¡Eso es! Ahora respira' : 'Baja los brazos y respira', 4, 4, 0.7); } else if (f.tipo === 'calma') { son.campana(); decir('¡Último esfuerzo hecho! Respira', 4, 4, 0.9); } else { avisar('Calentamiento', 3); decir(f.di, 3.5, 4); }
 }
 function adaptar() { const n = j.ultimos.length; if (n < 10) return; const b = j.ultimos.reduce((s, x) => s + x, 0) / n; if (b > 0.92) j.nivel = Math.min(cl.tope, j.nivel + 0.34); else if (b < 0.6) j.nivel = Math.max(0, j.nivel - 0.6); }
 function paso(dt) {
   reloj += j.estado === 'pausa' ? 0 : dt;
   if (simula) simula(dt); else if (xr.isPresenting) leerManos(dt); else guantes2D(dt); velocidades(dt); if (!xr.isPresenting) punyos.forEach((m) => { m.malla.visible = jugando2D; });
-  centro.x += (corta(cabeza.x, -0.5, 0.5) - centro.x) * Math.min(1, dt * 1.6); centro.z += (corta(cabeza.z, -0.5, 0.5) - centro.z) * Math.min(1, dt * 1.6);
+  centro.x += (corta(cabeza.x, -0.5, 0.5) - centro.x) * Math.min(1, dt * 0.8); centro.z += (corta(cabeza.z, -0.5, 0.5) - centro.z) * Math.min(1, dt * 0.8);
   if (j.estado === 'juega') {
     if (reloj < cl.t8 && cabeza.y > j.alto) j.alto = cabeza.y; // aprende tu altura al principio
     const bn = reloj / cl.t8, f = cl.fases.find((x) => bn >= x.desde && bn < x.hasta); if (f && f !== faseAhora) cambiarFase(f); if (bn >= cl.frases) { acabar(); return; }
@@ -213,6 +252,7 @@ function paso(dt) {
   } else tocarPads();
   aviso.malla.visible = j.estado === 'juega' && reloj < avisoHasta; if (xr.isPresenting) aviso.malla.position.y = Math.max(2.1, j.alto + 0.85);
   flotan = flotan.filter((f) => { f.t += dt; f.r.malla.position.y += dt * 0.35; f.r.malla.material.opacity = Math.min(1, 2.4 - f.t * 3); if (f.t > 0.8) { todo.remove(f.r.malla); f.r.malla.material.map.dispose(); f.r.malla.material.dispose(); return false; } return true; });
+  const am = AMBIENTES[j.ambiente], ka = Math.min(1, dt * 0.35); C.u.uHor.value.lerp(am[0], ka); C.u.uCen.value.lerp(am[1], ka); C.u.uTinte.value.lerp(am[2], ka); C.partes.estrellas.visible = j.ambiente === 3;
   C.moverOla(dt); C.mover(0, P0, reloj); moverGotas(dt); if (j.estado !== 'pausa') moverBruno(dt);
 }
 
@@ -224,7 +264,7 @@ function calibrar(pose) { const { position: p, orientation: o } = pose.transform
 renderer.setAnimationLoop((now, cuadro) => {
   const dt = Math.min(0.05, (now - ultimo) / 1000 || 0.016); ultimo = now;
   if (xr.isPresenting && cuadro) { const pose = cuadro.getViewerPose(xr.getReferenceSpace()); if (!pose) return; if (colocar && !--colocar) calibrar(pose); todo.worldToLocal(cabeza.copy(pose.transform.position)); lento += ((dt > 0.0175 && dt < 0.05 ? 1 : 0) - lento) * Math.min(1, dt / 2.5); if (lento > 0.5 && ligereza < 2 && !colocar) { lento = 0; ligereza++; if (ligereza === 1) xr.setFoveation(1); else C.aligerar(); } }
-  else { if (document.hidden) return; camara.position.set(0, cabeza.y, 0.3); camara.lookAt(camara.aspect > 1 ? 0.12 : 0.02, cabeza.y - 0.28, -4); }
+  else { if (document.hidden) return; camara.position.set(cabeza.x, cabeza.y, 0.3); camara.lookAt((camara.aspect > 1 ? 0.12 : 0.02) + cabeza.x * 0.6, cabeza.y - 0.28, -4); camara.rotateZ(-cabeza.x * 0.25); }
   paso(Math.max(dt, 0.001)); renderer.render(escena, camara);
 });
 // En un móvil en vertical, el marcador y Bruno se acercan al centro para que se vean
@@ -244,4 +284,4 @@ boton.addEventListener('click', async () => {
   } catch (e) { console.warn(e); boton.disabled = false; sin('No he podido entrar en las gafas. Prueba otra vez.'); }
 });
 document.addEventListener('visibilitychange', () => { if (xr.isPresenting) return; if (document.hidden) pausa(true); pausarSonido(document.hidden); });
-if (new URLSearchParams(location.search).has('prueba')) window.prueba = { set simula(f) { simula = f; }, j, C, THREE, renderer, escena, camara, todo, manos: mandos, punyos, opciones, paso, empezar, pausa, pads, cabeza, get bolas() { return bolas; }, get reloj() { return reloj; }, get cl() { return cl; }, get fase() { return faseAhora; }, agachar, golpear };
+if (new URLSearchParams(location.search).has('prueba')) window.prueba = { set simula(f) { simula = f; }, j, C, THREE, renderer, escena, camara, todo, manos: mandos, punyos, opciones, paso, empezar, pausa, pads, cabeza, get bolas() { return bolas; }, get reloj() { return reloj; }, get cl() { return cl; }, get fase() { return faseAhora; }, agachar, girar: (v) => { lado2D = v; }, golpear, pegarJefe };
