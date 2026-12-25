@@ -989,6 +989,7 @@ function build(n, cfg) {
     const ch = chars[k];
     const isSombra = ch === SOMBRA;
     const mat = new THREE.MeshStandardMaterial({ color: isSombra ? SOMBRA_COLOR.clone() : WHITE.clone(), roughness: isSombra ? 0.4 : 0.26, metalness: 0.04 });
+    if (vr.on) vr.cristal?.(mat); // con las gafas, bolas de cristal con líquido
     const m = new THREE.Mesh(geo, mat);
     m.castShadow = true;
     const dir = inInner ? -1 : 1;
@@ -1614,7 +1615,7 @@ function startReaction(ball, sim, win, intensity, color) {
     pending: color ? color.clone() : null, applied: false,
     flash: { win: 1, warm: 0.7, doubt: 0.5, cold: 0.4 }[type]
   };
-  if (!color) u.react.applied = true;
+  if (!color) u.react.applied = true; else if (!win) vr.mezcla?.(color);
   // La bola que arrastras se queda donde la sueltas mientras reacciona, para que se vea bien
   if (intensity >= 1) { u.holdPos = u.basePos.clone(); u.holdUntil = u.react.t0 + u.react.dur; }
 }
@@ -1859,7 +1860,7 @@ function say(ball, text) {
   const el = document.createElement('div');
   el.className = 'bub say'; el.textContent = text;
   $('#bubbles').appendChild(el);
-  bubbleList.push({ el, ball, until: performance.now() + 3400 });
+  bubbleList.push({ el, ball, until: performance.now() + (vr.on ? 6500 : 3400) });
 }
 function kikoNotes(notes) {
   if (!kiko.said.length) return;
@@ -2703,7 +2704,12 @@ resize();
 function vrCambiar(on) {
   if (drag && !on) enMano.clear();
   vr.on = on; drag = null; over = null; hoverBall = null;
-  balls.forEach((b) => { b.userData.dragPos = null; });
+  balls.forEach((b) => {
+    b.userData.dragPos = null;
+    const { color, roughness, metalness } = b.material; b.material.dispose();
+    b.material = new THREE.MeshStandardMaterial({ color, roughness: on ? roughness : b.userData.sombra ? 0.4 : 0.26, metalness });
+    if (on) vr.cristal?.(b.material);
+  });
   document.documentElement.classList.toggle('vr', on);
   key.castShadow = !on;
   table.scale.setScalar(on ? VR_MESA / 9 : 1); edge.scale.copy(table.scale);
@@ -2719,6 +2725,6 @@ renderer.setAnimationLoop((_, cuadro) => frame(performance.now(), cuadro));
 
 export {
   THREE, R, CR, VR_ESCALA, VR_MESA, ROSTER, vr, escena, scene, cabeza, camera, renderer, table, edge, tableMat, edgeMat, key, geo, centerBall,
-  balls, state, mode, drag, over, levelCfg, bubbleList, enMano, reduceMotion, settings, audio, updateMusic, actx, sfx,
+  balls, state, mode, level, targetColor, kikoOn, drag, over, levelCfg, bubbleList, enMano, reduceMotion, settings, audio, updateMusic, actx, sfx,
   applyTheme, refreshXmas, refreshHats, isUnlocked, resize, vrCoger, vrSoltar, vrJuntar, vrCambiar, snow, lights, deco
 };

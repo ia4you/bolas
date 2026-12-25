@@ -3,6 +3,8 @@ import * as J from './juego.js';
 import { THREE, vr, scene, escena, renderer, cabeza, R, VR_ESCALA, VR_MESA } from './juego.js';
 import { pintarHTML } from './pintor-html.js';
 import { Mano } from './manos.js';
+import * as Mundo from './mundo.js';
+import { cristal, mover as moverLiquido } from './cristal.js';
 
 const $ = (s) => document.querySelector(s);
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -31,8 +33,7 @@ function textura(w, h, pintar) {
 const mancha = (paradas) => textura(256, 256, (g, w) => {
   const d = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); paradas.forEach(([p, c]) => d.addColorStop(p, c)); g.fillStyle = d; g.fillRect(0, 0, w, w);
 });
-const suelo = new THREE.Mesh(new THREE.CircleGeometry(8, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, fog: false, map: mancha([[0, 'rgba(255,255,255,.2)'], [0.3, 'rgba(255,255,255,.1)'], [1, 'rgba(255,255,255,0)']]) }));
-suelo.visible = false; suelo.renderOrder = -2; escena.add(suelo);
+vr.cristal = cristal; vr.mezcla = Mundo.mezcla;
 
 // Sombras redondas debajo de cada bola
 const N_SOM = 16, sombras = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
@@ -72,10 +73,10 @@ const VENTANAS = ['#helpBox', '#endBox', '#collBox', '#intro'];
 const ventana = () => VENTANAS.map($).find((e) => !e.hidden);
 const jugando = () => !ventana() && $('#partyBar').hidden;
 panel('menu', () => ventana()?.firstElementChild, () => !!ventana(), { y: 0.52, z: -0.6 }, { observa: VENTANAS.map($), maximo: 690, mm: 0.0013 });
-panel('hud', () => $('.hud'), () => jugando() && !encendido('#breath'), { y: 0.36, z: -0.57 }, { cada: 0.25 });
-panel('historia', () => $('.history'), () => jugando() && !encendido('#breath') && J.mode !== 'respiro', { y: 0.21, z: -0.55 });
-panel('aviso', () => $('#toast'), () => encendido('#toast') && jugando(), { y: 0.52, z: -0.54 });
-panel('relacion', () => $('#relToast'), () => encendido('#relToast'), { y: 0.64, z: -0.54 });
+panel('hud', () => $('.hud'), () => jugando() && !encendido('#breath'), { y: 0.385, z: -0.57 }, { cada: 0.25, mm: 0.0016 });
+panel('historia', () => $('.history'), () => jugando() && !encendido('#breath') && J.mode !== 'respiro', { y: 0.2, z: -0.55 }, { mm: 0.0018 });
+panel('aviso', () => $('#toast'), () => encendido('#toast') && jugando(), { y: 0.57, z: -0.54 });
+panel('relacion', () => $('#relToast'), () => encendido('#relToast'), { y: 0.69, z: -0.54 });
 panel('cuaderno', () => $('#notebook'), () => abierto('#notebook') && jugando(), { x: 0.78, y: 0.42, z: -0.2, ry: -0.9 }, { maximo: 600, mm: 0.0013 });
 panel('fiesta', () => $('#partyBar'), () => abierto('#partyBar'), { y: 0.42, z: -0.57 });
 panel('respirar', () => $('#breath'), () => encendido('#breath') && jugando(), { y: 0.38, z: -0.5 });
@@ -123,7 +124,9 @@ function enPanel(origen, dir) {
     const punto = p.malla.localToWorld(toque.clone()), d = punto.distanceTo(origen);
     if (mejor && mejor.d < d) continue;
     const x = (toque.x + 0.5) * p.w, y = (0.5 - toque.y) * p.alto + p.scroll;
-    mejor = { p, x, y, d, zona: p.zonas.filter((z) => x >= z.x - 4 && x <= z.x + z.w + 4 && y >= z.y - 4 && y <= z.y + z.h + 4).pop() };
+    const zona = p.zonas.filter((z) => x >= z.x - 8 && x <= z.x + z.w + 8 && y >= z.y - 8 && y <= z.y + z.h + 8).pop();
+    if (!zona && p.nombre !== 'menu' && p.nombre !== 'cuaderno') continue; // los marcadores solo se miran: no tapan los botones de detrás
+    mejor = { p, x, y, d, zona };
   }
   return mejor;
 }
@@ -163,7 +166,7 @@ function actualizarCarteles() {
     if (J.mode === 'deduccion') J.balls.forEach((b) => poner(b, b, b.userData.char.name, 'nombre', cabezaBola(b)));
     else {
       const b = J.drag || manos.map((m) => m.encima).find(Boolean);
-      if (b && !J.bubbleList.some((x) => x.ball === b)) poner('nombre', b, J.over && J.drag ? J.drag.userData.char.name + ' + ' + J.over.userData.char.name : b.userData.char.name + ' · ' + b.userData.char.kind, 'nombre', cabezaBola(b));
+      if (b && !J.bubbleList.some((x) => x.ball === b)) poner('nombre', b, J.over && J.drag ? J.drag.userData.char.name + ' + ' + J.over.userData.char.name : b.userData.char.name + ' · ' + (b.userData.char.name === 'Kiko' && J.kikoOn() && !J.drag ? 'aprieta y suelta: te da una pista' : b.userData.char.kind), 'nombre', cabezaBola(b));
     }
   }
   J.bubbleList.forEach((x) => { const k = x.el.classList; poner(x.el, x.ball, x.el.textContent, k.contains('say') ? 'dice' : [...k].find((c) => c !== 'bub'), cabezaBola(x.ball) + (k.contains('say') ? 0.03 : 0.02)); });
@@ -235,13 +238,13 @@ function leer(m, dt) {
 function buscar(m) {
   m.encima = null; m.ui = null; m.lejos = 0;
   if (m.bola) return;
-  let ui = enPanel(m.origen, m.dir);
-  if (ui && !ui.zona && ui.p.nombre !== 'menu' && ui.p.nombre !== 'cuaderno') ui = null; // los marcadores solo se miran
+  const ui = enPanel(m.origen, m.dir);
   m.ui = ui;
   if (J.state !== 'playing' || ventana()) return;
   let d = (R + 0.6) * VR_ESCALA;
   J.balls.forEach((b) => { b.getWorldPosition(v1); const x = v1.distanceTo(m.punto); if (!J.enMano.has(b) && x < d) { d = x; m.encima = b; } });
   if (m.encima) { m.ui = null; return; }
+  if (ui?.zona) return; // señalar un botón manda sobre las bolas que haya por el camino
   rayo.origin.copy(m.origen); rayo.direction.copy(m.dir);
   let cerca = ui ? ui.d : 4;
   J.balls.forEach((b) => {
@@ -258,14 +261,14 @@ function pulsar(m) {
   if (!m.encima || J.enMano.has(m.encima)) return;
   const b = m.encima;
   m.resto.copy(b.getWorldPosition(v1)).sub(m.punto);
-  if (J.vrCoger(b, b.position)) { m.bola = b; m.desde = performance.now(); m.inicio = m.punto.clone(); vibrar(m, 0.35, 35); }
+  if (J.vrCoger(b, b.position)) { m.bola = b; m.desde = performance.now(); m.inicio = m.punto.clone(); m.lejosDe = 0; vibrar(m, 0.35, 35); }
 }
 function soltar(m) {
   const a = m.agarrado; m.agarrado = null;
   if (a) { if (a.zona && a.movido < 45 && a.zona.el.isConnected) clic(m, a.zona); return; }
   if (!m.bola) return;
   const b = m.bola; m.bola = null;
-  J.vrSoltar(b, performance.now() - m.desde < 450 && m.inicio.distanceTo(m.punto) < 0.05);
+  J.vrSoltar(b, performance.now() - m.desde < 1500 && m.lejosDe < 0.06);
 }
 // Pulsar un botón tocándolo con la yema del índice
 function dedazo(m) {
@@ -287,11 +290,15 @@ function moverManos(dt) {
     if (!m.fuente) continue;
     leer(m, dt);
     if (!m.seguida) continue; // si las gafas pierden la mano, la bola espera donde estaba
-    if (m.bola && !J.enMano.has(m.bola)) { m.bola = null; vibrar(m, 0.6, 110); }
+    if (m.bola && !J.enMano.has(m.bola)) { m.bola = null; vibrar(m, 0.7, 110); manos.forEach((x) => { x.rumor = 1.4; }); }
+    if (m.rumor > 0) { // el remolino de la mezcla se nota en las dos manos y se va apagando
+      const tic = Math.ceil(m.rumor / 0.09); m.rumor -= dt;
+      if (Math.ceil(m.rumor / 0.09) !== tic) vibrar(m, 0.32 * Math.max(0, m.rumor / 1.4) * (0.6 + 0.4 * Math.sin(m.rumor * 14)), 60);
+    }
     const antes = m.encima;
     buscar(m);
     if (m.encima && m.encima !== antes) vibrar(m, 0.15, 15);
-    if (m.bola) { m.resto.multiplyScalar(Math.exp(-dt * 16)); m.bola.userData.dragPos.copy(scene.worldToLocal(v1.copy(m.punto).add(m.resto))); }
+    if (m.bola) { m.lejosDe = Math.max(m.lejosDe, m.inicio.distanceTo(m.punto)); m.resto.multiplyScalar(Math.exp(-dt * 16)); m.bola.userData.dragPos.copy(scene.worldToLocal(v1.copy(m.punto).add(m.resto))); }
     dedazo(m);
     const palanca = m.fuente.gamepad?.axes?.[3] || 0;
     if (m.ui) {
@@ -325,13 +332,14 @@ vr.antes = (now, cuadro) => {
     scene.position.set(p.x + v1.x * 0.57, THREE.MathUtils.clamp(p.y - 0.5, 0.35, 1.05), p.z + v1.z * 0.57);
     scene.rotation.y = Math.atan2(-v1.x, -v1.z); scene.scale.setScalar(VR_ESCALA);
     sala.position.copy(scene.position); sala.rotation.copy(scene.rotation);
-    suelo.position.set(p.x, 0.001, p.z);
     scene.visible = sala.visible = true;
   }
   scene.updateMatrixWorld(); sala.updateMatrixWorld();
 };
 vr.despues = (dt, t) => {
   if (!vr.on) return;
+  Mundo.mover(dt, t, scene.position, scene.rotation.y, cabeza);
+  J.balls.forEach((b) => moverLiquido(b, dt, J.reduceMotion));
   if (sala.visible) { moverManos(dt); actualizarPaneles(t); actualizarCarteles(); moverHojas(dt); pintarSombras(); }
 };
 
@@ -344,7 +352,7 @@ boton.addEventListener('click', async () => {
     const s = await navigator.xr.requestSession('immersive-vr', { requiredFeatures: ['local-floor'], optionalFeatures: ['hand-tracking'] });
     await Promise.allSettled(['500', '700', '800'].map((w) => document.fonts.load(w + ' 20px "Bricolage Grotesque"')).concat(['400', '500', '600'].map((w) => document.fonts.load(w + ' 20px "Instrument Sans"')), document.fonts.load('500 20px "JetBrains Mono"')));
     J.vrCambiar(true);
-    scene.visible = false; suelo.visible = sombras.visible = true; pendiente = 15;
+    scene.visible = false; Mundo.mundo.visible = sombras.visible = true; Mundo.empezar(); pendiente = 15;
     paneles.forEach((p) => { p.sucio = true; p.pintado = false; });
     s.addEventListener('end', salir);
     s.addEventListener('visibilitychange', () => { if (J.actx) s.visibilityState === 'hidden' ? J.actx.suspend() : J.actx.resume(); });
@@ -359,11 +367,11 @@ boton.addEventListener('click', async () => {
 function salir() {
   manos.forEach((m) => { m.pulsados.clear(); m.agarrado = null; m.bola = null; m.linea.visible = false; });
   modelos.left.raiz.visible = modelos.right.raiz.visible = false;
-  sala.visible = suelo.visible = sombras.visible = false; scene.visible = true;
+  sala.visible = Mundo.mundo.visible = sombras.visible = false; scene.visible = true;
   for (const [k, e] of puestos) quitar(k, e);
   setTimeout(() => J.vrCambiar(false));
 }
 const movil = /Android|iPhone|iPad/i.test(navigator.userAgent) && !/OculusBrowser|Quest/i.test(navigator.userAgent);
 if (!movil) navigator.xr?.isSessionSupported('immersive-vr').then((si) => { boton.hidden = !si; }, () => {});
 
-if (new URLSearchParams(location.search).has('prueba')) window.prueba = { J, manos, paneles, sala, scene, renderer, modelos };
+if (new URLSearchParams(location.search).has('prueba')) window.prueba = { J, Mundo, manos, paneles, sala, scene, renderer, modelos };
