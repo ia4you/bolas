@@ -23,6 +23,14 @@ Conduces un coche de policía detrás de las bolas malas y tu compañera las atr
 - `src/persecucion/camino.js`: la carretera y el bosque. `bolas.js`, `sonido.js` y `piezas.js`: lo demás.
 - `src/persona.js` y `public/gente/`: la compañera, creada con `modelado/persona.py`. `src/bosque.js`: árboles, setas y plantas.
 
+## A golpe de bola (`/fitness/`)
+
+Una clase de ejercicio de 5, 10 o 15 minutos: bolas que se golpean al ritmo, troncos para agacharse y respiros.
+
+- `src/fitness/rutina.js`: qué viene y cuándo, según la intensidad y cómo lo haces.
+- `src/fitness/main.js`: los guantes, los golpes, el menú y Bruno, el entrenador.
+- `src/fitness/musica.js`: la música y los sonidos, fabricados al momento.
+
 `npm install` y `npm run build` dejan la web lista en `dist/`.
 
 ## Publicar con Dokploy

@@ -2,10 +2,10 @@ import { build } from 'esbuild';
 import { cpSync, rmSync } from 'node:fs';
 rmSync('dist', { recursive: true, force: true });
 await build({
-  entryPoints: { juego: 'src/main.js', persecucion: 'src/persecucion/main.js' }, bundle: true, minify: true, format: 'esm', target: 'es2022', outdir: 'dist',
+  entryPoints: { juego: 'src/main.js', persecucion: 'src/persecucion/main.js', fitness: 'src/fitness/main.js' }, bundle: true, minify: true, format: 'esm', target: 'es2022', outdir: 'dist',
   loader: { '.woff2': 'file', '.woff': 'empty' }, assetNames: 'letras/[name]'
 });
 cpSync('index.html', 'dist/index.html');
 cpSync('public', 'dist', { recursive: true });
-// La persecución, en /persecucion/
-cpSync('persecucion', 'dist/persecucion', { recursive: true });
+// Los otros juegos, cada uno en su dirección
+for (const juego of ['persecucion', 'fitness']) cpSync(juego, 'dist/' + juego, { recursive: true });

@@ -78,7 +78,7 @@ const pista = (() => {
   const g = new THREE.BufferGeometry(), n = FILAS * COLS.length, i = []; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2), 2).setUsage(THREE.DynamicDrawUsage));
   for (let f = 0; f < FILAS - 1; f++) for (let c = 0; c < COLS.length - 1; c++) { const a = f * COLS.length + c, b = a + COLS.length; i.push(a, a + 1, b, a + 1, b + 1, b); } g.setIndex(i); const m = new THREE.Mesh(g, suelo(true)); m.frustumCulled = false; m.renderOrder = 3; return m;
 })();
-mundo.add(cielo, tierra, estrellas, pista);
+mundo.add(cielo, tierra, estrellas, pista); export const partes = { cielo, tierra, estrellas, pista };
 
 // ---------- Bosque a los lados ----------
 const azar = (n) => { const x = Math.sin(n * 127.1 + salto * 0.37) * 43758.5453; return x - Math.floor(x); };
