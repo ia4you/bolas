@@ -166,7 +166,7 @@ function actualizarCarteles() {
     if (J.mode === 'deduccion') J.balls.forEach((b) => poner(b, b, b.userData.char.name, 'nombre', cabezaBola(b)));
     else {
       const b = J.drag || manos.map((m) => m.encima).find(Boolean);
-      if (b && !J.bubbleList.some((x) => x.ball === b)) poner('nombre', b, J.over && J.drag ? J.drag.userData.char.name + ' + ' + J.over.userData.char.name : b.userData.char.name + ' · ' + (b.userData.char.name === 'Kiko' && J.kikoOn() && !J.drag ? 'aprieta y suelta: te da una pista' : b.userData.char.kind), 'nombre', cabezaBola(b));
+      if (b && !J.bubbleList.some((x) => x.ball === b)) poner('nombre', b, J.over && J.drag ? J.drag.userData.char.name + ' + ' + J.over.userData.char.name + ' · suelta para mezclar' : b.userData.char.name + ' · ' + (b.userData.char.name === 'Kiko' && J.kikoOn() && !J.drag ? 'aprieta y suelta: te da una pista' : b.userData.char.kind), 'nombre', cabezaBola(b));
     }
   }
   J.bubbleList.forEach((x) => { const k = x.el.classList; poner(x.el, x.ball, x.el.textContent, k.contains('say') ? 'dice' : [...k].find((c) => c !== 'bub'), cabezaBola(x.ball) + (k.contains('say') ? 0.03 : 0.02)); });
@@ -203,10 +203,11 @@ function crearMano(i) {
   m.marca.visible = false; m.marca.renderOrder = 6; sala.add(m.marca);
   escena.add(m.ctrl, m.agarre, m.dedos, m.linea);
   m.ctrl.addEventListener('connected', (e) => { m.fuente = e.data; });
-  m.ctrl.addEventListener('disconnected', () => { m.fuente = null; m.pulsados.clear(); m.encima = null; soltar(m); });
+  m.ctrl.addEventListener('disconnected', () => { m.fuente = null; m.pulsados.clear(); m.encima = null; soltar(m, true); });
   for (const tipo of ['select', 'squeeze']) {
-    m.ctrl.addEventListener(tipo + 'start', () => { m.pulsados.add(tipo); if (m.pulsados.size === 1) pulsar(m); });
-    m.ctrl.addEventListener(tipo + 'end', () => { m.pulsados.delete(tipo); if (!m.pulsados.size) soltar(m); });
+    m.ctrl.addEventListener(tipo + 'start', () => { m.hecho = false; m.pulsados.add(tipo); if (m.pulsados.size === 1) pulsar(m); });
+    m.ctrl.addEventListener(tipo, () => { m.hecho = true; }); // solo llega si se ha soltado a propósito, no si se apaga el mando
+    m.ctrl.addEventListener(tipo + 'end', () => { m.pulsados.delete(tipo); if (!m.pulsados.size) soltar(m, !m.hecho); });
   }
   return m;
 }
@@ -263,12 +264,14 @@ function pulsar(m) {
   m.resto.copy(b.getWorldPosition(v1)).sub(m.punto);
   if (J.vrCoger(b, b.position)) { m.bola = b; m.desde = performance.now(); m.inicio = m.punto.clone(); m.lejosDe = 0; vibrar(m, 0.35, 35); }
 }
-function soltar(m) {
+function soltar(m, cancelar) {
   const a = m.agarrado; m.agarrado = null;
-  if (a) { if (a.zona && a.movido < 45 && a.zona.el.isConnected) clic(m, a.zona); return; }
+  if (a) { if (!cancelar && a.zona && a.movido < 45 && a.zona.el.isConnected) clic(m, a.zona); return; }
   if (!m.bola) return;
   const b = m.bola; m.bola = null;
-  J.vrSoltar(b, performance.now() - m.desde < 1500 && m.lejosDe < 0.06);
+  if (J.vrSoltar(b, performance.now() - m.desde < 1500 && m.lejosDe < 0.06, cancelar)) {
+    vibrar(m, 0.7, 110); manos.forEach((x) => { x.bola = null; x.rumor = 1.4; });
+  }
 }
 // Pulsar un botón tocándolo con la yema del índice
 function dedazo(m) {
@@ -290,7 +293,7 @@ function moverManos(dt) {
     if (!m.fuente) continue;
     leer(m, dt);
     if (!m.seguida) continue; // si las gafas pierden la mano, la bola espera donde estaba
-    if (m.bola && !J.enMano.has(m.bola)) { m.bola = null; vibrar(m, 0.7, 110); manos.forEach((x) => { x.rumor = 1.4; }); }
+    if (m.bola && !J.enMano.has(m.bola)) m.bola = null; // el nivel ha terminado con la bola en la mano
     if (m.rumor > 0) { // el remolino de la mezcla se nota en las dos manos y se va apagando
       const tic = Math.ceil(m.rumor / 0.09); m.rumor -= dt;
       if (Math.ceil(m.rumor / 0.09) !== tic) vibrar(m, 0.32 * Math.max(0, m.rumor / 1.4) * (0.6 + 0.4 * Math.sin(m.rumor * 14)), 60);

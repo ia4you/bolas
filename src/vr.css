@@ -43,4 +43,4 @@ html.vr .breath { width: 700px; background: none; }
 html.vr .breath-sub { font-size: 18px; }
 html.vr .checkin { width: 460px; padding: 16px; font-size: 17px; }
 html.vr #bubbles, html.vr #labels, html.vr #nametag, html.vr #wind { visibility: hidden; }
-html.vr .chips:empty::before { content: "Coge una bola y acércala a otra para ver su mezcla"; }
+html.vr .chips:empty::before { content: "Acerca una bola a otra y suéltala para mezclarlas"; }

@@ -2441,33 +2441,49 @@ const enMano = new Set();
 function vrCoger(b, pos) {
   if (state !== 'playing' || enMano.has(b)) return false;
   enMano.add(b); drag = b; lastOver = null;
-  b.userData.dragPos = pos.clone(); b.userData.holdUntil = 0; b.userData.lista = false;
+  b.userData.dragPos = pos.clone(); b.userData.holdUntil = 0; b.userData.lista = false; b.userData.desde = pos.clone();
   sfx.pick();
   return true;
 }
-function vrSoltar(b, toque) {
-  if (!enMano.delete(b)) return;
-  b.userData.dragPos = null;
-  if (drag === b) { drag = [...enMano][0] || null; over = null; lastOver = null; }
-  if (state !== 'playing') return;
+// Al soltar una bola cerca de otra se mezclan, como en la pantalla. Devuelve si ha habido mezcla.
+function vrSoltar(b, toque, cancelar) {
+  if (!enMano.has(b)) return false;
+  const a = drag, c = over;
+  if (c && !toque && !cancelar && state === 'playing' && (b === a || b === c)) {
+    enMano.forEach((x) => { x.userData.dragPos = null; });
+    enMano.clear(); drag = null; over = null; lastOver = null;
+    combine(a, c);
+    return true;
+  }
+  enMano.delete(b); b.userData.dragPos = null;
+  if (a === b) drag = [...enMano][0] || null;
+  over = null; lastOver = null;
+  if (state !== 'playing') return false;
   if (toque && b.userData.char === ROSTER[10] && kikoOn()) kikoAsk(); else sfx.drop();
+  return false;
 }
-// Acercar una bola a otra enseña la cara que ponen; al tocarse, se mezclan. Devuelve la pareja mezclada.
+// Al acercar una bola a otra suena el aviso y ponen cara, desde unos 8 cm; hasta que no se suelta no pasa nada más
+const AVISO = R * 3.6, TOPE = R * 2.03, sep = new THREE.Vector3();
 function vrJuntar(llegando) {
+  const antes = over;
   over = null;
-  if (!drag || state !== 'playing') return null;
+  if (!drag || state !== 'playing') return;
   const u = drag.userData, p = u.dragPos;
+  if (!u.lista) { // recién cogida: que no cuente la vecina que ya tenía al lado
+    if (llegando || p.distanceTo(u.desde) < R * 1.2) return;
+    u.lista = true;
+  }
   let best = Infinity, cerca = null;
-  balls.forEach((b) => { if (b === drag) return; const d = b.position.distanceTo(p); if (d < best) { best = d; cerca = b; } });
-  if (!u.lista) { if (!llegando && best > R * 2.25) u.lista = true; else return null; }
-  if (best > R * 2.9) { lastOver = null; return null; }
+  balls.forEach((b) => {
+    if (b === drag) return;
+    const d = b.position.distanceTo(p) - (b === antes ? R * 0.3 : 0); // sin saltar de una a otra por un temblor
+    if (d < best) { best = d; cerca = b; }
+  });
+  if (best > AVISO) { lastOver = null; return; }
   over = cerca; avisarCerca();
-  if (best > R * 2.05) return null;
-  const a = drag, b = cerca;
-  [...enMano].forEach((x) => { x.userData.dragPos = null; });
-  enMano.clear(); drag = null; over = null; lastOver = null;
-  combine(a, b);
-  return [a, b];
+  // Son de cristal: se tocan, pero no se atraviesan
+  sep.copy(p).sub(cerca.position); const l = sep.length();
+  if (l < TOPE) { if (l < 0.01) sep.set(0, 1, 0); p.copy(cerca.position).add(sep.setLength(TOPE)); }
 }
 
 // ---------- Tamaño ----------

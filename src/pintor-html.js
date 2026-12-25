@@ -113,7 +113,7 @@ function pinta(g, el, zonas) {
   if (el.id === 'chips' && !el.children.length) {
     const b = getComputedStyle(el, '::before');
     g.font = `400 ${b.fontSize} ${b.fontFamily}`; g.fillStyle = b.color; g.textBaseline = 'middle';
-    g.fillText('Coge una bola y acércala a otra para ver su mezcla', r.left + 2, r.top + r.height / 2 + 1);
+    g.fillText('Acerca una bola a otra y suéltala para mezclarlas', r.left + 2, r.top + r.height / 2 + 1);
   }
   if (el.tagName === 'SUMMARY') {
     const abierto = el.parentElement.open, x = r.left + 5, y = r.top + r.height / 2;
