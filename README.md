@@ -9,3 +9,7 @@ El juego Mezcla Oculta, igual que el original en pantalla y jugable en VR desde 
 - `public/mano-*.glb`: modelos de mano de [WebXR Input Profiles](https://github.com/immersive-web/webxr-input-profiles) (licencia MIT, Amazon 2019).
 
 `npm install` y `npm run build` dejan la web lista en `dist/`.
+
+## Publicar con Dokploy
+
+Aplicación desde este repositorio, rama `main`, tipo de compilación **Dockerfile** (`Dockerfile`) y puerto del contenedor **80**. El dominio necesita HTTPS: sin él, las gafas no dejan entrar en VR.
