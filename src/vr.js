@@ -4,6 +4,9 @@ import { THREE, vr, scene, escena, renderer, cabeza, R, VR_ESCALA, VR_MESA } fro
 import { pintarHTML } from './pintor-html.js';
 import { Mano } from './manos.js';
 import * as Mundo from './mundo.js';
+import * as Publico from './publico.js';
+import * as Galeria from './galeria.js';
+import { LUGARES } from './lugares.js';
 import { cristal, mover as moverLiquido } from './cristal.js';
 
 const $ = (s) => document.querySelector(s);
@@ -25,7 +28,7 @@ const pie = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, 1.4, 20), mat
 pie.position.y = -0.72;
 const bajo = new THREE.Mesh(new THREE.CircleGeometry(RADIO - 0.02, 48).rotateX(Math.PI / 2), matPie);
 bajo.position.y = -0.0355;
-sala.add(lado, pie, bajo);
+const mueble = new THREE.Group(); mueble.add(lado, pie, bajo); sala.add(mueble);
 function textura(w, h, pintar) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; pintar(c.getContext('2d'), w, h);
   return new THREE.CanvasTexture(c);
@@ -69,7 +72,7 @@ function panel(nombre, raiz, visto, sitio, extra = {}) {
   return p;
 }
 const abierto = (s) => !$(s).hidden, encendido = (s) => !$(s).classList.contains('off');
-const VENTANAS = ['#helpBox', '#endBox', '#collBox', '#intro'];
+const VENTANAS = ['#galBox', '#helpBox', '#endBox', '#collBox', '#intro'];
 const ventana = () => VENTANAS.map($).find((e) => !e.hidden);
 const jugando = () => !ventana() && $('#partyBar').hidden;
 panel('menu', () => ventana()?.firstElementChild, () => !!ventana(), { y: 0.52, z: -0.6 }, { observa: VENTANAS.map($), maximo: 690, mm: 0.0013 });
@@ -169,6 +172,7 @@ function actualizarCarteles() {
       if (b && !J.bubbleList.some((x) => x.ball === b)) poner('nombre', b, J.over && J.drag ? J.drag.userData.char.name + ' + ' + J.over.userData.char.name + ' · suelta para mezclar' : b.userData.char.name + ' · ' + (b.userData.char.name === 'Kiko' && J.kikoOn() && !J.drag ? 'aprieta y suelta: te da una pista' : b.userData.char.kind), 'nombre', cabezaBola(b));
     }
   }
+  manos.forEach((m, i) => { const q = m.planeta || m.sobrePlaneta; if (Galeria.abierta && q) { sala.worldToLocal(Galeria.grupo.localToWorld(sobre.copy(q.p))); poner('p' + i, { position: sobre.divideScalar(VR_ESCALA) }, q.name, 'nombre', 0.12); } });
   J.bubbleList.forEach((x) => { const k = x.el.classList; poner(x.el, x.ball, x.el.textContent, k.contains('say') ? 'dice' : [...k].find((c) => c !== 'bub'), cabezaBola(x.ball) + (k.contains('say') ? 0.03 : 0.02)); });
   for (const [k, e] of puestos) if (!vistos.has(k)) quitar(k, e);
 }
@@ -234,16 +238,24 @@ function leer(m, dt) {
   m.muneca = (m.muneca || V()).set(0, 0.012, 0.07).applyQuaternion(q2).add(v1);
   m.punto.set(-s * 0.008, -0.062, -0.042).applyQuaternion(q2).add(v1);
   const fuerza = Math.max(m.fuente.gamepad?.buttons[0]?.value || 0, m.fuente.gamepad?.buttons[1]?.value || 0);
-  modelo.postura(m.bola ? 'bola' : m.ui ? 'senyala' : fuerza > 0.3 ? 'punyo' : m.encima && !m.lejos ? 'abierta' : 'relajada', m.muneca, q2, dt);
+  modelo.postura(m.bola || m.planeta ? 'bola' : m.ui ? 'senyala' : fuerza > 0.3 ? 'punyo' : (m.encima || m.sobrePlaneta) && !m.lejos ? 'abierta' : 'relajada', m.muneca, q2, dt);
 }
 function buscar(m) {
   m.encima = null; m.ui = null; m.lejos = 0;
-  if (m.bola) return;
+  m.sobrePlaneta = null;
+  if (m.bola || m.planeta) return;
   const ui = enPanel(m.origen, m.dir);
   m.ui = ui;
+  if (Galeria.abierta) {
+    if (ui?.zona) return;
+    rayo.origin.copy(m.origen); rayo.direction.copy(m.dir);
+    m.sobrePlaneta = Galeria.buscar(m, rayo); if (m.sobrePlaneta) m.ui = null;
+    return;
+  }
   if (J.state !== 'playing' || ventana()) return;
   let d = (R + 0.6) * VR_ESCALA;
   J.balls.forEach((b) => { b.getWorldPosition(v1); const x = v1.distanceTo(m.punto); if (!J.enMano.has(b) && x < d) { d = x; m.encima = b; } });
+  if (m.encima && ui?.zona && d > R * VR_ESCALA * 1.15) m.encima = null; // la bola está cerca, pero lo que se señala es el botón
   if (m.encima) { m.ui = null; return; }
   if (ui?.zona) return; // señalar un botón manda sobre las bolas que haya por el camino
   rayo.origin.copy(m.origen); rayo.direction.copy(m.dir);
@@ -259,12 +271,14 @@ function pulsar(m) {
   if (!vr.on || !m.fuente) return;
   buscar(m);
   if (m.ui) { m.agarrado = { p: m.ui.p, y: m.ui.y - m.ui.p.scroll, zona: m.ui.zona, movido: 0 }; return; }
+  if (m.sobrePlaneta) { m.planeta = m.sobrePlaneta; m.sobrePlaneta = null; m.lejos = 0; Galeria.coger(m, m.planeta); vibrar(m, 0.4, 40); return; }
   if (!m.encima || J.enMano.has(m.encima)) return;
   const b = m.encima;
   m.resto.copy(b.getWorldPosition(v1)).sub(m.punto);
   if (J.vrCoger(b, b.position)) { m.bola = b; m.desde = performance.now(); m.inicio = m.punto.clone(); m.lejosDe = 0; vibrar(m, 0.35, 35); }
 }
 function soltar(m, cancelar) {
+  if (m.planeta) { m.planeta = null; Galeria.soltar(m); return; }
   const a = m.agarrado; m.agarrado = null;
   if (a) { if (!cancelar && a.zona && a.movido < 45 && a.zona.el.isConnected) clic(m, a.zona); return; }
   if (!m.bola) return;
@@ -303,6 +317,8 @@ function moverManos(dt) {
     if (m.encima && m.encima !== antes) vibrar(m, 0.15, 15);
     if (m.bola) { m.lejosDe = Math.max(m.lejosDe, m.inicio.distanceTo(m.punto)); m.resto.multiplyScalar(Math.exp(-dt * 16)); m.bola.userData.dragPos.copy(scene.worldToLocal(v1.copy(m.punto).add(m.resto))); }
     dedazo(m);
+    if (!m.bola && Publico.tocar(m.punto)) vibrar(m, 0.4, 60);
+    if (Galeria.abierta) saltar(m);
     const palanca = m.fuente.gamepad?.axes?.[3] || 0;
     if (m.ui) {
       if (Math.abs(palanca) > 0.2) desplazar(m.ui.p, palanca * dt * 900);
@@ -320,6 +336,46 @@ function moverManos(dt) {
   J.vrJuntar(manos.some((m) => m.bola && m.bola === J.drag && m.resto.length() > 0.02));
 }
 
+// ---------- La galería y el paseo a saltos cortos (con un parpadeo, para no marear) ----------
+let base = null;
+const paso = V();
+function saltar(m) {
+  const x = m.fuente.gamepad?.axes?.[2] || 0, y = m.fuente.gamepad?.axes?.[3] || 0;
+  if (Math.hypot(x, y) < 0.4) { m.listo = true; return; }
+  if (Math.hypot(x, y) < 0.75 || !m.listo || m.ui) return;
+  m.listo = false;
+  v1.set(0, 0, -1).applyQuaternion(renderer.xr.getCamera().quaternion).setY(0).normalize();
+  const dx = -v1.z * x - v1.x * y, dz = v1.x * x - v1.z * y, l = Math.hypot(dx, dz);
+  const nx = paso.x + dx / l * 0.7, nz = paso.z + dz / l * 0.7;
+  if (Math.hypot(nx, nz) > 2.2) return;
+  Mundo.parpadeo(() => { if (!Galeria.abierta) return; sala.position.x += nx - paso.x; sala.position.z += nz - paso.z; paso.set(nx, 0, nz); mudar(); });
+}
+function mudar() { base ||= xr.getReferenceSpace(); xr.setReferenceSpace(paso.lengthSq() ? base.getOffsetReferenceSpace(new XRRigidTransform({ x: -paso.x, y: 0, z: -paso.z })) : base); }
+$('#galBtn').addEventListener('click', () => {
+  if (!vr.on) return;
+  Galeria.abrir({ x: cabeza.x, z: cabeza.z }, scene.rotation.y); scene.visible = mueble.visible = false; sala.position.set(cabeza.x + Math.sin(scene.rotation.y) * -0.1, scene.position.y + 0.1, cabeza.z + Math.cos(scene.rotation.y) * -0.1);
+});
+vr.cerrarGaleria = () => {
+  manos.forEach((m) => { m.planeta = m.sobrePlaneta = null; });
+  Galeria.cerrar(); mueble.visible = true;
+  if (vr.on) { if (paso.lengthSq()) { paso.set(0, 0, 0); mudar(); } scene.visible = true; sala.position.copy(scene.position); }
+};
+// El nombre del sitio al llegar
+let rotulo = null;
+Mundo.avisarAlLlegar((id) => {
+  if (!vr.on || id === 'galeria') return;
+  if (rotulo) quitar('', rotulo);
+  rotulo = { s: cartel(LUGARES[id].nombre, 'nombre'), t: 4 }; rotulo.s.visible = false; rotulo.s.position.set(0, 0.84, -0.75); rotulo.s.scale.multiplyScalar(2.2);
+});
+// Si las gafas no llegan a dibujar todo con fluidez, se quita lo que menos se nota
+let lento = 0, nivelLigero = 0;
+function vigilar(dt) {
+  lento += ((dt > 0.0175 && dt < 0.05 ? 1 : 0) - lento) * Math.min(1, dt / 2.5);
+  if (lento < 0.5 || nivelLigero > 2) return;
+  lento = 0; nivelLigero++;
+  if (nivelLigero === 1) xr.setFoveation(1); else if (nivelLigero === 2) Mundo.aligerar(); else Publico.aligerar();
+}
+
 // ---------- Colocar la mesa delante de quien juega ----------
 let pendiente = 0;
 vr.antes = (now, cuadro) => {
@@ -334,14 +390,20 @@ vr.antes = (now, cuadro) => {
     v1.normalize();
     scene.position.set(p.x + v1.x * 0.57, THREE.MathUtils.clamp(p.y - 0.5, 0.35, 1.05), p.z + v1.z * 0.57);
     scene.rotation.y = Math.atan2(-v1.x, -v1.z); scene.scale.setScalar(VR_ESCALA);
-    sala.position.copy(scene.position); sala.rotation.copy(scene.rotation);
-    scene.visible = sala.visible = true;
+    if (!Galeria.abierta) sala.position.copy(scene.position);
+    sala.rotation.copy(scene.rotation);
+    scene.visible = !Galeria.abierta; sala.visible = true;
   }
   scene.updateMatrixWorld(); sala.updateMatrixWorld();
 };
 vr.despues = (dt, t) => {
   if (!vr.on) return;
   Mundo.mover(dt, t, scene.position, scene.rotation.y, cabeza);
+  Publico.mover(dt, t, scene.visible && sala.visible);
+  Galeria.mover(dt, t, manos.map((m) => m.sobrePlaneta));
+  if (rotulo) rotulo.s.visible = jugando();
+  if (rotulo?.s.visible && (rotulo.t -= dt) < 1) { rotulo.s.material.opacity = Math.max(0, rotulo.t); if (rotulo.t <= 0) { quitar('', rotulo); rotulo = null; } }
+  if (!pendiente) vigilar(dt);
   J.balls.forEach((b) => moverLiquido(b, dt, J.reduceMotion));
   if (sala.visible) { moverManos(dt); actualizarPaneles(t); actualizarCarteles(); moverHojas(dt); pintarSombras(); }
 };
@@ -359,6 +421,7 @@ boton.addEventListener('click', async () => {
     paneles.forEach((p) => { p.sucio = true; p.pintado = false; });
     s.addEventListener('end', salir);
     s.addEventListener('visibilitychange', () => { if (J.actx) s.visibilityState === 'hidden' ? J.actx.suspend() : J.actx.resume(); });
+    base = null; paso.set(0, 0, 0);
     await xr.setSession(s);
     xr.getReferenceSpace().addEventListener('reset', () => { pendiente = 5; });
   } catch (e) {
@@ -368,6 +431,8 @@ boton.addEventListener('click', async () => {
   boton.disabled = false;
 });
 function salir() {
+  if (Galeria.abierta) vr.cerrarGaleria();
+  Publico.vaciar();
   manos.forEach((m) => { m.pulsados.clear(); m.agarrado = null; m.bola = null; m.linea.visible = false; });
   modelos.left.raiz.visible = modelos.right.raiz.visible = false;
   sala.visible = Mundo.mundo.visible = sombras.visible = false; scene.visible = true;
@@ -377,4 +442,4 @@ function salir() {
 const movil = /Android|iPhone|iPad/i.test(navigator.userAgent) && !/OculusBrowser|Quest/i.test(navigator.userAgent);
 if (!movil) navigator.xr?.isSessionSupported('immersive-vr').then((si) => { boton.hidden = !si; }, () => {});
 
-if (new URLSearchParams(location.search).has('prueba')) window.prueba = { J, Mundo, manos, paneles, sala, scene, renderer, modelos };
+if (new URLSearchParams(location.search).has('prueba')) window.prueba = { J, Mundo, Publico, Galeria, manos, paneles, sala, scene, renderer, modelos };

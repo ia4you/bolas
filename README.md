@@ -6,6 +6,9 @@ El juego Mezcla Oculta, igual que el original en pantalla y jugable en VR desde 
 - `src/vr.js`: la mesa delante de ti, las manos y los paneles.
 - `src/pintor-html.js`: pinta los menús (HTML) en esos paneles.
 - `src/mundo.js`: el mundo gris que se pinta con cada nivel ganado.
+- `src/lugares.js`: los sitios de cada grupo de niveles (bosque, mar, espacio, taller).
+- `src/publico.js`: los personajes sentados alrededor.
+- `src/galeria.js`: la galería de colores.
 - `src/cristal.js`: las bolas de cristal con líquido.
 - `src/manos.js`: las manos virtuales.
 - `public/mano-*.glb`: modelos de mano de [WebXR Input Profiles](https://github.com/immersive-web/webxr-input-profiles) (licencia MIT, Amazon 2019).

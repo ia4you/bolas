@@ -2742,5 +2742,6 @@ renderer.setAnimationLoop((_, cuadro) => frame(performance.now(), cuadro));
 export {
   THREE, R, CR, VR_ESCALA, VR_MESA, ROSTER, vr, escena, scene, cabeza, camera, renderer, table, edge, tableMat, edgeMat, key, geo, centerBall,
   balls, state, mode, level, targetColor, kikoOn, drag, over, levelCfg, bubbleList, enMano, reduceMotion, settings, audio, updateMusic, actx, sfx,
+  makeFace, animateFace, makeHat, setHatLook, makeSantaHat, xmasOn, facesOn, reaction, say, fundir, lugar, vertexMat, COLORS, album,
   applyTheme, refreshXmas, refreshHats, isUnlocked, resize, vrCoger, vrSoltar, vrJuntar, vrCambiar, snow, lights, deco
 };

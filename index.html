@@ -110,6 +110,7 @@
       <div class="sub-actions">
         <button class="btn" id="restartBtn" type="button" hidden>Empezar de nuevo</button>
         <button class="btn" id="collBtn" type="button">Colección</button>
+        <button class="btn" id="galBtn" type="button">Tu galería</button>
       </div>
     </div>
   </div>
@@ -128,6 +129,16 @@
     </div>
     <div id="collBody" style="width:100%;display:grid;gap:14px;justify-items:center"></div>
     <button class="btn primary" id="collClose" type="button">Volver al menú</button>
+  </div>
+</div>
+
+<!-- Galería (solo en VR) -->
+<div class="overlay" id="galBox" hidden>
+  <div class="card glass">
+    <h2>Tu galería</h2>
+    <p id="galCuenta"></p>
+    <div id="galFicha" style="width:100%"></div>
+    <button class="btn primary" id="galClose" type="button">Volver al menú</button>
   </div>
 </div>
 
