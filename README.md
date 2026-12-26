@@ -42,6 +42,14 @@ Una aventura espacial propia: la Gran Bola y el Capitán Sombra roban los colore
 - `src/turel/naves.js`: la batalla: la cabina con dos palancas, las naves, los aros, las piedras y la Gran Bola. Dificultad en `REGLAS`.
 - `src/turel/duelo.js`: el duelo. Dificultad en `REGLAS`. `pincel.js`: el pincel de luz. `sonido.js`: música y sonidos, fabricados al momento.
 
+## Póker con la pandilla (`/poker/`)
+
+Texas Hold'em contra cuatro rivales, con bolas de colores en lugar de fichas y sin dinero. Los rivales siguen reglas: solo ven sus cartas y las de la mesa.
+
+- `src/poker/cartas.js`: la baraja, el valor de las jugadas, cómo deciden los rivales (`CARACTER`, `NIVELES`), la duración (`DURA`) y una mano paso a paso.
+- `src/poker/partida.js`: el hilo de la partida y tus decisiones.
+- `src/poker/mesa.js`: la sala, la mesa, las cartas y las bolas. `jugadores.js`: gestos y frases. `main.js`: menú, manos y botones. `sonido.js`: música y sonidos.
+
 `npm install` y `npm run build` dejan la web lista en `dist/`.
 
 ## Publicar con Dokploy
