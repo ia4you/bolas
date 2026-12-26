@@ -8,6 +8,7 @@ import * as Persona from '../persona.js';
 import { arrancar, pausar as pausarSonido, paso as pasoMusica, son } from './musica.js';
 import { clase, frase, relleno, FRASES_PIEDRA } from './rutina.js';
 import { crearEjercicios, EJERCICIOS } from './ejercicios.js'; import { crearRivales } from './rivales.js';
+import { ponerVuelta } from '../vuelta.js';
 
 THREE.ColorManagement.enabled = false;
 const $ = (s) => document.querySelector(s), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), corta = THREE.MathUtils.clamp, azar = Math.random, de = (l) => l[Math.floor(azar() * l.length)];
@@ -262,6 +263,7 @@ let mira2D = 0, ultimo = 0, colocar = 0, lento = 0, ligereza = 0; const P0 = V()
 C.trazar(3); C.crearBosque(); C.sitio(0, 0, 0, P0); C.mundo.matrix.compose(P0, new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), -C.angulo(0)), V(1, 1, 1)).invert(); C.borrar(1.05);
 function situar(x, z, a) { todo.rotation.y = a; todo.position.set(x, 0, z); todo.updateMatrixWorld(true); C.mundo.matrixWorldNeedsUpdate = true; C.u.uAlCoche.value.copy(todo.matrixWorld).invert(); } situar(0, 0, 0);
 function calibrar(pose) { const { position: p, orientation: o } = pose.transform; q1.copy(o); v1.set(0, 0, -1).applyQuaternion(q1).setY(0).normalize(); situar(p.x, p.z, Math.atan2(-v1.x, -v1.z)); centro.set(0, 0, 0); todo.worldToLocal(cabeza.copy(p)); if (j.estado !== 'juega') mostrarMenu(); }
+ponerVuelta(escena, renderer);
 renderer.setAnimationLoop((now, cuadro) => {
   const dt = Math.min(0.05, (now - ultimo) / 1000 || 0.016); ultimo = now;
   if (xr.isPresenting && cuadro) { const pose = cuadro.getViewerPose(xr.getReferenceSpace()); if (!pose) return; if (colocar && !--colocar) calibrar(pose); todo.worldToLocal(cabeza.copy(pose.transform.position)); lento += ((dt > 0.0175 && dt < 0.05 ? 1 : 0) - lento) * Math.min(1, dt / 2.5); if (lento > 0.5 && ligereza < 2 && !colocar) { lento = 0; ligereza++; if (ligereza === 1) xr.setFoveation(1); else C.aligerar(); } }

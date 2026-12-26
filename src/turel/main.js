@@ -1,6 +1,7 @@
 // Universo Turel: la Gran Bola y el Capitán Sombra roban los colores de los planetas. Aquí van el menú, las manos y el paso de las misiones.
 import '@fontsource/bricolage-grotesque/700.css'; import '@fontsource/bricolage-grotesque/800.css'; import '@fontsource/instrument-sans/400.css'; import '@fontsource/instrument-sans/600.css'; import '../persecucion/estilo.css'; import '../fitness/estilo.css'; import './estilo.css';
 import * as B from './base.js';
+import { ponerVuelta } from '../vuelta.js';
 import { Mano } from '../manos.js';
 import { arrancar, pausar as pausarSonido, paso as pasoMusica, son } from './sonido.js';
 import * as duelo from './duelo.js';
@@ -104,6 +105,7 @@ function paso(dt) {
 // ---------- Bucle, gafas y pantalla ----------
 let ultimo = 0, colocar = 0, lento = 0; const situar = (x, z, a) => { todo.rotation.y = a; todo.position.set(x, 0, z); todo.updateMatrixWorld(true); };
 function calibrar(pose) { const { position: p, orientation: o } = pose.transform; q1.copy(o); v1.set(0, 0, -1).applyQuaternion(q1).setY(0).normalize(); situar(p.x, p.z, Math.atan2(-v1.x, -v1.z)); centro.set(0, 0, 0); todo.worldToLocal(yo.cabeza.copy(p)); yo.manos.forEach((m) => { m.nueva = true; }); if (estado !== 'juega') { if (estado === 'menu') portada(); mostrarMenu(); } }
+ponerVuelta(escena, renderer);
 renderer.setAnimationLoop((now, cuadro) => {
   const dt = Math.min(0.05, (now - ultimo) / 1000 || 0.016); ultimo = now; yo.plano = !xr.isPresenting;
   if (xr.isPresenting && cuadro) { const pose = cuadro.getViewerPose(xr.getReferenceSpace()); if (!pose) return; if (colocar && !--colocar) calibrar(pose); todo.worldToLocal(yo.cabeza.copy(pose.transform.position)); yo.giro.copy(pose.transform.orientation).premultiply(q2.copy(todo.quaternion).invert()); lento += ((dt > 0.0175 && dt < 0.05 ? 1 : 0) - lento) * Math.min(1, dt / 2.5); if (lento > 0.5) xr.setFoveation(1); }

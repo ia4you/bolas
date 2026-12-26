@@ -9,6 +9,7 @@ import * as Patas from './patas.js';
 import * as Galeria from './galeria.js';
 import { LUGARES } from './lugares.js';
 import { cristal, mover as moverLiquido } from './cristal.js';
+import { ponerVuelta } from './vuelta.js';
 
 const $ = (s) => document.querySelector(s);
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -409,6 +410,8 @@ vr.despues = (dt, t) => {
   J.balls.forEach((b) => moverLiquido(b, dt, J.reduceMotion));
   if (sala.visible) { moverManos(dt); actualizarPaneles(t); actualizarCarteles(); moverHojas(dt); pintarSombras(); }
 };
+
+ponerVuelta(J.escena, renderer);
 
 // ---------- Entrar y salir ----------
 const boton = $('#vrBtn');

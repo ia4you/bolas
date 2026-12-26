@@ -4,6 +4,7 @@ import * as M from './mesa.js';
 import * as L from './reglas.js';
 import * as P from './partida.js';
 import { todos, rivales } from './jugadores.js';
+import { ponerVuelta } from '../vuelta.js';
 import { Mano } from '../manos.js';
 import { arrancar, pausar as pausarSonido, paso as pasoMusica, son } from './sonido.js';
 const { THREE, V, Y, suave, corta, todo, xr, renderer, escena, camara, rotulo, LETRA } = M, { j } = P, $ = (s) => document.querySelector(s);
@@ -127,6 +128,7 @@ function paso(dt) {
 let ultimo = 0, colocar = 0, lento = 0;
 // La mesa se pone delante de ti y a la altura de tus ojos, de pie o en una silla
 function calibrar(pose) { const { position: p, orientation: o } = pose.transform; q1.copy(o); v1.set(0, 0, -1).applyQuaternion(q1).setY(0).normalize(); const a = Math.atan2(-v1.x, -v1.z); todo.rotation.y = a; todo.position.set(p.x, corta(p.y - 1.27, -0.45, 0.6), p.z).add(v2.set(0, 0, -0.86).applyAxisAngle(V(0, 1, 0), a)); todo.updateMatrixWorld(true); manos.forEach((h) => { h.nueva = true; }); }
+ponerVuelta(escena, renderer);
 renderer.setAnimationLoop((now, cuadro) => {
   const dt = corta((now - ultimo) / 1000 || 0.016, 0.001, 0.05); ultimo = now;
   if (xr.isPresenting && cuadro) { const pose = cuadro.getViewerPose(xr.getReferenceSpace()); if (!pose) return; if (colocar && !--colocar) calibrar(pose); todo.worldToLocal(cabeza.copy(pose.transform.position)); lento += ((dt > 0.0175 && dt < 0.05 ? 1 : 0) - lento) * Math.min(1, dt / 2.5); if (lento > 0.5) xr.setFoveation(1); }

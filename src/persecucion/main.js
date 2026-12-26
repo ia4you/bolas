@@ -6,6 +6,7 @@ import * as A from './coche.js';
 import * as B from './bolas.js';
 import { Bloque, rotulo, bocadillo, LETRA } from './piezas.js';
 import { son, arrancar, pausar, coche as sonidoCoche } from './sonido.js';
+import { ponerVuelta } from '../vuelta.js';
 import { Mano } from '../manos.js';
 
 THREE.ColorManagement.enabled = false;
@@ -200,6 +201,7 @@ function paso(dt) {
 // ---------- Bucle, gafas y pantalla ----------
 let ultimo = 0, colocar = 0, lento = 0, ligereza = 0;
 function calibrar(pose) { const { position: p, orientation: o } = pose.transform; q1.copy(o); v1.set(0, 0, -1).applyQuaternion(q1).setY(0).normalize(); const a = Math.atan2(-v1.x, -v1.z); todo.rotation.y = a; v2.copy(A.OJOS).applyAxisAngle(v1.set(0, 1, 0), a); todo.position.set(p.x - v2.x, p.y - v2.y, p.z - v2.z); todo.updateMatrixWorld(true); }
+ponerVuelta(escena, renderer);
 renderer.setAnimationLoop((now, cuadro) => {
   const dt = Math.min(0.05, (now - ultimo) / 1000 || 0.016); ultimo = now;
   if (xr.isPresenting && cuadro) { const pose = cuadro.getViewerPose(xr.getReferenceSpace()); if (!pose) return; if (colocar && !--colocar) calibrar(pose); A.coche.worldToLocal(ojosLocal.copy(pose.transform.position)); lento += ((dt > 0.0175 && dt < 0.05 ? 1 : 0) - lento) * Math.min(1, dt / 2.5); if (lento > 0.5 && ligereza < 2 && !colocar) { lento = 0; ligereza++; if (ligereza === 1) xr.setFoveation(1); else C.aligerar(); } }

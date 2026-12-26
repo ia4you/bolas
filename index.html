@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Mezcla Oculta</title>
+<script>
+// Con las gafas se entra por la galería de juegos. Con ?mezcla, o dentro de la galería, se queda aquí
+if (self === top && !/[?&](mezcla|prueba)/.test(location.search)) {
+  var ir = function () { location.replace('/galeria/'); }, gafas = /OculusBrowser|Quest/i.test(navigator.userAgent);
+  if (gafas) ir(); else if (navigator.xr && !/Android|iPhone|iPad/i.test(navigator.userAgent)) navigator.xr.isSessionSupported('immersive-vr').then(function (si) { if (si) ir(); }, function () {});
+}
+</script>
 <link rel="stylesheet" href="juego.css">
 </head>
 <body>

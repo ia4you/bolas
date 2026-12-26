@@ -1,0 +1,121 @@
+// Las seis escenas que van dentro de las burbujas de la galería. Se montan con las piezas de cada juego y se «hornean»:
+// una sola malla por burbuja, con el color en los puntos. Se usa con: node modelado/burbujas.cjs (deja public/galeria/*.bin)
+import '@fontsource/bricolage-grotesque/700.css'; import '@fontsource/bricolage-grotesque/800.css'; import '@fontsource/instrument-sans/600.css';
+import * as THREE from 'three';
+import { Bloque, LETRA } from '../src/persecucion/piezas.js';
+import * as Bo from '../src/persecucion/bolas.js';
+import * as A from '../src/persecucion/coche.js';
+import * as Persona from '../src/persona.js';
+import * as Per from '../src/taller/persona.js';
+import * as M from '../src/ruleta/mesa.js';
+import { todos } from '../src/ruleta/jugadores.js';
+import * as BT from '../src/turel/base.js';
+import * as N from '../src/turel/naves.js';
+import { cristal } from '../src/cristal.js';
+THREE.ColorManagement.enabled = false;
+await Promise.all([`800 40px ${LETRA}`, `700 40px ${LETRA}`, '600 40px "Instrument Sans"'].map((q) => document.fonts.load(q)));
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), PI = Math.PI;
+let sem = 23; const az = (a = 0, b = 1) => a + (b - a) * ((sem = (sem * 16807) % 2147483647) / 2147483647);
+const E = new THREE.SphereGeometry(1, 48, 32), e8 = new THREE.SphereGeometry(1, 14, 10), caja = new THREE.BoxGeometry(1, 1, 1), cil = (a, b, h, n = 40) => new THREE.CylinderGeometry(a, b, h, n), cono = new THREE.ConeGeometry(1, 1, 9);
+const std = (o = {}) => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, ...o });
+const lienzo = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.anisotropy = 8; return t; };
+const pon = (g, m, p = [0, 0, 0], esc = 1, padre = null) => { const x = new THREE.Mesh(g, m); x.position.set(...p); Array.isArray(esc) ? x.scale.set(...esc) : x.scale.setScalar(esc); padre?.add(x); return x; };
+
+
+// ---------- Escenas ----------
+const R = 1.75, SUELO = -0.78;
+const JUEGOS = {
+  mezcla: { suelo: 0x3f8a5c },
+  persecucion: { suelo: 0x3c7a58 },
+  fitness: { suelo: 0x6fae5c },
+  turel: { suelo: 0 },
+  ruleta: { suelo: 0x6b2a3e },
+  taller: { suelo: 0xc98a58 }
+};
+const abeto = (b, x, z, h, y = SUELO) => { b.pon(cil(0.03, 0.045, 0.3, 7), 0x6a4630, [x, y + 0.12, z]); for (let k = 0; k < 4; k++) b.pon(cono, [0x1f6a50, 0x27795a, 0x318a64, 0x3f9c70][k], [x, y + h * (0.3 + k * 0.2), z], { esc: [h * (0.27 - k * 0.05), h * 0.34, h * (0.27 - k * 0.05)], rot: [0, k, 0] }); };
+const seta = (b, x, z, h, c) => b.pon(cil(0.02, 0.03, h, 8), 0xfff3e0, [x, SUELO + h / 2, z]).pon(new THREE.SphereGeometry(1, 16, 8, 0, 7, 0, PI / 2), c, [x, SUELO + h * 0.85, z], { esc: [h * 0.55, h * 0.45, h * 0.55] });
+
+for (const k in JUEGOS) { const j = JUEGOS[k], g = j.g = new THREE.Group();
+  if (j.suelo) { const r = Math.sqrt(R * R - SUELO * SUELO) * 0.98, a = Math.acos(-SUELO / R / 0.975); pon(new Bloque().pon(cil(r, r, 0.03, 64), j.suelo, [0, SUELO - 0.015, 0]).pon(new THREE.SphereGeometry(R * 0.975, 48, 12, 0, 7, PI - a, a), new THREE.Color(j.suelo).multiplyScalar(0.55)).geo(), std(), [0, 0, 0], 1, g); } }
+
+// ---------- Gente ----------
+const CM = 0.0098, dorado = PI * 2.4;
+async function sentado(nombre, padre, x, z, ry, esc, animo, manos) { // manos: [izq, der] en medidas del cuerpo
+  const p = Persona.crear(await Persona.cargar(nombre), { bigEyes: true }); p.raiz.scale.setScalar(CM * esc); p.raiz.position.set(x, SUELO + 0.86 * esc, z); p.raiz.rotation.y = ry; padre.add(p.raiz); p.raiz.updateMatrixWorld(true); Persona.cuerpo(p, V(0, 0, 0)); p.raiz.updateMatrixWorld(true);
+  manos.forEach((q, i) => { const s = i ? 1 : -1, alto = q[1] > -10; Persona.brazo(p, i, p.H.pecho.worldToLocal(p.raiz.localToWorld(V(...q))), alto ? V(s * 0.2, 1, 0) : V(-s * 0.3, -0.2, 1), alto ? V(0, 0, 1) : V(0, -1, 0), 0.1, 0.6); });
+  for (let k = 0; k < 40; k++) Persona.gesto(p, 5 + k * 0.03, 0.03, { animo, mira: V(0, -22, 60) }); return p;
+}
+async function personaje(padre, p0, esc, ry, op) { const p = await Per.crear(); for (const z in op.col) Per.tenir(p, z, op.col[z], true); await Promise.all([Per.vestir(p, 'pelo', 'pelo-' + op.pelo), Per.vestir(p, 'ropa', 'ropa-' + op.ropa), Per.vestir(p, 'pestanas', 'pestanas')]); p.raiz.scale.setScalar(esc / Per.ALTO); p.raiz.position.set(p0[0], p0[1] + Per.SUELO * esc / Per.ALTO, p0[2]); p.raiz.rotation.y = ry; padre.add(p.raiz); p.raiz.updateMatrixWorld(true); p.parpadea = 99; for (let k = 0; k < 90; k++) Per.mover(p, (op.t || 2) - 0.03 * (90 - k), 0.03, { postura: op.pose, mira: op.mira }); return p; }
+
+const HACER = {
+  async mezcla(g) {
+    const b = new Bloque(); for (const [x, z, h] of [[-1.15, -0.7, 1.5], [-0.75, -1.15, 1.8], [0.8, -1.1, 1.7], [1.2, -0.6, 1.4], [0.05, -1.35, 1.9]]) abeto(b, x, z, h); [[-1.1, 0.7, 0.17, 0xff6f91], [1.05, 0.8, 0.2, 0xffd34d], [0.85, 1.0, 0.13, 0xb9a2ff], [-0.85, 1.0, 0.12, 0x5fd3c4]].forEach((q) => seta(b, ...q));
+    b.pon(cil(0.1, 0.2, 0.5), 0x5a3a28, [0, SUELO + 0.25, 0.15]).pon(cil(0.72, 0.68, 0.06, 64), 0x222c3c, [0, SUELO + 0.52, 0.15]).pon(new THREE.TorusGeometry(0.71, 0.03, 10, 72), 0x8a5a3a, [0, SUELO + 0.535, 0.15], { rot: [PI / 2, 0, 0] }); pon(b.geo(), std({ roughness: 0.75 }), [0, 0, 0], 1, g);
+    const m = [[-14, -28, 26], [14, -28, 26]]; await sentado('Nina', g, -0.42, -0.62, 0.3, 0.92, 0.9, m); await sentado('Rufo', g, 0.42, -0.62, -0.3, 0.92, 0.95, [[-16, 16, 6], [14, -28, 26]]); await sentado('Lula', g, -0.98, 0.02, 1.35, 0.9, 0.7, m); await sentado('Greta', g, 0.98, 0.02, -1.35, 0.9, 0.7, m);
+    const cara = new Bloque(); for (const q of [-1, 1]) cara.pon(e8, 0x14181d, [q * 0.32, 0.2, 0.95], { esc: [0.1, 0.16, 0.06] }).pon(e8, 0xffffff, [q * 0.29, 0.27, 1.0], { esc: 0.04 }).pon(e8, 0xffa8b8, [q * 0.58, -0.06, 0.82], { esc: [0.13, 0.08, 0.05] }); cara.pon(new THREE.TorusGeometry(0.2, 0.035, 6, 14, PI), 0x14181d, [0, -0.02, 1.0], { rot: [0, 0, PI] }); const cg = cara.geo();
+    [[-0.34, 0.3, 0xff5a5a], [0, 0.45, 0x8f6bff], [0.34, 0.3, 0xffc93d], [-0.17, 0.05, 0x3f9bff], [0.2, 0.02, 0x3fd08a]].forEach(([x, z, c]) => { const q = new THREE.Group(); q.position.set(x, SUELO + 0.69, z); q.rotation.set(-0.25, -x * 0.5, 0); g.add(q); pon(E, cristal(new THREE.MeshStandardMaterial({ color: c })), [0, 0, 0], 0.13, q); pon(cg, std(), [0, 0, 0], 0.13, q); });
+  },
+  async persecucion(g) {
+    const b = new Bloque(), c = new THREE.CatmullRomCurve3([V(0.75, 0, 1.45), V(0.42, 0, 0.6), V(-0.1, 0, -0.2), V(-0.75, 0, -0.75), V(-1.3, 0, -0.85)]), pts = c.getPoints(40);
+    for (let i = 0; i < 40; i++) { const p = pts[i], q = pts[i + 1], a = Math.atan2(q.x - p.x, q.z - p.z), l = p.distanceTo(q) * 1.5; if (p.length() > 1.16) continue; b.pon(caja, 0x4a4c66, [p.x, SUELO + 0.008, p.z], { esc: [0.92, 0.02, l], rot: [0, a, 0] }); for (const s of [-1, 1]) b.pon(caja, 0xffffff, [p.x + Math.cos(a) * s * 0.42, SUELO + 0.02, p.z - Math.sin(a) * s * 0.42], { esc: [0.025, 0.01, l], rot: [0, a, 0] }); if (i % 4 < 2) b.pon(caja, 0xffe08a, [p.x, SUELO + 0.02, p.z], { esc: [0.025, 0.01, l], rot: [0, a, 0] }); }
+    for (const [x, z, h] of [[-1.2, 0.3, 0.9], [0.55, -0.95, 1.7], [1.05, -0.45, 1.5], [0.05, -1.25, 1.8], [1.25, 0.25, 1.1], [-0.5, -1.25, 1.5]]) abeto(b, x, z, h); seta(b, -0.45, 1.0, 0.16, 0xff6f91); seta(b, -0.62, 0.9, 0.11, 0xffd34d); pon(b.geo(), std({ roughness: 0.8 }), [0, 0, 0], 1, g);
+    const n = V(0, 0, 0), co = new THREE.Group(); co.position.set(-0.32, SUELO + 0.02, -0.3); co.rotation.y = PI + 0.72; co.scale.setScalar(0.4); g.add(co); co.add(A.coche);
+    const r = new Bloque(); for (const s of [-1, 1]) for (const z of [-1.7, 0.95]) r.pon(cil(0.38, 0.38, 0.24, 28), 0x1a1c26, [s * 0.86, 0.38, z], { rot: [0, 0, PI / 2] }).pon(cil(0.18, 0.18, 0.26, 20), 0xd5dae8, [s * 0.86, 0.38, z], { rot: [0, 0, PI / 2] }); r.pon(caja, 0x2a55bd, [0, 0.62, 0.3], { esc: [1.6, 0.5, 2.2] }).pon(E, 0xe6ebf0, [0, 0.72, 1.35], { esc: [0.86, 0.36, 0.5] }); pon(r.geo(), std(), [0, 0, 0], 1, co);
+    [[0, 0.62, 0.62, 0.42], [2, 0.5, 1.08, 0.42], [3, -0.1, 0.72, 0.36]].forEach(([i, x, z, s]) => { const m = Bo.crear(true, i); m.fase = i; Bo.correr(m, 0.3 + i, 13, 0.2); m.g.scale.setScalar(s); m.g.position.set(x, SUELO, z); m.g.rotation.y = 0.35; g.add(m.g); });
+  },
+  async fitness(g) {
+    const b = new Bloque(); b.pon(cil(1.08, 1.08, 0.03, 64), 0xd0573f, [0, SUELO, 0]).pon(cil(0.62, 0.62, 0.05, 64), 0x6fae5c, [0, SUELO, 0]); for (const r of [1.08, 0.85, 0.62]) b.pon(new THREE.TorusGeometry(r, 0.012, 6, 96), 0xffffff, [0, SUELO + 0.022, 0], { rot: [PI / 2, 0, 0] }); for (const [x, z, h] of [[-1.2, -0.6, 1.3], [-0.65, -1.2, 1.7], [0.7, -1.15, 1.6], [1.2, -0.6, 1.3]]) abeto(b, x, z, h);
+    b.pon(cil(0.5, 0.56, 0.16, 48), 0xffffff, [0, SUELO + 0.08, 0]).pon(cil(0.505, 0.51, 0.06, 48), 0x35c9bd, [0, SUELO + 0.1, 0]); pon(b.geo(), std({ roughness: 0.8 }), [0, 0, 0], 1, g);
+    const p = await personaje(g, [0, SUELO + 0.16, 0], 1.32, 0.15, { pelo: 'recogido', ropa: 'camiseta', pose: 'baila', t: 24.2, mira: null, col: { piel: 0x9a6040, pelo: 0x2a1a18, tela: 0x35c9bd, tela2: 0xffffff, pantalon: 0x3a2f6a, zapato: 0xffc22e, iris: 0x7a4a26 } }); p.raiz.updateMatrixWorld(true);
+    for (const l of ['I', 'D']) { const w = g.worldToLocal(p.H['mano' + l].getWorldPosition(V())); pon(new Bloque().pon(E, l === 'I' ? 0xff6f5e : 0x2fb8a8, [0, 0.03, 0.02], { esc: [0.1, 0.1, 0.115] }).geo(), std({ roughness: 0.3 }), w.toArray(), 1, g); }
+    [[-0.95, 0.35, 0.55, 0.17, 0xff5a5a], [0.98, 0.5, 0.45, 0.16, 0x35c9bd], [0.72, -0.12, 1.0, 0.14, 0xffc93d], [-0.66, 0.92, 0.3, 0.12, 0xffc93d], [0.5, 1.12, 0.2, 0.1, 0xff5a5a], [-0.75, -0.25, 0.98, 0.11, 0x35c9bd]].forEach(([x, y, z, s, c], i) => { const q = pon(new Bloque().pon(E, c).pon(new THREE.TorusGeometry(0.55, 0.09, 8, 28), 0xffffff, [0, 0, 0.85]).pon(e8, 0xffffff, [0, 0, 1], { esc: [0.2, 0.2, 0.06] }).geo(), std({ roughness: 0.25 }), [x, y, z], s, g); q.rotation.set(-y * 0.4, -x * 0.7, 0); });
+  },
+  async turel(g) {
+    const s = new Bloque(); for (let i = 0; i < 170; i++) { const v = V(az(-1, 1), az(-1, 1), az(-1, 0.15)).normalize().multiplyScalar(R * 0.95); s.pon(e8, i % 4 ? 0xffffff : 0xffc9f0, v.toArray(), { esc: az(0.004, 0.013) }); } pon(s.geo(), new THREE.MeshBasicMaterial({ vertexColors: true }), [0, 0, 0], 1, g);
+    BT.planeta.color = 1; const p = BT.planeta.g; p.removeFromParent(); p.scale.setScalar(0.78); p.position.set(0.28, 0.42, -0.72); g.add(p);
+    pon(BT.granBola(), std({ roughness: 0.6 }), [0.5, -0.02, 0.35], 0.38, g).rotation.y = -0.15;
+    const naves = N.grupo.children.filter((m) => m.casa); [[-0.55, -0.28, 0.75, 0.27, 0.55, -0.2], [-0.78, 0.62, 0.1, 0.18, 0.5, 0.25]].forEach(([x, y, z, q, ry, rz], i) => { const m = naves[i]; g.add(m); m.position.set(x, y, z); m.scale.setScalar(q); m.rotation.set(0.1, ry, rz); });
+    for (const [c, a, b2] of [[0xff6f5e, [-0.35, -0.3, 0.72], [0.22, -0.08, 0.6]], [0x35c9bd, [-0.62, 0.55, 0.15], [0.2, 0.18, 0.42]]]) { const A1 = V(...a), B1 = V(...b2), d = B1.clone().sub(A1), l = d.length(), q = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize()); for (const [w, o] of [[0.012, 1], [0.03, 0.4]]) { const x = pon(new THREE.CapsuleGeometry(w, l * 0.5, 6, 12), new THREE.MeshBasicMaterial({ color: w < 0.02 ? 0xffffff : c, transparent: true, opacity: o, depthWrite: false }), A1.clone().lerp(B1, 0.5).toArray(), 1, g); x.quaternion.copy(q); } }
+    for (let i = 0; i < 3; i++) pon(BT.V && new THREE.IcosahedronGeometry(1, 1), new THREE.MeshStandardMaterial({ color: 0x8a86a8, flatShading: true }), [[-0.2, -0.95, 0.4], [0.75, -0.85, 0.5], [-1.0, -0.55, 0.3]][i], [0.13, 0.09, 0.07][i], g);
+  },
+  async ruleta(g) {
+    await Promise.all(todos.map((q) => q.lista)); M.todo.removeFromParent(); g.add(M.todo); M.todo.scale.setScalar(0.92); M.todo.position.set(0, SUELO - 0.02, 0.1); M.todo.updateMatrixWorld(true);
+    M.todo.children.slice().forEach((m) => { if (m.isLight) { m.visible = false; return; } if (m.isMesh && m.geometry && !m.isInstancedMesh) { m.geometry.computeBoundingSphere(); const s = m.scale.x * m.geometry.boundingSphere.radius; if (s > 1.6 || m.position.z < -2) m.visible = false; } });
+    M.todo.children.forEach((m) => { if (m.isLight) M.todo.remove(m); }); M.todo.children.filter((m) => m.isLight).forEach((m) => M.todo.remove(m));
+    const ojos = M.todo.worldToLocal(g.localToWorld(V(0, 0.1, 3))); todos.forEach((q, i) => { q.humor = 0.9; for (let k = 0; k < 60; k++) { if (i === 2) q.haz('celebra', 9); q.paso(3 + k * 0.03, 0.03, ojos); } q.cartel.malla.visible = false; });
+    for (let i = 0; i < 5; i++) M.ordenar(i, [18, 14, 12, 20, 9][i]); for (let k = 0; k < 80; k++) { M.pasoBolas(0.03, k * 0.03); } M.girar(7, 0.1); for (let k = 0; k < 12; k++) M.pasoRueda(0.03, k * 0.03);
+    const l = new Bloque(); for (let i = 0; i < 30; i++) { const a = -PI * 0.95 + i / 29 * PI * 1.9, y = 0.86 - 0.09 * Math.abs(Math.sin(i * PI / 5)); l.pon(e8, [0xffe2a0, 0xff9f8a, 0x9fe8ff, 0xd0b0ff][i % 4], [Math.sin(a) * 1.38, y, -Math.cos(a) * 1.38], { esc: 0.035 }); } pon(l.geo(), new THREE.MeshBasicMaterial({ vertexColors: true }), [0, 0, 0], 1, g);
+  },
+  async taller(g) {
+    const b = new Bloque().pon(cil(0.55, 0.6, 0.1, 56), 0xffffff, [0, SUELO + 0.05, 0]).pon(cil(0.56, 0.56, 0.03, 56), 0xffc93d, [0, SUELO + 0.09, 0]); for (const s of [-1, 1]) for (const h of [0, 1, 2]) b.pon(caja, 0xa8683e, [s * 0.98, SUELO + 0.32 + h * 0.52, -0.35], { esc: [0.5, 0.035, 0.32], rot: [0, -s * 0.45, 0] }); pon(b.geo(), std({ roughness: 0.6 }), [0, 0, 0], 1, g);
+    await personaje(g, [0, SUELO + 0.1, 0], 1.5, 0, { pelo: 'melena', ropa: 'sudadera', pose: 'saluda', t: 2.2, mira: null, col: { piel: 0xf0bf98, pelo: 0x6a3c24, tela: 0xff7a5c, tela2: 0xfbf8f0, pantalon: 0x3a4a7a, zapato: 0xffc22e, iris: 0x3fa06a } });
+    const pe = [['trenzas', 0xe0b040], ['rizos', 0x8a5fe0], ['coletas', 0x35b07a], ['corto', 0x3f8cff], ['recogido', 0xff6f9a], ['media', 0xff8a3a]]; for (let i = 0; i < 6; i++) { const s = i % 2 ? 1 : -1, d = await Per.cargar('pelo-' + pe[i][0]), m = Per.hacerMaterial(); m.userData.u.tintes.value.forEach((c) => c.set(pe[i][1])); const h = new THREE.Group(); h.position.set(s * 0.98, SUELO + 0.52 + Math.floor(i / 2) * 0.52, -0.33); h.rotation.y = -s * 0.45; h.scale.setScalar(0.0125); g.add(h); h.add(new THREE.Mesh(d.g, m)); pon(E, new THREE.MeshStandardMaterial({ color: 0xf6ead8, roughness: 0.7 }), [0, 0, 0], [8.2, 10, 8.6], h); pon(cil(3, 4.5, 8, 20), new THREE.MeshStandardMaterial({ color: 0xf6ead8, roughness: 0.7 }), [0, -11, 0], 1, h); }
+    [[-0.62, 0.95, 0xff5a5a], [0.68, 0.98, 0x35c9bd], [-0.42, 1.12, 0xffc93d], [0.46, 1.14, 0x8f6bff]].forEach(([x, z, c]) => pon(E, new THREE.MeshStandardMaterial({ color: c, roughness: 0.25 }), [x, SUELO + 0.11, z], 0.11, g));
+  }
+};
+
+
+// ---------- Hornear ----------
+const leer = (img) => { const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d'); g.drawImage(img, 0, 0); const d = g.getImageData(0, 0, c.width, c.height); return (u, v) => { const x = Math.min(c.width - 1, Math.max(0, u * c.width | 0)), y = Math.min(c.height - 1, Math.max(0, (1 - v) * c.height | 0)), i = (y * c.width + x) * 4; return [d.data[i] / 255, d.data[i + 1] / 255, d.data[i + 2] / 255]; }; };
+// Las piezas con dibujo necesitan muchos puntos para que el dibujo pase al color de los puntos
+const tupida = (g) => g.type === 'CircleGeometry' ? (() => { const r = g.parameters.radius, n = new THREE.RingGeometry(0.0001, r, 120, 40), p = n.attributes.position, u = n.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, p.getX(i) / r / 2 + 0.5, p.getY(i) / r / 2 + 0.5); return n; })() : g.type === 'SphereGeometry' ? new THREE.SphereGeometry(g.parameters.radius, 144, 80) : null;
+window.hornear = async (k) => {
+  const g = JUEGOS[k].g; await HACER[k](g); await new Promise((r) => setTimeout(r, 300)); g.updateMatrixWorld(true); const P = [], N = [], C = [], I = [], fuera = [];
+  const p = V(), q = V(), m4 = new THREE.Matrix4(), mi = new THREE.Matrix4(), c = new THREE.Color(), ci = new THREE.Color();
+  g.traverseVisible((m) => {
+    if (!m.isMesh) return; const mat = m.material, cristalina = !!mat.userData.cr, mapa = mat.map || mat.uniforms?.mapa?.value; if ((mat.transparent && !cristalina && (mapa || mat.isShaderMaterial)) || mat.blending === THREE.AdditiveBlending) { fuera.push(m.geometry.type); return; }
+    let geo = m.geometry; if (mapa) { geo = tupida(geo); if (!geo) { fuera.push('mapa ' + m.geometry.type); return; } }
+    if (!geo.attributes.normal) geo.computeVertexNormals(); const a = geo.attributes, pinta = mapa && leer(mapa.image), tin = mat.userData.u?.tintes?.value, veces = m.isInstancedMesh ? m.count : 1;
+    for (let v = 0; v < veces; v++) {
+      m4.copy(m.matrixWorld); ci.set(1, 1, 1); if (m.isInstancedMesh) { m.getMatrixAt(v, mi); if (Math.abs(mi.determinant()) < 1e-12) continue; m4.multiply(mi); if (m.instanceColor) m.getColorAt(v, ci); }
+      const cero = P.length / 3; for (let i = 0; i < a.position.count; i++) {
+        p.fromBufferAttribute(a.position, i); q.set(a.normal.getX(i), a.normal.getY(i), a.normal.getZ(i)).multiplyScalar(0.01).add(p); if (m.isSkinnedMesh) { m.applyBoneTransform(i, p); m.applyBoneTransform(i, q); } p.applyMatrix4(m4); q.applyMatrix4(m4).sub(p).normalize(); P.push(p.x, p.y, p.z); N.push(q.x, q.y, q.z);
+        c.copy(mat.color || ci); if (mat.vertexColors && a.color) { c.r *= a.color.getX(i); c.g *= a.color.getY(i); c.b *= a.color.getZ(i); } if (tin) c.multiply(tin[Math.round(a.cosa.getY(i))]); if (pinta) c.multiply(new THREE.Color(...pinta(a.uv.getX(i), a.uv.getY(i)))); if (mat.uniforms?.mapa) c.setRGB(...pinta(a.uv.getX(i), a.uv.getY(i))); c.multiply(ci); C.push(c.r, c.g, c.b);
+      }
+      const vuelta = m4.determinant() < 0, ix = geo.index, n = ix ? ix.count : a.position.count, d = mat.side === THREE.DoubleSide; for (let i = 0; i < n; i += 3) { const t = [0, 1, 2].map((s) => cero + (ix ? ix.getX(i + s) : i + s)); if (vuelta) t.reverse(); I.push(...t); if (d) I.push(t[0], t[2], t[1]); }
+    }
+  });
+  const b64 = (a) => { const u = new Uint8Array(a.buffer); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
+  return { P: b64(new Float32Array(P)), N: b64(new Float32Array(N)), C: b64(new Float32Array(C)), I: b64(new Uint32Array(I)), fuera };
+};
+window.listo = Object.keys(HACER);

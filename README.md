@@ -14,6 +14,16 @@ El juego Mezcla Oculta, igual que el original en pantalla y jugable en VR desde 
 - `src/manos.js`: las manos virtuales.
 - `public/mano-*.glb`: modelos de mano de [WebXR Input Profiles](https://github.com/immersive-web/webxr-input-profiles) (licencia MIT, Amazon 2019).
 
+## La galería (`/galeria/`)
+
+Con las gafas, la portada lleva aquí: se camina por un camino sobre las nubes y cada juego flota dentro de una burbuja. Sin gafas, la portada sigue siendo Mezcla Oculta (con gafas se llega directamente con `/?mezcla`).
+
+- `src/entrada/mundo.js`: el cielo, el camino y las burbujas. Para añadir un juego, ponlo en `JUEGOS` y crea su escena.
+- `src/entrada/main.js`: caminar, señalar, tocar, entrar y volver.
+- `src/entrada/puente.js`: pasa la sesión de VR de la galería al juego y al revés, sin salir de VR. Cada juego se abre en un marco con su propia página. Si un juego no consigue dibujar así, se abre su página.
+- `src/vuelta.js`: la burbuja «Volver a la galería» que cada juego enseña a tu izquierda.
+- `modelado/burbujas.js` y `burbujas.cjs`: montan las escenas con piezas de los juegos y crean `public/galeria/*.bin`.
+
 ## La persecución (`/persecucion/`)
 
 Conduces un coche de policía detrás de las bolas malas y tu compañera las atrapa con la red. Se juega con las gafas o en la pantalla.

@@ -3,6 +3,7 @@ import '@fontsource/bricolage-grotesque/700.css'; import '@fontsource/bricolage-
 import * as S from './sala.js';
 import * as Per from './persona.js';
 import * as L from './salon.js';
+import { ponerVuelta } from '../vuelta.js';
 import { Mano } from '../manos.js';
 import { son, arrancar, pausar as pausarSonido, pasoMusica, volumenMusica } from './sonido.js';
 const { THREE, V, PI, corta, suave, todo, alcance, escena, camara, renderer, xr, rotulo, bocadillo, LETRA, cosas, CENTRO } = S, $ = (s) => document.querySelector(s), de = (l) => l[Math.floor(Math.random() * l.length)];
@@ -330,6 +331,7 @@ let ultimo = 0, colocar = 0, lento = 0;
 function calibrar(pose) { const { position: p, orientation: o } = pose.transform; q1.copy(o); v1.set(0, 0, -1).applyQuaternion(q1).setY(0).normalize(); todo.rotation.y = Math.atan2(-v1.x, -v1.z); todo.position.set(p.x, 0, p.z); cabeza.set(0, p.y, 0); alcance.position.y = corta(p.y - 0.62, 0.45, 1.25); todo.updateMatrixWorld(true); encarar(p.y); if (lugar === 'salon') irPunto(0, 1.35); }
 function encarar(ojos) { for (const w of pintores) if (w.r.malla.parent === alcance) w.r.malla.lookAt(todo.localToWorld(v1.set(0, ojos, 0))); }
 function mirar() { const alta = camara.aspect < 1, juega = document.body.classList.contains('jugando'); if (alta) { const z = juega ? 1.75 : 1.5; camara.position.set(0, 1.25, z - 0.2); camara.lookAt(0, juega ? 0.36 : 0.55, -1.3); } else { camara.position.set(0, 1.5, juega ? 0.75 : 0.9); camara.lookAt(0, juega ? 0.78 : 0.95, -1.3); } if (lugar === 'salon') { const d = alta ? 3.9 : 3.4; camara.position.set(Math.sin(gira) * d * 0.7, alta ? 1.9 : 1.55, -1.5 + Math.cos(gira) * d); camara.lookAt(0, alta ? 0.05 : 0.75, -1.5); } const fov = !alta ? 58 : lugar === 'salon' ? 74 : 62; if (camara.fov !== fov) { camara.fov = fov; camara.updateProjectionMatrix(); } camara.updateMatrixWorld(); cabeza.set(camara.position.x, camara.position.y, camara.position.z); alcance.visible = tablero.visible = false; }
+ponerVuelta(escena, renderer, [-0.44, 0.08, -0.26]); // arriba, para no estorbar al panel de la izquierda
 renderer.setAnimationLoop((now, cuadro) => {
   const dt = corta((now - ultimo) / 1000 || 0.016, 0.001, 0.05); ultimo = now;
   if (xr.isPresenting && cuadro) { const pose = cuadro.getViewerPose(xr.getReferenceSpace()); if (!pose) return; if (colocar && !--colocar) calibrar(pose); todo.worldToLocal(cabeza.copy(pose.transform.position)); lento += ((dt > 0.0175 && dt < 0.05 ? 1 : 0) - lento) * Math.min(1, dt / 2.5); if (lento > 0.5) xr.setFoveation(1); } else { if (document.hidden) return; mirar(); }

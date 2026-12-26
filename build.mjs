@@ -2,10 +2,10 @@ import { build } from 'esbuild';
 import { cpSync, rmSync } from 'node:fs';
 rmSync('dist', { recursive: true, force: true });
 await build({
-  entryPoints: { juego: 'src/main.js', persecucion: 'src/persecucion/main.js', fitness: 'src/fitness/main.js', turel: 'src/turel/main.js', ruleta: 'src/ruleta/main.js', taller: 'src/taller/main.js' }, bundle: true, minify: true, format: 'esm', target: 'es2022', outdir: 'dist',
+  entryPoints: { juego: 'src/main.js', entrada: 'src/entrada/main.js', persecucion: 'src/persecucion/main.js', fitness: 'src/fitness/main.js', turel: 'src/turel/main.js', ruleta: 'src/ruleta/main.js', taller: 'src/taller/main.js' }, bundle: true, minify: true, format: 'esm', target: 'es2022', outdir: 'dist',
   loader: { '.woff2': 'file', '.woff': 'empty' }, assetNames: 'letras/[name]'
 });
 cpSync('index.html', 'dist/index.html');
 cpSync('public', 'dist', { recursive: true });
 // Los otros juegos, cada uno en su dirección (poker solo lleva a la ruleta, que ocupó su sitio)
-for (const juego of ['persecucion', 'fitness', 'turel', 'ruleta', 'poker', 'taller']) cpSync(juego, 'dist/' + juego, { recursive: true });
+for (const juego of ['galeria', 'persecucion', 'fitness', 'turel', 'ruleta', 'poker', 'taller']) cpSync(juego, 'dist/' + juego, { recursive: true });
