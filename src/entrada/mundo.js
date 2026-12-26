@@ -26,7 +26,7 @@ const nubes = (() => {
 
 // ---------- El camino ----------
 export const suelo = new THREE.Group(); escena.add(suelo); // camino y charcos: se esconden cuando una burbuja te rodea
-export const curva = (z) => 1.25 * Math.sin(-z * 0.23), ANCHO = 1.15, FIN = -25.5, PRINCIPIO = 2.2;
+export const curva = (z) => 1.25 * Math.sin(-z * 0.23), ANCHO = 1.15, FIN = -29.7, PRINCIPIO = 2.2;
 { const n = 120, p = [], u = [], q = [], z0 = PRINCIPIO + 1.2, z1 = FIN - 1.2; for (let i = 0; i <= n; i++) { const z = z0 + (z1 - z0) * i / n, k = (curva(z - 0.1) - curva(z + 0.1)) / 0.2, l = Math.hypot(1, k), an = ANCHO * Math.min(1, Math.sqrt(Math.max(0.02, Math.min(z0 - z, z - z1) / 1.2))); for (const s of [-1, 1]) { p.push(curva(z) + s * an / l, 0, z + s * an * k / l); u.push((s + 1) / 2, i / n * 12); } if (i < n) { const a = i * 2; q.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setIndex(q);
   const t = lienzo(512, 512, (c) => { c.fillStyle = '#ffd6bf'; c.fillRect(0, 0, 512, 512); for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? '#f9c9b4' : '#ffe0cb'; c.beginPath(); c.roundRect(58, i * 64 + 3, 396, 58, 14); c.fill(); } [['#ff6f5e', 0], ['#ffc93d', 1], ['#35c9bd', 2]].forEach(([k, i]) => { c.fillStyle = k; c.fillRect(i * 17, 0, 17, 512); c.fillRect(512 - (i + 1) * 17, 0, 17, 512); }); }); t.wrapT = THREE.RepeatWrapping;
@@ -40,7 +40,8 @@ export const JUEGOS = [
   { id: 'fitness', url: '/fitness/', n: 'A golpe de bola', s: 'Ejercicio con música', c: 0xff6f5e, z: -11.4, l: -1, cielo: ['#8a4a8c', '#ff8f7a', '#ffd9a0'] },
   { id: 'turel', url: '/turel/', n: 'Universo Turel', s: 'Naves y pincel de luz', c: 0xa27bff, z: -14.2, l: 1, cielo: ['#070a22', '#2b1d62', '#7a3a90'] },
   { id: 'ruleta', url: '/ruleta/', n: 'La ruleta', s: 'Elige número y a girar', c: 0xffc93d, z: -18.4, l: -1, cielo: ['#3a2136', '#7d3f5c', '#c4705c'] },
-  { id: 'taller', url: '/taller/', n: 'El taller', s: 'Crea tu personaje', c: 0xff7eb6, z: -21.4, l: 1, cielo: ['#7cc4ee', '#c4e8f6', '#fff3da'] }
+  { id: 'taller', url: '/taller/', n: 'El taller', s: 'Crea tu personaje', c: 0xff7eb6, z: -21.4, l: 1, cielo: ['#7cc4ee', '#c4e8f6', '#fff3da'] },
+  { id: 'consulta', url: '/consulta/', n: 'La consulta', s: 'Aprende alemán médico', c: 0x2fd0bd, z: -25.6, l: -1, cielo: ['#2c8f8c', '#8fdccb', '#e6f8ee'] }
 ];
 const pompaM = (c) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { c: { value: new THREE.Color(c) }, b: { value: 0 } },
   vertexShader: 'varying vec3 n; varying vec3 v; void main(){ vec4 w = modelMatrix*vec4(position,1.); n = mat3(modelMatrix)*normal; v = cameraPosition-w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }',

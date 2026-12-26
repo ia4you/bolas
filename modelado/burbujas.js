@@ -1,7 +1,8 @@
-// Las seis escenas que van dentro de las burbujas de la galería. Se montan con las piezas de cada juego y se «hornean»:
+// Las siete escenas que van dentro de las burbujas de la galería. Se montan con las piezas de cada juego y se «hornean»:
 // una sola malla por burbuja, con el color en los puntos. Se usa con: node modelado/burbujas.cjs (deja public/galeria/*.bin)
 import '@fontsource/bricolage-grotesque/700.css'; import '@fontsource/bricolage-grotesque/800.css'; import '@fontsource/instrument-sans/600.css';
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { Bloque, LETRA } from '../src/persecucion/piezas.js';
 import * as Bo from '../src/persecucion/bolas.js';
 import * as A from '../src/persecucion/coche.js';
@@ -30,7 +31,8 @@ const JUEGOS = {
   fitness: { suelo: 0x6fae5c },
   turel: { suelo: 0 },
   ruleta: { suelo: 0x6b2a3e },
-  taller: { suelo: 0xc98a58 }
+  taller: { suelo: 0xc98a58 },
+  consulta: { suelo: 0xe0b27a }
 };
 const abeto = (b, x, z, h, y = SUELO) => { b.pon(cil(0.03, 0.045, 0.3, 7), 0x6a4630, [x, y + 0.12, z]); for (let k = 0; k < 4; k++) b.pon(cono, [0x1f6a50, 0x27795a, 0x318a64, 0x3f9c70][k], [x, y + h * (0.3 + k * 0.2), z], { esc: [h * (0.27 - k * 0.05), h * 0.34, h * (0.27 - k * 0.05)], rot: [0, k, 0] }); };
 const seta = (b, x, z, h, c) => b.pon(cil(0.02, 0.03, h, 8), 0xfff3e0, [x, SUELO + h / 2, z]).pon(new THREE.SphereGeometry(1, 16, 8, 0, 7, 0, PI / 2), c, [x, SUELO + h * 0.85, z], { esc: [h * 0.55, h * 0.45, h * 0.55] });
@@ -45,7 +47,7 @@ async function sentado(nombre, padre, x, z, ry, esc, animo, manos) { // manos: [
   manos.forEach((q, i) => { const s = i ? 1 : -1, alto = q[1] > -10; Persona.brazo(p, i, p.H.pecho.worldToLocal(p.raiz.localToWorld(V(...q))), alto ? V(s * 0.2, 1, 0) : V(-s * 0.3, -0.2, 1), alto ? V(0, 0, 1) : V(0, -1, 0), 0.1, 0.6); });
   for (let k = 0; k < 40; k++) Persona.gesto(p, 5 + k * 0.03, 0.03, { animo, mira: V(0, -22, 60) }); return p;
 }
-async function personaje(padre, p0, esc, ry, op) { const p = await Per.crear(); for (const z in op.col) Per.tenir(p, z, op.col[z], true); await Promise.all([Per.vestir(p, 'pelo', 'pelo-' + op.pelo), Per.vestir(p, 'ropa', 'ropa-' + op.ropa), Per.vestir(p, 'pestanas', 'pestanas')]); p.raiz.scale.setScalar(esc / Per.ALTO); p.raiz.position.set(p0[0], p0[1] + Per.SUELO * esc / Per.ALTO, p0[2]); p.raiz.rotation.y = ry; padre.add(p.raiz); p.raiz.updateMatrixWorld(true); p.parpadea = 99; for (let k = 0; k < 90; k++) Per.mover(p, (op.t || 2) - 0.03 * (90 - k), 0.03, { postura: op.pose, mira: op.mira }); return p; }
+async function personaje(padre, p0, esc, ry, op) { const p = await Per.crear(); for (const z in op.col) Per.tenir(p, z, op.col[z], true); await Promise.all([Per.vestir(p, 'pelo', 'pelo-' + op.pelo), Per.vestir(p, 'ropa', 'ropa-' + op.ropa), Per.vestir(p, 'pestanas', 'pestanas')]); p.raiz.scale.setScalar(esc / Per.ALTO); p.raiz.position.set(p0[0], p0[1] + Per.SUELO * esc / Per.ALTO, p0[2]); p.raiz.rotation.y = ry; padre.add(p.raiz); p.raiz.updateMatrixWorld(true); p.parpadea = 99; for (let k = 0; k < 90; k++) Per.mover(p, (op.t || 2) - 0.03 * (90 - k), 0.03, { postura: op.pose, mira: op.mira, asiento: op.asiento ? op.asiento / esc * Per.ALTO : 0 }); return p; }
 
 const HACER = {
   async mezcla(g) {
@@ -91,6 +93,22 @@ const HACER = {
     await personaje(g, [0, SUELO + 0.1, 0], 1.5, 0, { pelo: 'melena', ropa: 'sudadera', pose: 'saluda', t: 2.2, mira: null, col: { piel: 0xf0bf98, pelo: 0x6a3c24, tela: 0xff7a5c, tela2: 0xfbf8f0, pantalon: 0x3a4a7a, zapato: 0xffc22e, iris: 0x3fa06a } });
     const pe = [['trenzas', 0xe0b040], ['rizos', 0x8a5fe0], ['coletas', 0x35b07a], ['corto', 0x3f8cff], ['recogido', 0xff6f9a], ['media', 0xff8a3a]]; for (let i = 0; i < 6; i++) { const s = i % 2 ? 1 : -1, d = await Per.cargar('pelo-' + pe[i][0]), m = Per.hacerMaterial(); m.userData.u.tintes.value.forEach((c) => c.set(pe[i][1])); const h = new THREE.Group(); h.position.set(s * 0.98, SUELO + 0.52 + Math.floor(i / 2) * 0.52, -0.33); h.rotation.y = -s * 0.45; h.scale.setScalar(0.0125); g.add(h); h.add(new THREE.Mesh(d.g, m)); pon(E, new THREE.MeshStandardMaterial({ color: 0xf6ead8, roughness: 0.7 }), [0, 0, 0], [8.2, 10, 8.6], h); pon(cil(3, 4.5, 8, 20), new THREE.MeshStandardMaterial({ color: 0xf6ead8, roughness: 0.7 }), [0, -11, 0], 1, h); }
     [[-0.62, 0.95, 0xff5a5a], [0.68, 0.98, 0x35c9bd], [-0.42, 1.12, 0xffc93d], [0.46, 1.14, 0x8f6bff]].forEach(([x, z, c]) => pon(E, new THREE.MeshStandardMaterial({ color: c, roughness: 0.25 }), [x, SUELO + 0.11, z], 0.11, g));
+  },
+  async consulta(g) { // la paciente sentada en la camilla, con la mano en la barriga, y la bola enfermera a su lado
+    const RB = (x, y, z, r) => new RoundedBoxGeometry(x, y, z, 4, r).toNonIndexed(), y = SUELO, b = new Bloque();
+    b.pon(cil(0.95, 0.95, 0.02, 64), 0xbfeee2, [0, y + 0.01, 0.35]);
+    b.pon(RB(1.72, 0.12, 0.66, 0.05), 0x2fa79b, [0, y + 0.44, -0.12]).pon(RB(1.2, 0.02, 0.58, 0.008), 0xffffff, [0.05, y + 0.505, -0.12]).pon(RB(0.34, 0.11, 0.48, 0.05), 0xffffff, [-0.64, y + 0.55, -0.12]).pon(RB(1.62, 0.05, 0.56, 0.02), 0xc9d3da, [0, y + 0.36, -0.12]);
+    for (const p of [-1, 1]) for (const z of [-1, 1]) b.pon(cil(0.025, 0.025, 0.36, 12), 0xaeb9c2, [p * 0.72, y + 0.18, -0.12 + z * 0.23]);
+    // ventana, cartel de la vista y cruz
+    b.pon(RB(0.98, 0.7, 0.05, 0.02), 0xffffff, [0.42, 0.5, -1.12]).pon(caja, 0x8fd0ff, [0.42, 0.5, -1.09], { esc: [0.86, 0.58, 0.02] }); for (const [x, w, h, c] of [[0.24, 0.5, 0.2, 0x6fc67f], [0.62, 0.46, 0.14, 0x8fd98a]]) b.pon(caja, c, [x, 0.21 + h / 2, -1.075], { esc: [w, h, 0.01] }); b.pon(caja, 0xffffff, [0.42, 0.5, -1.06], { esc: [0.03, 0.58, 0.02] });
+    b.pon(RB(0.42, 0.6, 0.03, 0.01), 0xffffff, [-0.62, 0.5, -1.08]); [[0.13, 0.09, 1], [0.08, 0.055, 2], [0.055, 0.04, 3], [0.04, 0.03, 4]].forEach(([w, h, n], i) => { for (let k = 0; k < n; k++) b.pon(caja, 0x1c2a36, [-0.62 + (k - (n - 1) / 2) * w * 1.6, 0.7 - i * 0.12, -1.06], { esc: [w, h, 0.01] }); });
+    // planta
+    b.pon(cil(0.15, 0.11, 0.24, 24), 0xe8765a, [-1.1, y + 0.12, -0.35]); for (let i = 0; i < 13; i++) { const a = i * 2.4, t = 0.95 - i / 13 * 0.8, l = 0.3 + i / 13 * 0.35, d = V(Math.sin(a) * Math.sin(t), Math.cos(t), Math.cos(a) * Math.sin(t)); b.pon(e8, [0x3fa35e, 0x4db56c, 0x358f52][i % 3], [-1.1 + d.x * l, y + 0.24 + d.y * l, -0.35 + d.z * l], { esc: [0.07, 0.17, 0.02], rot: new THREE.Euler(t, a, 0, 'YXZ').toArray().slice(0, 3) }); }
+    pon(b.geo(), std({ roughness: 0.65 }), [0, 0, 0], 1, g);
+    Per.POSTURAS.dolor = () => ({ brazos: [{ p: V(-5.5, -36, 11.5), dedos: V(0.9, -0.25, 0.25), palma: V(0, 0, -1), cierra: 0.15, fuera: 1.3 }, { p: V(5.5, -39, 11.5), dedos: V(-0.9, 0, 0.25), palma: V(0, 0, -1), cierra: 0.15, fuera: 1.3 }], pecho: V(0.16, 0, 0.05), cabeza: V(0, 0, 0.12), animo: -0.75 });
+    await personaje(g, [0, y, 0.12], 1.5, 0, { pelo: 'media', ropa: 'camiseta', pose: 'dolor', t: 3, mira: null, asiento: 0.5, col: { piel: 0xf0bf98, pelo: 0x7a3f24, tela: 0xffc04a, tela2: 0xffffff, pantalon: 0x3f5f9a, zapato: 0xffffff, iris: 0x4a7f9a } });
+    const n = new Bloque().pon(E, 0x22c7c0); for (const q of [-1, 1]) n.pon(e8, 0x14181d, [q * 0.32, 0.2, 0.93], { esc: [0.11, 0.17, 0.07] }).pon(e8, 0xffffff, [q * 0.29, 0.27, 0.99], { esc: 0.045 }).pon(e8, 0xffa8b8, [q * 0.58, -0.06, 0.82], { esc: [0.13, 0.08, 0.05] }); n.pon(new THREE.TorusGeometry(0.2, 0.035, 6, 14, PI), 0x14181d, [0, -0.02, 0.99], { rot: [0, 0, PI] }).pon(RB(1.25, 0.42, 0.95, 0.12), 0xffffff, [0, 1.05, 0]).pon(caja, 0xff4d5e, [0, 1.06, 0.48], { esc: [0.3, 0.1, 0.03] }).pon(caja, 0xff4d5e, [0, 1.06, 0.48], { esc: [0.1, 0.3, 0.03] });
+    pon(n.geo(), std({ roughness: 0.3 }), [0.58, y + 0.67, 0.02], 0.155, g).rotation.set(-0.05, -0.3, 0);
   }
 };
 
