@@ -11,6 +11,7 @@ QUIEN = {'keller': 2, 'vogt': 3, 'wagner': 8, 'brandt': 7, 'medica': 2, 'medico'
 a, w = D + 'sherpa-onnx-supertonic-3-tts-int8-2026-05-11/', D + 'sherpa-onnx-whisper-small/small-'
 voz = so.OfflineTts(so.OfflineTtsConfig(model=so.OfflineTtsModelConfig(num_threads=1, supertonic=so.OfflineTtsSupertonicModelConfig(duration_predictor=a + 'duration_predictor.int8.onnx', text_encoder=a + 'text_encoder.int8.onnx', vector_estimator=a + 'vector_estimator.int8.onnx', vocoder=a + 'vocoder.int8.onnx', tts_json=a + 'tts.json', unicode_indexer=a + 'unicode_indexer.bin', voice_style=a + 'voice.bin'))))
 oido = so.OfflineRecognizer.from_whisper(encoder=w + 'encoder.int8.onnx', decoder=w + 'decoder.int8.onnx', tokens=w + 'tokens.txt', language='de', num_threads=1)
+SUENA = {'Myokardinfarkt': 'Myo-Kardinfarkt', 'Hypertonie': 'Hüpertonie', 'Diarrhö': 'Diarröh', 'Emesis': 'Émesis'} # palabras que la voz dice mejor escritas así
 NUM = {'achtunddreißig fünf': '385', 'acht': '8', 'dreißig': '30', 'zehn': '10', 'null': '0', 'sechs': '6'}
 def limpia(s):
     s = s.lower()
@@ -24,7 +25,9 @@ for archivo, texto, quien in lista[parte::partes]:
         mejor = (-1, '', None, 0)
         for i in range(5):
             c = so.GenerationConfig(); c.sid = QUIEN[quien]; c.speed = vel * (1, 0.96, 1.04, 0.92, 1)[i]; c.num_steps = 10; c.extra = {'lang': 'de'}
-            g = voz.generate(texto, c); x = np.array(g.samples, dtype=np.float32); sr = g.sample_rate; f = np.flatnonzero(np.abs(x) > 0.012); x = x[max(0, f[0] - sr // 40):f[-1] + sr // 8]; p, y = parecido(x, sr, texto)
+            dicho = texto
+            for k, v in SUENA.items(): dicho = dicho.replace(k, v)
+            g = voz.generate(dicho, c); x = np.array(g.samples, dtype=np.float32); sr = g.sample_rate; f = np.flatnonzero(np.abs(x) > 0.012); x = x[max(0, f[0] - sr // 40):f[-1] + sr // 8]; p, y = parecido(x, sr, texto)
             if p > mejor[0]: mejor = (p, y, x, sr)
             if p == 1: break
         p, y, x, sr = mejor; x = x / np.abs(x).max() * 0.85

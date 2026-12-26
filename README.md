@@ -72,12 +72,14 @@ Se crean hasta seis personajes cogiendo pelos, ropa y bolas de color, y con un p
 
 ## La consulta (`/consulta/`)
 
-Alemán médico: eliges un paciente, le escuchas en alemán, buscas la pregunta que pide el dato que falta y completas su ficha. Las estrellas se guardan en el navegador (`localStorage`, clave `consulta`).
+Alemán médico, con cuatro juegos: La consulta (escuchas a un paciente, le preguntas en alemán y completas su ficha), El cuerpo (cada órgano a su sitio), El instrumental (le das al médico lo que pide) y Las parejas (la palabra de la calle con la de médico). Las estrellas se guardan en el navegador (`localStorage`, clave `consulta`).
 
 - `src/consulta/casos.js`: los pacientes, sus preguntas, sus respuestas y la frase del informe. Todo el texto en alemán y español está aquí.
+- `src/consulta/palabras.js`: las palabras y frases de los otros tres juegos.
+- `src/consulta/mesa.js`: las reglas de los otros tres juegos y cómo se cogen y se sueltan las piezas. `formas.js`: los órganos y los instrumentos.
 - `src/consulta/sala.js`: la sala, la camilla y la bola enfermera.
 - `src/consulta/main.js`: el juego, el paciente, los paneles, las manos y los botones sin gafas.
-- `modelado/voces.py`: crea las voces de `public/consulta/voces/` (una normal y otra lenta, `-l`, por frase). Si cambias una frase de `casos.js`, hay que crear otra vez su voz. Usa Supertonic 3 con sherpa-onnx 1.13.8.
+- `modelado/voces.py`: crea las voces de `public/consulta/voces/` (una normal y otra lenta, `-l`, por frase). Si cambias una frase de `casos.js` o `palabras.js`, hay que crear otra vez su voz. Usa Supertonic 3 con sherpa-onnx 1.13.8.
 
 `npm install` y `npm run build` dejan la web lista en `dist/`.
 
