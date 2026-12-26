@@ -1,4 +1,4 @@
-// Música tranquila de club y sonidos de cartas y bolas, fabricados al momento.
+// Música tranquila de club y sonidos de la ruleta y las bolas, fabricados al momento.
 import { tono, soplo, audio } from '../fitness/musica.js';
 export { arrancar, pausar } from '../fitness/musica.js';
 const hz = (m) => 440 * 2 ** ((m - 69) / 12);
@@ -15,14 +15,10 @@ export function paso(n, dentro, seg) {
 }
 const ya = (f) => (...x) => { const s = audio(); if (s) f(s.salida, s.t, ...x); };
 export const son = {
-  carta: ya((o, t) => { soplo(o, t, 0.09, 0.22, 'bandpass', 2600, 5200, 0.7); soplo(o, t + 0.09, 0.03, 0.12, 'lowpass', 1400, 500); }),
-  voltea: ya((o, t) => { soplo(o, t, 0.05, 0.25, 'bandpass', 1800, 4200); tono(o, 210, 130, t + 0.03, 0.05, 0.12); }),
-  baraja: ya((o, t) => { for (let i = 0; i < 16; i++) soplo(o, t + i * 0.034, 0.03, 0.13 + 0.05 * Math.sin(i), 'bandpass', 2200 + i * 90, 3800); }),
+  paso: ya((o, t, v = 1) => tono(o, 900 + Math.random() * 200, 700, t, 0.03, 0.03 + 0.05 * v, 'triangle')), bota: ya((o, t) => { tono(o, 520, 900, t, 0.09, 0.16, 'triangle'); soplo(o, t, 0.03, 0.14, 'bandpass', 2400); }), cae: ya((o, t) => { tono(o, 330, 180, t, 0.13, 0.3, 'triangle'); soplo(o, t, 0.05, 0.25, 'lowpass', 1400, 400); }),
+  gira: ya((o, t) => { soplo(o, t, 1.6, 0.16, 'bandpass', 500, 1500, 0.8); tono(o, 140, 260, t, 0.5, 0.12, 'triangle'); }), intriga: ya((o, t) => [0, 0.22, 0.4, 0.55, 0.68].forEach((q) => tono(o, 170, 90, t + q, 0.1, 0.25))),
   bola: ya((o, t, v = 1) => { const f = 1500 + Math.random() * 700; tono(o, f, f * 0.96, t, 0.09, 0.13 * v, 'triangle'); tono(o, f * 2.4, f * 2.3, t, 0.04, 0.05 * v); }),
   coge: ya((o, t) => tono(o, 620, 930, t, 0.07, 0.14, 'triangle')), toque: ya((o, t) => tono(o, 660, 880, t, 0.1, 0.2, 'triangle')),
-  turno: ya((o, t) => { tono(o, 784, 784, t, 0.16, 0.14, 'triangle'); tono(o, 1047, 1047, t + 0.13, 0.26, 0.14, 'triangle'); }),
-  nudillos: ya((o, t) => [0, 0.13].forEach((q) => { tono(o, 190, 110, t + q, 0.06, 0.35); soplo(o, t + q, 0.03, 0.2, 'lowpass', 900, 300); })),
-  deja: ya((o, t) => { soplo(o, t, 0.16, 0.18, 'bandpass', 2400, 800); tono(o, 300, 200, t, 0.16, 0.08, 'triangle'); }),
-  sube: ya((o, t) => [523, 659].forEach((f, i) => tono(o, f, f, t + i * 0.07, 0.14, 0.1, 'triangle'))),
+  premio: ya((o, t) => [60, 64, 67, 72, 76, 79, 84].forEach((m, i) => { tono(o, hz(m + 7), hz(m + 7), t + i * 0.08, 0.5, 0.18, 'triangle'); tono(o, hz(m + 19), hz(m + 19), t + i * 0.08, 0.3, 0.05); })),
   gana: ya((o, t) => [60, 64, 67, 72, 76].forEach((m, i) => tono(o, hz(m + 7), hz(m + 7), t + i * 0.09, 0.4, 0.16, 'triangle'))), pierde: ya((o, t) => [67, 64, 60].forEach((m, i) => tono(o, hz(m), hz(m), t + i * 0.2, 0.4, 0.12, 'triangle')))
 };

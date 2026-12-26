@@ -42,13 +42,13 @@ Una aventura espacial propia: la Gran Bola y el Capitán Sombra roban los colore
 - `src/turel/naves.js`: la batalla: la cabina con dos palancas, las naves, los aros, las piedras y la Gran Bola. Dificultad en `REGLAS`.
 - `src/turel/duelo.js`: el duelo. Dificultad en `REGLAS`. `pincel.js`: el pincel de luz. `sonido.js`: música y sonidos, fabricados al momento.
 
-## Póker con la pandilla (`/poker/`)
+## La ruleta de la pandilla (`/ruleta/`)
 
-Texas Hold'em contra cuatro rivales, con bolas de colores en lugar de fichas y sin dinero. Los rivales siguen reglas: solo ven sus cartas y las de la mesa.
+Doce números, rojo y negro. Se apuestan bolas de colores, sin dinero. Sustituye al póker, que está en el historial (commit c842202).
 
-- `src/poker/cartas.js`: la baraja, el valor de las jugadas, cómo deciden los rivales (`CARACTER`, `NIVELES`), la duración (`DURA`) y una mano paso a paso.
-- `src/poker/partida.js`: el hilo de la partida y tus decisiones.
-- `src/poker/mesa.js`: la sala, la mesa, las cartas y las bolas. `jugadores.js`: gestos y frases. `main.js`: menú, manos y botones. `sonido.js`: música y sonidos.
+- `src/ruleta/reglas.js`: el sorteo, los premios, la meta y qué apuesta cada rival.
+- `src/ruleta/partida.js`: el hilo de la partida y tus apuestas.
+- `src/ruleta/mesa.js`: la sala, la ruleta, el tablero y las bolas. `jugadores.js`: gestos y frases. `main.js`: menú, manos y botones. `sonido.js`: música y sonidos.
 
 `npm install` y `npm run build` dejan la web lista en `dist/`.
 

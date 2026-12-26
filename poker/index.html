@@ -2,31 +2,10 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<base href="/">
-<title>Póker con la pandilla</title>
-<link rel="stylesheet" href="poker.css">
+<meta http-equiv="refresh" content="0;url=/ruleta/">
+<title>La ruleta de la pandilla</title>
 </head>
-<body>
-<div id="escena"></div>
-<main id="portada">
-  <h1>Póker con la pandilla</h1>
-  <p>Siéntate con Bruno, Nina, Greta y Rufo. Sombra reparte las cartas al azar y se apuesta con bolas de colores, sin dinero.</p>
-  <div class="ajustes">
-    <fieldset><legend>Rivales</legend><button data-op="nivel:facil">Fáciles</button><button data-op="nivel:normal">Normales</button><button data-op="nivel:dificil">Difíciles</button></fieldset>
-    <fieldset><legend>Partida</legend><button data-op="dura:corta">Corta</button><button data-op="dura:larga">Larga</button></fieldset>
-    <fieldset><legend>Ayuda</legend><button data-op="ayuda:si">Sí</button><button data-op="ayuda:no">No</button></fieldset>
-  </div>
-  <div class="fila"><button class="si" id="gafas" hidden>Entrar con las gafas</button><button id="aqui">Jugar aquí</button><a href="/">Mezcla Oculta</a></div>
-  <details><summary>Cómo se juega</summary><ol><li>Recibes dos cartas que solo ves tú.</li><li>En la mesa salen cinco cartas para todos: primero tres, luego una y luego otra.</li><li>Antes de cada paso se apuesta. Puedes pasar, pagar, subir o retirarte.</li><li>Gana quien haga la mejor jugada con cinco cartas, o quien se quede solo.</li><li>La blanca vale 1, la roja 5, la azul 10 y la dorada 50.</li><li>De más a menos: escalera de color, póker, full, color, escalera, trío, dobles parejas, pareja y carta alta.</li></ol></details>
-  <p id="sin" hidden>Está hecho para las gafas: abre esta página en su navegador. Aquí puedes jugar con el dedo o el ratón.</p>
-  <p id="record"></p>
-</main>
-<div id="mandos"><button id="salir">Salir</button><button id="pausa">Pausa</button>
-  <span id="bote"></span>
-  <div id="abajo"><div id="letrero" aria-live="polite"><span id="aviso" hidden></span><span id="jugada" hidden></span></div><div id="cartas" aria-hidden="true"></div><div id="acciones"></div></div></div>
-<section id="final" aria-live="polite" hidden><h2></h2><p></p><button class="si"></button></section>
-<script type="module" src="poker.js"></script>
-</body>
+<body><a href="/ruleta/">Ir a la ruleta</a></body>
 </html>

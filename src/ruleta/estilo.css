@@ -1,0 +1,14 @@
+#portada{background:linear-gradient(#1a122600 14%,#1a1226ee 60%)}
+#portada .pasos{padding-left:1.3em;display:grid;gap:4px;max-width:52ch;color:#e2d6ee}#portada .pasos b{color:#ffc93d}
+#abajo{position:fixed;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));display:grid;gap:12px;pointer-events:none;padding:0 10px}
+#acciones{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;min-height:52px}
+#acciones button{pointer-events:auto;background:#432c5cf0;padding:17px 20px;font-size:18px;touch-action:manipulation}#acciones button.si{background:#ffc93d;color:#1a1226}#acciones button:disabled{opacity:.75;color:#c9b8da}
+#letrero{display:grid;justify-items:center;gap:6px;text-align:center}
+#letrero span,#bote{background:#1a1226d8;border-radius:99px;padding:7px 16px;font-weight:600;font-size:16px}#letrero #aviso{background:#ffc93d;color:#1a1226;font:700 19px/1.2 "Bricolage Grotesque",sans-serif}
+#bote{position:fixed;left:50%;transform:translateX(-50%);top:max(18px,env(safe-area-inset-top));white-space:nowrap;font-size:15px}
+#numeros{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;max-width:440px;width:100%;margin:0 auto;pointer-events:auto}
+#numeros button{position:relative;padding:0;height:46px;border-radius:9px;font-size:22px;background:#2b2440;touch-action:manipulation}#numeros .rojo{background:#d93a45}#numeros .ancho{grid-column:span 3;height:40px;font-size:19px}#numeros button:disabled{opacity:.6}#numeros .sale{opacity:1!important;outline:4px solid #ffc93d}
+#numeros i{position:absolute;right:3px;top:3px;min-width:20px;height:20px;padding:0 4px;border-radius:10px;background:#ffc22e;color:#1a1226;font:800 13px/20px "Bricolage Grotesque",sans-serif}
+#salir,#pausa{touch-action:manipulation;background:#1a1226c8}#final{background:#1a1226f4}
+@media (orientation:landscape){#numeros{display:none}#letrero{position:fixed;left:0;right:0;top:max(66px,calc(env(safe-area-inset-top) + 58px))}}
+@media (orientation:landscape) and (max-height:520px){#letrero{top:52px;gap:3px}#letrero span,#bote{font-size:13px;padding:4px 12px}#letrero #aviso{font-size:15px}#acciones{min-height:0}#acciones button{padding:12px 15px;font-size:15px}#portada{justify-content:flex-start;gap:8px}#portada h1{font-size:32px}#portada .pasos{gap:0}#sin{display:none}}
