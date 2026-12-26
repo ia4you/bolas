@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<base href="/">
+<title>El taller de personajes</title>
+<link rel="stylesheet" href="taller.css">
+</head>
+<body>
+<div id="escena"></div>
+<main id="portada">
+  <h1>El taller de personajes</h1>
+  <p>Crea a tu personaje: el pelo, la ropa, los colores, la cara, la altura y la voz. Lo que elijas se guarda solo.</p>
+  <ol class="pasos"><li><b>Señala</b> un pelo o una prenda, aprieta y suelta: se lo pone.</li><li><b>Coge una bola</b> de color, señala lo que quieras pintar y suelta.</li><li><b>Sube o baja</b> la barra naranja para cambiar su altura.</li></ol>
+  <div class="fila"><button class="si" id="gafas" hidden>Entrar con las gafas</button><button id="aqui">Probar aquí</button><a href="/">Mezcla Oculta</a></div>
+  <p id="sin" hidden>Está hecho para las gafas: abre esta página en su navegador. Aquí puedes probarlo con botones.</p>
+</main>
+<div id="mandos"><button id="salir">Salir</button><div id="abajo"><div id="pestanas" role="group" aria-label="Qué cambiar"></div><div id="hoja"></div></div></div>
+<script type="module" src="taller.js"></script>
+</body>
+</html>

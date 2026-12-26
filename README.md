@@ -50,6 +50,15 @@ Doce números, rojo y negro. Se apuestan bolas de colores, sin dinero. Sustituye
 - `src/ruleta/partida.js`: el hilo de la partida y tus apuestas.
 - `src/ruleta/mesa.js`: la sala, la ruleta, el tablero y las bolas. `jugadores.js`: gestos y frases. `main.js`: menú, manos y botones. `sonido.js`: música y sonidos.
 
+## El taller de personajes (`/taller/`)
+
+Se crea un personaje cogiendo pelos, ropa y bolas de color, y con un panel para la cara y la voz. Lo elegido se guarda en el navegador (`localStorage`, clave `taller`).
+
+- `src/taller/persona.js`: el personaje: piezas que comparten huesos, colores por zonas, forma de la cara, posturas y gestos (`POSTURAS`).
+- `src/taller/sala.js`: la habitación y las cosas que se cogen (`PELOS`, `ROPAS`, `COLORES`).
+- `src/taller/main.js`: lo que has elegido, manos, panel y botones sin gafas. `sonido.js`: sonidos y voz inventada.
+- `modelado/taller.py`: crea las piezas de `public/taller/`. Para añadir un pelo o una prenda, ponlo en `PIEZAS` y en la lista de `sala.js`.
+
 `npm install` y `npm run build` dejan la web lista en `dist/`.
 
 ## Publicar con Dokploy
