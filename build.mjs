@@ -7,5 +7,5 @@ await build({
 });
 cpSync('index.html', 'dist/index.html');
 cpSync('public', 'dist', { recursive: true });
-// Los otros juegos, cada uno en su dirección (poker solo lleva a la ruleta, que ocupó su sitio)
-for (const juego of ['galeria', 'persecucion', 'fitness', 'turel', 'ruleta', 'poker', 'taller', 'consulta']) cpSync(juego, 'dist/' + juego, { recursive: true });
+// Los juegos, cada uno en su dirección (galeria solo lleva a la portada, que es la propia galería; poker solo lleva a la ruleta, que ocupó su sitio)
+for (const juego of ['galeria', 'mezcla', 'persecucion', 'fitness', 'turel', 'ruleta', 'poker', 'taller', 'consulta']) cpSync(juego, 'dist/' + juego, { recursive: true });

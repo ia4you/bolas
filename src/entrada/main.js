@@ -66,14 +66,13 @@ let abierto = null, abre = 0, sentido = 1; const cargando = rotulo(900, 260, 0.9
 const puntos = Array.from({ length: 5 }, (_, i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.035, 16, 12), new THREE.MeshBasicMaterial({ color: [0xff6f5e, 0xffc93d, 0x35c9bd, 0xa27bff, 0xff7eb6][i] })); m.visible = false; escena.add(m); return m; });
 const frente = V();
 async function entrar(j, m) {
-  if (abierto) return; vibra(m, 0.7, 90); suena.abre(); abierto = j; abre = 0; sentido = 1; meta = null; camara.getWorldQuaternion(q2); frente.set(0, 0, -1).applyQuaternion(q2).setY(0).normalize();
+  if (abierto || !xr.isPresenting) return; vibra(m, 0.7, 90); suena.abre(); abierto = j; abre = 0; sentido = 1; meta = null; camara.getWorldQuaternion(q2); frente.set(0, 0, -1).applyQuaternion(q2).setY(0).normalize();
   cargando.escribir(j.n, (g, w, h) => bocadillo(g, w, h, j.n, { fondo: '#14122e', tinta: '#ffffff', tam: 84 }));
-  if (!xr.isPresenting) { setTimeout(() => { location.href = j.url === '/' ? '/?mezcla' : j.url; }, 900); return; }
   try { await new Promise((r) => setTimeout(r, quieto ? 0 : 900)); await Puente.abrir(j.url, { suelta: () => { modelos.forEach((q) => { q.raiz.visible = false; }); renderer.setAnimationLoop(null); pausarSonido(true); } }); }
   catch (e) {
     console.warn(e); if (e.fuera) return;
     // el juego no ha podido dibujar aquí dentro: se abre en su propia página, y allí se entra con un toque
-    Puente.cerrar(); location.href = j.url === '/' ? '/?mezcla' : j.url;
+    Puente.cerrar(); location.href = j.url;
   }
 }
 window.galeria = { async volver() { pausarSonido(false); sentido = -1; abre = 1; if (await Puente.volver(renderer, bucle)) { suena.vuelve(); decir('¿A qué jugamos ahora?', 5); } } };
@@ -88,7 +87,7 @@ let t = 0, ultimo = 0, colocar = 0, lento = 0;
 // Al entrar, tu cabeza queda al principio del camino mirando a los juegos, estés de pie o en una silla
 function calibrar(p, o) { q1.copy(o); v1.set(0, 0, -1).applyQuaternion(q1).setY(0).normalize(); const a = Math.atan2(-v1.x, -v1.z), c = nuevoSitio ? V(0, 0, 1.1) : V(cabeza.x, 0, cabeza.z); nuevoSitio = false; yo.rotation.set(0, -a, 0); v2.set(p.x, 0, p.z).applyAxisAngle(ARRIBA, -a); yo.position.set(c.x - v2.x, corta(1.6 - p.y, 0, 0.55), c.z - v2.z); yo.updateMatrixWorld(true); }
 let nuevoSitio = true;
-function paso(dt) { t += dt; if (xr.isPresenting) leerManos(dt); G.mover(dt, quieto ? 0 : t, { sobre, abierto, a: abre, cabeza }); moverGuia(dt); moverEntrada(dt); G.cielo.position.copy(cabeza); }
+function paso(dt) { t += dt; if (xr.isPresenting) leerManos(dt); G.mover(dt, quieto ? 0 : t, { sobre, abierto, a: abre, cabeza, dentro: xr.isPresenting }); moverGuia(dt); moverEntrada(dt); G.cielo.position.copy(cabeza); }
 function bucle(now, cuadro) {
   const dt = corta((now - ultimo) / 1000 || 0.016, 0.001, 0.05); ultimo = now;
   if (xr.isPresenting && cuadro) { const pose = cuadro.getViewerPose(xr.getReferenceSpace()); if (!pose) return; const { position: p, orientation: o } = pose.transform; if (colocar && !--colocar) calibrar(p, o); yo.updateMatrixWorld(true); yo.localToWorld(cabeza.copy(p)); lento += ((dt > 0.0175 && dt < 0.05 ? 1 : 0) - lento) * Math.min(1, dt / 2.5); if (lento > 0.5) xr.setFoveation(1); }
@@ -96,9 +95,6 @@ function bucle(now, cuadro) {
   paso(dt); renderer.render(escena, camara);
 }
 function medir() { if (xr.isPresenting || Puente.enJuego()) return; renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75)); renderer.setSize(innerWidth, innerHeight); camara.aspect = innerWidth / innerHeight; camara.fov = camara.aspect < 1 ? 86 : 66; camara.updateProjectionMatrix(); } addEventListener('resize', medir); medir();
-
-// ---------- Sin gafas puestas: tocar una burbuja abre la página del juego ----------
-renderer.domElement.addEventListener('click', (e) => { if (abierto) return; rayo.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), camara); const h = rayo.intersectObjects(pompas, false)[0]; if (h) entrar(h.object.userData.juego); });
 
 // ---------- Entrar con las gafas ----------
 const boton = $('#gafas'), nota = $('#nota'); let pidiendo = false;
@@ -110,7 +106,9 @@ async function ponerGafas(solo) {
   } catch (e) { if (!solo) { console.warn(e); nota.textContent = 'No he podido entrar en las gafas. Prueba otra vez.'; } } pidiendo = false;
 }
 xr.addEventListener('sessionstart', () => { xr.getReferenceSpace().addEventListener('reset', () => { colocar = 5; }); xr.getSession().addEventListener('visibilitychange', () => pausarSonido(xr.getSession()?.visibilityState === 'hidden')); });
-boton.addEventListener('click', () => ponerGafas());
-(navigator.xr?.isSessionSupported ? navigator.xr.isSessionSupported('immersive-vr') : Promise.resolve(false)).catch(() => false).then((si) => { boton.hidden = !si; nota.textContent = si ? 'Camina con la palanca. Señala una burbuja y aprieta el gatillo, o tócala con el dedo.' : 'Está hecha para las gafas. Aquí también puedes tocar una burbuja para abrir su juego.'; if (si) ponerGafas(true); });
-guia.g.position.set(0.4, 0, -2.2); renderer.setAnimationLoop(bucle); const listo = G.llenar();
+// Los móviles también dicen que tienen VR (las gafas de cartón), pero la galería es solo para las gafas de verdad
+const movil = /Android|iPhone|iPad/i.test(navigator.userAgent) && !/OculusBrowser|Quest/i.test(navigator.userAgent);
+const hay = (!movil && navigator.xr?.isSessionSupported ? navigator.xr.isSessionSupported('immersive-vr') : Promise.resolve(false)).catch(() => false);
+boton.addEventListener('click', async () => { if (await hay) ponerGafas(); else nota.textContent = `Para acceder, abre ${location.host} en el navegador de tus gafas de realidad virtual.`; });
+guia.g.position.set(0.4, 0, -2.2); renderer.setAnimationLoop(bucle); const listo = hay.then((si) => { if (!si) return; const l = G.llenar(); l.then(() => renderer.compileAsync(escena, camara)).catch(() => {}); ponerGafas(true); return l; });
 if (new URLSearchParams(location.search).has('prueba')) window.prueba = { G, THREE, renderer, escena, camara, yo, cabeza, mandos, modelos, Puente, listo, entrar, paso, llevar, get abierto() { return abierto; }, get abre() { return abre; }, get sobre() { return sobre; } };

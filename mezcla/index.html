@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Mezcla Oculta</title>
+<base href="/">
+<link rel="stylesheet" href="juego.css">
+</head>
+<body>
+<div id="stage"></div>
+
+<div class="hud">
+  <div class="target glass" aria-live="polite">
+    <div class="orb" id="hudOrb"></div>
+    <div>
+      <div class="label">Busca este color<span class="rule" id="ruleTag" hidden></span></div>
+      <div class="cname" id="hudName">Blanco</div>
+      <div class="hex" id="hudHex">#FFFFFF</div>
+    </div>
+    <div class="timer" id="timerBox">
+      <div class="bar" id="bar"><i id="barFill"></i></div>
+      <div class="secs" id="secs">30</div>
+    </div>
+  </div>
+  <div class="right">
+    <div class="stat glass" id="statLevel"><div class="label" id="levelLabel">Nivel</div><div class="num" id="level">1</div></div>
+    <div class="stat glass" id="statTries"><div class="label" id="triesLabel">Mezclas</div><div class="num" id="tries">0</div></div>
+    <div class="stat glass" id="statPar"><div class="label">Par</div><div class="num" id="par">2</div></div>
+    <div class="stat glass stars" id="statStars"><div class="label">Estrellas</div><div class="num" id="stars">0</div></div>
+    <div class="stat glass streak" id="statStreak" hidden><div class="label">Racha</div><div class="num" id="streak">×2</div></div>
+    <div class="stat glass p1" id="statP1" hidden><div class="label">Jugador 1</div><div class="num" id="score1">0</div></div>
+    <div class="stat glass p2" id="statP2" hidden><div class="label">Jugador 2</div><div class="num" id="score2">0</div></div>
+    <button class="btn toggle" id="soundBtn" type="button" aria-pressed="true">Sonido</button>
+    <button class="btn toggle" id="musicBtn" type="button" aria-pressed="true">Música</button>
+    <button class="btn" id="breathBtn" type="button" hidden>Respirar</button>
+    <button class="btn" id="helpBtn" type="button" hidden>♡ Ayuda</button>
+    <button class="btn" id="resetBtn" type="button" hidden>Blanquear</button>
+    <button class="btn" id="nbBtn" type="button" hidden>Cuaderno</button>
+    <button class="btn" id="menuBtn" type="button">Menú</button>
+  </div>
+</div>
+
+<div class="history">
+  <div class="kiko-row"><button class="btn" id="kikoBtn" type="button" hidden>💬 Pregunta a Kiko <b id="kikoLeft">2</b></button></div>
+  <div class="glass">
+    <div class="label">Mezclas</div>
+    <div class="chips" id="chips"></div>
+  </div>
+</div>
+
+<div class="toast glass off" id="toast"><div class="orb" id="toastOrb"></div><div><strong id="toastTitle">Frío</strong><span id="toastSub">Parecido 40%</span></div></div>
+<div class="nametag" id="nametag" hidden></div>
+<div class="reltoast glass off" id="relToast" role="status"></div>
+<div id="bubbles"></div>
+<div class="wind" id="wind" aria-hidden="true"></div>
+<div class="breath off" id="breath" role="dialog" aria-label="Respirar con la bola del centro">
+  <div class="breath-text" id="breathText" aria-live="polite">Toma aire…</div>
+  <div class="breath-sub">Sigue a la bola del centro. Toca cuando quieras para jugar.</div>
+  <div class="breath-dots" id="breathDots"><i></i><i></i><i></i></div>
+  <button class="btn" id="breathSkip" type="button">Ir a jugar</button>
+</div>
+<div class="checkin glass off" id="checkin" role="status">
+  <span>¿Cómo vas? Puedes seguir todo lo que quieras.</span>
+  <div><button class="btn" id="ciBreath" type="button">Respirar un momento</button><button class="btn primary" id="ciOk" type="button">Sigo jugando</button></div>
+</div>
+<div class="overlay" id="helpBox" hidden>
+  <div class="card glass help-card">
+    <h2>Si hoy pesa demasiado</h2>
+    <p>No estás solo ni sola. Hablar con alguien ayuda, aunque cueste dar el paso.</p>
+    <a class="call" href="tel:024"><b>024</b><span>Línea de atención a la conducta suicida · gratis, las 24 horas, en toda España</span></a>
+    <a class="call" href="tel:112"><b>112</b><span>Emergencias</span></a>
+    <p>También puedes escribir o llamar a alguien de confianza, o a tu psicólogo o médico.</p>
+    <button class="btn primary" id="helpClose" type="button">Volver al juego</button>
+  </div>
+</div>
+
+<!-- Menú -->
+<div class="overlay" id="intro">
+  <div class="card glass">
+    <div class="comp" id="compBox"></div>
+    <div class="resume" id="resumeBox" hidden>
+      <div><div class="label">Partida guardada</div><strong id="resumeText">Aventura · nivel 3 de 20</strong></div>
+      <button class="btn primary" id="resumeBtn" type="button">Continuar</button>
+    </div>
+    <div class="title-row"><div class="orb big-orb" id="introOrb"></div><h1>Mezcla Oculta</h1></div>
+    <button class="vr-btn" id="vrBtn" type="button" hidden><strong>Entrar en VR</strong><span>Con los mandos o con tus manos</span></button>
+    <button class="respiro-btn" id="respiroBtn" type="button"><strong>Necesito un respiro</strong><span>Sin reloj, sin puntos. Un toque y a jugar.</span></button>
+    <div class="modes" role="group" aria-label="Modo de juego">
+      <button type="button" data-mode="aventura" aria-pressed="true"><strong>Aventura</strong><span>20 niveles</span></button>
+      <button type="button" data-mode="diario" aria-pressed="false"><strong>Reto diario</strong><span id="dailySub">El color de hoy</span></button>
+      <button type="button" data-mode="deduccion" aria-pressed="false"><strong>Deducción</strong><span>Lógica pura</span></button>
+      <button type="button" data-mode="pintor" aria-pressed="false"><strong>Pintor</strong><span id="pintorSub">Sin pistas</span></button>
+      <button type="button" data-mode="duo" aria-pressed="false" class="wide"><strong>Dos jugadores</strong><span>Por turnos</span></button>
+    </div>
+    <nav class="otros-juegos" aria-label="Otros juegos">
+      <a href="/persecucion/"><img src="persecucion.jpg" width="480" height="240" alt=""><strong>La persecución</strong><small>En coche de policía</small></a>
+      <a href="/fitness/"><img src="fitness.jpg" width="480" height="240" alt=""><strong>A golpe de bola</strong><small>Ejercicio con música</small></a>
+      <a href="/turel/"><img src="turel.jpg" width="480" height="240" alt=""><strong>Universo Turel</strong><small>Naves y pincel de luz</small></a>
+      <a href="/ruleta/"><img src="ruleta.jpg" width="480" height="240" alt=""><strong>La ruleta</strong><small>Elige número y a girar</small></a>
+      <a href="/taller/"><img src="taller.jpg" width="480" height="240" alt="" style="object-position:50% 12%"><strong>El taller</strong><small>Crea tu personaje</small></a>
+    </nav>
+    <details class="howto" id="howto"><summary>¿Cómo se juega?</summary><p class="rules" id="rules"></p></details>
+    <div class="hintbox" id="hintBox">
+      <div class="label">Ayuda</div>
+      <div class="seg" role="group" aria-label="Nivel de ayuda">
+        <button type="button" data-hint="caras">Caras</button>
+        <button type="button" data-hint="porcentaje">Solo % <small>+1★</small></button>
+        <button type="button" data-hint="termometro">Frío/caliente <small>+1★</small></button>
+        <button type="button" data-hint="nada">Nada <small>+2★</small></button>
+      </div>
+    </div>
+    <div class="checks"><label class="check" id="calmBox" title="Sin reloj ni rachas"><input type="checkbox" id="calmChk"> Modo tranquilo</label><label class="check" id="xmasBox" hidden><input type="checkbox" id="xmasChk"> Navidad ❄</label></div>
+    <div class="progress" id="progress"></div>
+    <div class="actions menu-actions">
+      <button class="btn primary" id="startBtn" type="button">Empezar</button>
+      <div class="sub-actions">
+        <button class="btn" id="restartBtn" type="button" hidden>Empezar de nuevo</button>
+        <button class="btn" id="collBtn" type="button">Colección</button>
+        <button class="btn" id="galBtn" type="button">Tu galería</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Colección -->
+<div class="overlay" id="collBox" hidden>
+  <div class="card glass wide">
+    <h2>Colección</h2>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tabAlbum" aria-selected="true">Álbum de colores</button>
+      <button type="button" role="tab" id="tabChars" aria-selected="false">Personajes</button>
+      <button type="button" role="tab" id="tabPrizes" aria-selected="false">Mesas y premios</button>
+      <button type="button" role="tab" id="tabSave" aria-selected="false">Guardar</button>
+      <button type="button" role="tab" id="tabAdvent" aria-selected="false" hidden>Adviento 🎁</button>
+    </div>
+    <div id="collBody" style="width:100%;display:grid;gap:14px;justify-items:center"></div>
+    <button class="btn primary" id="collClose" type="button">Volver al menú</button>
+  </div>
+</div>
+
+<!-- Galería (solo en VR) -->
+<div class="overlay" id="galBox" hidden>
+  <div class="card glass">
+    <h2>Tu galería</h2>
+    <p id="galCuenta"></p>
+    <div id="galFicha" style="width:100%"></div>
+    <button class="btn primary" id="galClose" type="button">Volver al menú</button>
+  </div>
+</div>
+
+<!-- Cuaderno de deducción -->
+<aside class="notebook glass" id="notebook" hidden aria-label="Cuaderno de deducción">
+  <header><h3>Cuaderno</h3><button class="btn small" id="nbHide" type="button">Ocultar</button></header>
+  <div class="nb-scroll" id="nbBody"></div>
+  <button class="btn primary" id="nbSolve" type="button" disabled>Resolver</button>
+</aside>
+<div id="labels"></div>
+
+<!-- Fiesta del álbum -->
+<div class="party glass" id="partyBar" hidden>
+  <h2>¡Álbum completo!</h2>
+  <p>Has descubierto los 36 colores. Los doce personajes lo celebran contigo y estrenan la Corona del álbum, que ahora puedes ponerles en Colección.</p>
+  <button class="btn primary" id="partyExit" type="button">Volver al menú</button>
+</div>
+
+<!-- Resultado -->
+<div class="overlay" id="endBox" hidden>
+  <div class="card glass">
+    <h2 id="endTitle">¡Nivel superado!</h2>
+    <div class="starrow" id="endStars" aria-label="Estrellas"></div>
+    <div class="result" id="endText"></div>
+    <div id="endBody" style="width:100%;display:grid;gap:12px;justify-items:center"></div>
+    <div class="actions">
+      <button class="btn primary" id="nextBtn" type="button">Siguiente nivel</button>
+      <button class="btn" id="shareBtn" type="button" hidden>Copiar resultado</button>
+      <button class="btn ghost" id="endMenuBtn" type="button">Menú</button>
+    </div>
+  </div>
+</div>
+<script type="module" src="juego.js"></script>
+</body>
+</html>

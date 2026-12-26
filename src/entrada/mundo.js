@@ -35,7 +35,7 @@ export const curva = (z) => 1.25 * Math.sin(-z * 0.23), ANCHO = 1.15, FIN = -29.
 // ---------- Los juegos ----------
 export const R = 1.75;
 export const JUEGOS = [
-  { id: 'mezcla', url: '/', n: 'Mezcla Oculta', s: 'Descubre el color escondido', c: 0x5fd3a4, z: -4.6, l: -1, cielo: ['#0f3b3a', '#2f8a72', '#bfe8b0'] },
+  { id: 'mezcla', url: '/mezcla/', n: 'Mezcla Oculta', s: 'Descubre el color escondido', c: 0x5fd3a4, z: -4.6, l: -1, cielo: ['#0f3b3a', '#2f8a72', '#bfe8b0'] },
   { id: 'persecucion', url: '/persecucion/', n: 'La persecución', s: 'Atrapa a las bolas malas', c: 0x4f8dff, z: -7.2, l: 1, cielo: ['#0d2140', '#27607a', '#8fd0c4'] },
   { id: 'fitness', url: '/fitness/', n: 'A golpe de bola', s: 'Ejercicio con música', c: 0xff6f5e, z: -11.4, l: -1, cielo: ['#8a4a8c', '#ff8f7a', '#ffd9a0'] },
   { id: 'turel', url: '/turel/', n: 'Universo Turel', s: 'Naves y pincel de luz', c: 0xa27bff, z: -14.2, l: 1, cielo: ['#070a22', '#2b1d62', '#7a3a90'] },
@@ -66,9 +66,11 @@ async function traer(j) {
 }
 export const llenar = () => Promise.allSettled(JUEGOS.map(traer));
 // abierto: el juego que te está rodeando, con a de 0 a 1
-export function mover(dt, t, { sobre, abierto, a, cabeza }) {
-  nubes.material.uniforms.s.value = t; nubes.visible = suelo.visible = !(abierto && a > 0.45);
+// dentro: con las gafas puestas. Fuera, la portada solo enseña el cielo
+export function mover(dt, t, { sobre, abierto, a, cabeza, dentro }) {
+  nubes.material.uniforms.s.value = t; nubes.visible = !(abierto && a > 0.45); suelo.visible = dentro && nubes.visible;
   for (const j of JUEGOS) {
+    j.g.visible = dentro;
     j.b += ((j === sobre ? 1 : 0) - j.b) * (1 - Math.exp(-dt * 10)); j.pompa.material.uniforms.b.value = j.b * 0.55; const flota = 0.07 * Math.sin(t * 0.8 + j.fase); j.dentro.rotation.y = 0.16 * Math.sin(t * 0.35 + j.fase); j.g.position.copy(j.casa); j.g.position.y += flota; j.g.scale.setScalar(1 + j.b * 0.04); j.dentro.scale.setScalar(1); j.dentro.visible = j.cartel.visible = true;
     if (j === abierto) { const s = a * a * (3 - 2 * a); j.g.position.lerp(cabeza, s); j.g.scale.setScalar(1 + s * 1.5); j.dentro.scale.setScalar(Math.max(0.001, 1 - a * 2)); j.dentro.visible = a < 0.5; j.cartel.visible = a < 0.15; }
   }

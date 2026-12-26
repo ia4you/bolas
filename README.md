@@ -14,9 +14,9 @@ El juego Mezcla Oculta, igual que el original en pantalla y jugable en VR desde 
 - `src/manos.js`: las manos virtuales.
 - `public/mano-*.glb`: modelos de mano de [WebXR Input Profiles](https://github.com/immersive-web/webxr-input-profiles) (licencia MIT, Amazon 2019).
 
-## La galería (`/galeria/`)
+## La portada y la galería (`/`)
 
-Con las gafas, la portada lleva aquí: se camina por un camino sobre las nubes y cada juego flota dentro de una burbuja. Sin gafas, la portada sigue siendo Mezcla Oculta (con gafas se llega directamente con `/?mezcla`).
+La portada solo dice «Bienvenido al universo Turel» y tiene un botón, «Acceder». Con las gafas, el botón entra en la galería: se camina por un camino sobre las nubes y cada juego flota dentro de una burbuja. En el móvil y el ordenador avisa de que hay que abrirla con las gafas. Mezcla Oculta está en `/mezcla/`.
 
 - `src/entrada/mundo.js`: el cielo, el camino y las burbujas. Para añadir un juego, ponlo en `JUEGOS` y crea su escena.
 - `src/entrada/main.js`: caminar, señalar, tocar, entrar y volver.
