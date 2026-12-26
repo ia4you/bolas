@@ -48,14 +48,14 @@ export function crearEjercicios({ todo, j, cabeza, centro, punyos, vibra, son, s
   const GRUPO = { C: cu.g, P: pu.g, G: gi.g, L: la.g, U: pt.g };
   function quitar() { if (!e) return; e.g.visible = cu.soga.visible = false; cu.s.position.z = 60; e = null; }
   function empezar(k, T, seg) {
-    quitar(); const d = EJERCICIOS[k]; e = { ...d, k, T, fin: T + seg, meta: d.metas[nivel()], cuenta: 0, g: GRUPO[k], cx: centro.x, cz: centro.z, h: j.alto, hecho: false, prog: 0, lado: k === 'G' ? 1 : 0, quieto: 0, giro: 0, ext: 9, rec: -9, dentro: true, z: -4, vuelo: null, cogida: false }; e.g.position.set(e.cx, 0, e.cz); e.g.visible = true; j.ejercicios++;
+    quitar(); const d = EJERCICIOS[k]; e = { ...d, k, T, fin: T + seg, tope: T + seg + 2 * j.seg, meta: d.metas[nivel()], cuenta: 0, g: GRUPO[k], cx: centro.x, cz: centro.z, h: j.alto, hecho: false, prog: 0, lado: k === 'G' ? 1 : 0, quieto: 0, giro: 0, ext: 9, rec: -9, dentro: true, z: -4, vuelo: null, cogida: false }; e.g.position.set(e.cx, 0, e.cz); e.g.visible = true; j.ejercicios++;
     if (k === 'P') e.g.scale.y = e.h / 1.62; if (k === 'G') for (const q of gi.malas) q.userData.caida = 9; if (k === 'L') la.lados.forEach((l) => { l.alto = l.plano = 0; }); if (k === 'U') pt.bolas.forEach((b) => { b.baja = 0; });
     avisar(d.aviso, 2.4); gritar(d.aviso); decir(d.di, 3.6, 4, 0.8);
   }
   function suma(p, color, m) { // una repetición buena
     e.cuenta = Math.min(e.meta, e.cuenta + 1); e.quieto = 0; j.reps++; j.racha++; j.mejor = Math.max(j.mejor, j.racha); j.puntos += 60; if (m) vibra(m, 0.6, 70); else punyos.forEach((q) => vibra(q, 0.6, 80)); son.tiron(e.cuenta / e.meta); if (p) salpicar(p, color, 16, v3.set(0, 0.4, -0.6), 1); if (e.cuenta >= e.meta) completa(); else if (e.cuenta === Math.ceil(e.meta / 2)) decir('¡Vas por la mitad!', 1.8, 2, 0.8);
   }
-  function completa() { e.hecho = true; e.fuera = 0; j.completos++; j.puntos += 250; son.gana(); avisar('¡Conseguido! +250', 1.8, '#8fe8dc'); decir('¡Muy bien! Suelta los brazos', 2.4, 4, 1); if (e.k === 'C') salpicar(v2.copy(cu.mala.position).add(e.g.position), col(LILA), 50, v3.set(0, 1, 0), 1.5); if (e.k === 'P') for (const m of pu.malas) salpicar(v2.copy(m.position).add(e.g.position), col(LILA), 14, v3.set(0, 1, -2), 1.4); }
+  function completa() { e.hecho = true; e.fuera = 0; j.completos++; j.puntos += 250; son.gana(); avisar('¡Conseguido! +250', 1.8, '#8fe8dc'); decir('¡Muy bien! ¡Seguimos!', 2.4, 4, 1); if (e.k === 'C') salpicar(v2.copy(cu.mala.position).add(e.g.position), col(LILA), 50, v3.set(0, 1, 0), 1.5); if (e.k === 'P') for (const m of pu.malas) salpicar(v2.copy(m.position).add(e.g.position), col(LILA), 14, v3.set(0, 1, -2), 1.4); }
 
   const mover = {
     C(dt, r, ent, sal) {
@@ -133,7 +133,7 @@ export function crearEjercicios({ todo, j, cabeza, centro, punyos, vibra, son, s
   })();
   let k = null; const PINTURAS = [LILA, CORAL, TURQUESA, 0xffcf3f, 0xff7eb6].map(col), GRIS = col(0x9aa0b6);
   function piedra(T, seg) {
-    const fm = j.golpes > 8 ? j.fuerzas / j.golpes : 0.4, vida = [18, 24, 28][nivel()]; k = { T, fin: T + seg, vida, total: vida, flojo: corta(fm * 0.55, 0.08, 0.25), fuerte: corta(fm * 1.35, 0.35, 0.72), y: j.alto - 0.32, cx: centro.x, golpe: 0, gira: 0, rota: -1, seva: -1, ultima: 0 }; j.piedras++;
+    const fm = j.golpes > 8 ? j.fuerzas / j.golpes : 0.4, vida = [18, 24, 26][nivel()]; k = { T, fin: T + seg, tope: T + seg + 3 * j.seg, vida, total: vida, flojo: corta(fm * 0.55, 0.08, 0.25), fuerte: corta(fm * 1.35, 0.35, 0.72), y: j.alto - 0.32, cx: centro.x, golpe: 0, gira: 0, rota: -1, seva: -1, ultima: 0 }; j.piedras++;
     roca.g.visible = roca.nucleo.visible = roca.pies.visible = roca.grietas.visible = true; roca.chica.visible = false; roca.mat.emissive.setHex(0x15101c); roca.grietas.geometry.setDrawRange(0, 0); roca.placas.forEach((m) => { m.visible = true; m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); m.scale.setScalar(1); m.userData.suelta = false; });
   }
   function soltar(m, f) { const u = m.userData; if (u.suelta) return; u.suelta = true; u.v.copy(u.cen).multiplyScalar(1.6 * f).add(v3.set((Math.random() - 0.5) * 1.5, 1.5 * f, u.cen.z > 0 ? -0.6 : 0)); if (Math.abs(u.v.x) < 1 && u.cen.z > 0) u.v.x = (u.cen.x < 0 ? -1 : 1) * (1.2 + Math.random()); u.v.z = Math.min(u.v.z, 0.2); u.w.randomDirection().multiplyScalar(5); }
@@ -154,6 +154,8 @@ export function crearEjercicios({ todo, j, cabeza, centro, punyos, vibra, son, s
     for (const m of punyos) { if (!m.viva) continue; const dx = m.pos.x - k.cx, dy = m.pos.y - k.y, q = dx * dx + dy * dy, ras = RK * 1.05, cara = q < ras * ras ? centro.z - 0.46 - RK + Math.sqrt(ras * ras - q) : -99, d = m.pos.z - cara - 0.07; if (d > 0.09 || m.rapidez < 0.5) m.armado = true; if (m.armado && d < 0.02 && m.rapidez > 0.8) { m.armado = false; pegar(m, corta((m.pico.length() - 0.8) / 4, 0.03, 1), m.pico); } }
   }
   function dejaPiedra() { k = null; roca.g.visible = false; roca.s.position.z = 60; }
+  // Si algo ha terminado, dice una sola vez hasta cuándo queda sitio libre
+  function sobra() { for (const x of [e, k]) if (x && !x.dicho && (x.hecho || x.rota >= 0 || x.seva >= 0)) { x.dicho = true; return x.tope; } return 0; }
   function pasoTodo(dt) { paso(dt); moverPiedra(dt); sube += ((j.reloj < hayGiga ? 1 : 0) - sube) * Math.min(1, dt * 5); railes.visible = sube > 0.03; if (j.reloj >= hayGiga && railes.visible) railes.position.y -= dt * 3; }
-  return { empezar, tocar, giga, moverGiga, piedra, pegar, paso: pasoTodo, vaciar() { quitar(); dejaPiedra(); hayGiga = sube = 0; railes.visible = false; }, esconder() { if (e) e.g.visible = cu.soga.visible = false; roca.g.visible = false; }, get activo() { return e; }, get roca() { return k; }, partes: { cu, pu, gi, la, pt, roca } };
+  return { empezar, tocar, giga, moverGiga, piedra, pegar, paso: pasoTodo, sobra, vaciar() { quitar(); dejaPiedra(); hayGiga = sube = 0; railes.visible = false; }, esconder() { if (e) e.g.visible = cu.soga.visible = false; roca.g.visible = false; }, get activo() { return e; }, get roca() { return k; }, partes: { cu, pu, gi, la, pt, roca } };
 }

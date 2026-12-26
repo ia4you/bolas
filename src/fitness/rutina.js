@@ -3,7 +3,7 @@
 // Se esquivan: e puñetazo de un rival (inclinarse al otro lado), h gancho de un rival (agacharse), t tronco, d tronco inclinado,
 // p bola de pinchos, S bola gigante (sentadilla). Bloques largos: C cuerda, P puerta, G giro, L costado, U puntillas. K bola de piedra.
 import { EJERCICIOS } from './ejercicios.js';
-export const INTENSIDAD = { suave: { bpm: 100, nivel: 0, tope: 2, viaje: 2.9, baja: 0.24, lado: 0.13 }, media: { bpm: 118, nivel: 1.4, tope: 3, viaje: 2.5, baja: 0.3, lado: 0.17 }, fuerte: { bpm: 132, nivel: 2.6, tope: 4, viaje: 2.1, baja: 0.36, lado: 0.2 } };
+export const INTENSIDAD = { suave: { bpm: 106, nivel: 1, tope: 2.6, viaje: 2.9, baja: 0.24, lado: 0.13 }, media: { bpm: 122, nivel: 2, tope: 4, viaje: 2.5, baja: 0.3, lado: 0.17 }, fuerte: { bpm: 134, nivel: 3, tope: 4, viaje: 2.1, baja: 0.36, lado: 0.2 } };
 const I = 0, D = 1;
 const FRASES = {
   r: [[[0, 'r', I], [2, 'r', D], [4, 'r', I], [6, 'r', D]], [[0, 'r', I], [1, 'r', D], [4, 'r', I], [5, 'r', D]], [[0, 'r', I], [1, 'r', I], [2, 'r', D], [4, 'r', I], [5, 'r', I], [6, 'r', D]], [[0, 'r', I], [0.5, 'r', D], [2, 'r', I], [3, 'r', D], [4, 'r', I], [4.5, 'r', D], [6, 'r', I], [7, 'r', D]], [[0, 'r', I], [0.5, 'r', D], [1, 'r', I], [2, 'r', D], [3, 'r', I], [3.5, 'r', D], [4, 'r', I], [5, 'r', D], [6, 'r', I], [6.5, 'r', D]]],
@@ -21,19 +21,30 @@ const ASALTOS = [{ n: 'Espalda y pecho', di: 'Hoy tiramos y empujamos', f: 'reCg
 export const FRASES_PIEDRA = 3;
 // Reparte los bloques en las frases del asalto; los que no caben se saltan
 function reparte(f, n) { const l = []; for (let i = 0, salta = 0; l.length < n && salta < 40; i++) { const k = f[i % f.length], largo = EJERCICIOS[k]?.frases || 1; if (l.length + largo > n) { salta++; continue; } l.push(k); for (let q = 1; q < largo; q++) l.push('.'); } return l; }
-const CUANTOS = { 5: 3, 10: 6, 15: 9 };
+const CUANTOS = { 5: 4, 10: 8, 15: 12 };
 export function clase(minutos, intensidad, sentado) {
-  const c = INTENSIDAD[intensidad], n = CUANTOS[minutos], t8 = 8 * 60 / c.bpm, total = minutos * 60, cal = 35, calma = 32, resp = 20, asalto = (total - cal - calma - resp * (n - 1)) / n, fases = []; let en = 1;
+  const c = INTENSIDAD[intensidad], n = CUANTOS[minutos], t8 = 8 * 60 / c.bpm, total = minutos * 60, cal = 18, asalto = (total - cal) / n, fases = []; let en = 1; // sin descansos: quien quiera parar tiene la pausa
   const mete = (tipo, seg, x = {}) => { const frases = Math.max(1, Math.round(seg / t8)); fases.push({ tipo, desde: en, hasta: en + frases, ...x, lista: x.f && reparte(x.f, frases - (tipo === 'asalto' ? FRASES_PIEDRA : 0)) }); en += frases; };
-  mete('calienta', cal, { n: 'Calentamiento', di: 'Suave, para entrar en calor', f: 'reasre' });
-  for (let i = 0; i < n; i++) { mete('asalto', asalto, { num: i + 1, de: n, ...ASALTOS[i % 5] }); if (i < n - 1) mete('respiro', resp, { n: 'Respira', di: 'Respira con la bola' }); }
-  mete('calma', calma, { n: 'Vuelta a la calma', di: 'Sube los brazos al coger aire' });
+  mete('calienta', cal, { n: 'Calentamiento', di: 'Suave, para entrar en calor', f: 'rgsre' });
+  for (let i = 0; i < n; i++) { mete('asalto', asalto, { num: i + 1, de: n, ...ASALTOS[i % 5] }); }
   return { ...c, fases, frases: en, t8, dura: en * t8 };
+}
+// Mete puñetazos en los ratos vacíos. Tras esquivar se deja un momento para volver al sitio; si hay un rival, son dianas suyas
+const ESQUIVA = 'tedphS';
+function sinHuecos(l, nivel, azar) {
+  const cada = nivel < 0.6 ? 1.5 : 1, rival = l.some((e) => 'ehc'.includes(e.k)), fin = rival ? 6.5 : 7.5; let mano = azar() < 0.5 ? 0 : 1;
+  for (let b = 0; b <= fin; b += 0.5) { const antes = l.filter((e) => e.b <= b).at(-1), luego = l.find((e) => e.b > b); if (antes && b - antes.b < (ESQUIVA.includes(antes.k) ? 1.5 : cada)) continue; if (luego && luego.b - b < (ESQUIVA.includes(luego.k) ? 1 : cada)) continue; mano = antes?.m != null && !ESQUIVA.includes(antes.k) ? 1 - antes.m : 1 - mano; l.push({ b, k: rival ? 'c' : 'r', m: mano }); l.sort((x, y) => x.b - y.b); }
+  return l;
 }
 // Los golpes de una frase, según el nivel de ese momento (0 a 4)
 export function frase(fase, num, nivel, sentado, azar) {
-  if (!fase.lista) return []; const i = num - fase.desde, tipo = fase.lista[i]; if (i === fase.lista.length && fase.tipo === 'asalto') return [{ b: 0, k: 'K', m: null }]; if (!tipo || tipo === '.') return [];
+  const i = num - fase.desde, tipo = fase.lista[i]; if (i === fase.lista.length && fase.tipo === 'asalto') return [{ b: 0, k: 'K', m: null }]; if (!tipo || tipo === '.') return [];
   if (EJERCICIOS[tipo]) return [{ b: 0, k: tipo, m: null }];
-  const l = FRASES[tipo], q = Math.max(0, Math.min(l.length - 1, fase.tipo === 'calienta' ? 0 : Math.round(nivel))), gira = azar() < 0.5;
+  return sinHuecos(golpes(tipo, fase.tipo === 'calienta' ? 0 : nivel, sentado, azar), nivel, azar);
+}
+// Bolas para seguir cuando un ejercicio o la piedra acaban antes de tiempo
+export const relleno = (nivel, sentado, azar) => sinHuecos(golpes('rgar'[Math.floor(azar() * 4)], nivel, sentado, azar), nivel, azar);
+function golpes(tipo, nivel, sentado, azar) {
+  const l = FRASES[tipo], q = Math.max(0, Math.min(l.length - 1, Math.round(nivel))), gira = azar() < 0.5;
   return l[q].map(([b, k, m]) => ({ b, k, m: m === undefined ? null : gira ? 1 - m : m })).map((e) => (sentado && 'tdhS'.includes(e.k) ? { ...e, k: 'e', m: e.m ?? (azar() < 0.5 ? 0 : 1) } : e)); // sentado, todo se esquiva de lado
 }
