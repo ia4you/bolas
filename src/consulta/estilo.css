@@ -1,0 +1,13 @@
+body{background:#a6d2d0}#portada{background:linear-gradient(#10242a00 16%,#10242aee 60%)}
+button.si{background:#ffc93d;color:#17202b}#portada .pasos{padding-left:1.3em;display:grid;gap:4px;max-width:52ch;color:#d5e8e8}#portada .pasos b{color:#ffc93d}.nota{font-size:14px;color:#b5cccc}
+#salir{touch-action:manipulation;background:#1a1226d8;z-index:2}
+#dice{position:fixed;left:50%;transform:translateX(-50%);top:max(66px,calc(env(safe-area-inset-top) + 58px));width:min(460px,calc(100vw - 28px));background:#fff;color:#17202b;border-radius:22px;padding:14px 18px;text-align:center;display:grid;gap:3px}#dice strong{font:800 21px/1.2 "Bricolage Grotesque",sans-serif}#dice span{color:#5b6675;font-size:16px}
+#abajo{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:620px;max-height:62vh;overflow:auto;background:#241c3cf7;border-radius:26px 26px 0 0;padding:16px 16px max(16px,env(safe-area-inset-bottom));display:grid;gap:10px}
+@media (orientation:portrait){#abajo{min-height:min(430px,50vh);align-content:start}}
+#abajo h2{font-size:24px;line-height:1.1;letter-spacing:-.01em;color:#ffc93d}#busca{font-size:17px;color:#fff}#busca:empty{display:none}
+#ficha{display:flex;gap:6px;overflow-x:auto;font-size:14px}#ficha span{flex:none;background:#43386a;border-radius:10px;padding:5px 9px;color:#cfc6ee}#ficha b{color:#fff}
+#hoja{display:grid;gap:8px}.opcion{display:grid;grid-template-columns:1fr auto;gap:6px}#abajo button{touch-action:manipulation}
+#abajo .grande{text-align:left;padding:13px 16px;border-radius:18px;font-size:18px;line-height:1.2;background:#43386a}#abajo .grande small{display:block;font:400 15px/1.3 "Instrument Sans",sans-serif;color:#cfc6ee;margin-top:3px}#abajo .grande.bien{background:#1f8a55}#abajo .grande.mal{background:#8a2f48}#abajo .grande.bien small,#abajo .grande.mal small{color:#fff}
+#abajo .oir{padding:0 16px;border-radius:18px;background:#43386a}#abajo .oir svg{display:block}.utiles{display:flex;flex-wrap:wrap;gap:8px}#abajo .utiles button{font-size:16px;padding:12px 16px}
+@media (orientation:landscape){#abajo{left:auto;right:16px;bottom:16px;width:min(430px,46vw);max-height:calc(100vh - 32px);border-radius:26px}#dice{left:25%;width:min(460px,46vw)}}
+@media (orientation:landscape) and (max-height:520px){#portada{justify-content:flex-start;gap:8px}#portada h1{font-size:32px}#portada .pasos{gap:0}#sin,.nota{display:none}#dice{top:62px}}

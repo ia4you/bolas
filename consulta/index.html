@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<base href="/">
+<title>La consulta: alemán médico</title>
+<link rel="stylesheet" href="consulta.css">
+</head>
+<body>
+<div id="escena"></div>
+<main id="portada">
+  <h1>La consulta</h1>
+  <p>Aprende alemán médico atendiendo a pacientes que hablan en alemán.</p>
+  <ol class="pasos"><li><b>Escucha</b> qué le pasa al paciente.</li><li><b>Elige la pregunta</b> en alemán que necesitas. El altavoz te la lee antes.</li><li><b>Completa la ficha</b> y di qué sospechas que tiene.</li></ol>
+  <div class="fila"><button class="si" id="gafas" hidden>Entrar con las gafas</button><button id="aqui">Jugar aquí</button><a href="/">Mezcla Oculta</a></div>
+  <p id="sin" hidden>Está hecho para las gafas: abre esta página en su navegador. Aquí puedes jugar con botones.</p>
+  <p class="nota">Es un juego para practicar el idioma. No sirve como consejo médico.</p>
+</main>
+<div id="mandos"><button id="salir">Salir</button><div id="dice" aria-live="polite" hidden><strong lang="de"></strong><span></span></div>
+<div id="abajo"><div id="ficha" aria-label="Ficha del paciente" hidden></div><h2 id="titulo"></h2><p id="busca"></p><div id="hoja"></div></div></div>
+<script type="module" src="consulta.js"></script>
+</body>
+</html>
