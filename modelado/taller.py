@@ -274,7 +274,9 @@ def hacer(nombre, o):
         if o['ropa'] == 'vestido': pass
         if o['ropa'] == 'jersey': pass
         return c
-    def p_torso(v): k = suave(-46, -34, v[:, 1]); return [(H['pecho'], k), (H['pelvis'], 1 - k)]
+    def p_torso(v):
+        k = suave(-46, -34, v[:, 1]); m = suave(-47, -56, v[:, 1]) * suave(-7, 3, v[:, 2]) * 0.92 if o['ropa'] == 'vestido' else 0 * k; d = suave(-5, 5, v[:, 0])  # el vuelo de la falda acompaña a los muslos
+        return [(H['pecho'], k), (H['pelvis'], (1 - k) * (1 - m)), (H['piernaI'], (1 - k) * m * (1 - d)), (H['piernaD'], (1 - k) * m * d)]
     parte('torso', torso, (-19, -70, -19), (19, -11, 21), 0.55, 2600, c_torso, p_torso, 3)
     fijo = lambda c: (lambda v, n: np.tile(c, (len(v), 1)))
     if o['ropa'] in ('jersey', 'camiseta', 'vestido', 'peto'): parte('cuello', cuello, (-8, -23, -10), (8, -12, 6), 0.35, 500, fijo(tela * 0.88 if o['ropa'] == 'camiseta' else tela2), uno('pecho'), 3)

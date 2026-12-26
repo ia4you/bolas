@@ -52,11 +52,12 @@ Doce números, rojo y negro. Se apuestan bolas de colores, sin dinero. Sustituye
 
 ## El taller de personajes (`/taller/`)
 
-Se crea un personaje cogiendo pelos, ropa y bolas de color, y con un panel para la cara y la voz. Lo elegido se guarda en el navegador (`localStorage`, clave `taller`).
+Se crean hasta seis personajes cogiendo pelos, ropa y bolas de color, y con un panel para la cara y la voz. Lo elegido se guarda en el navegador (`localStorage`, clave `taller`).
 
 - `src/taller/persona.js`: el personaje: piezas que comparten huesos, colores por zonas, forma de la cara, posturas y gestos (`POSTURAS`).
 - `src/taller/sala.js`: la habitación y las cosas que se cogen (`PELOS`, `ROPAS`, `COLORES`).
-- `src/taller/main.js`: lo que has elegido, manos, panel y botones sin gafas. `sonido.js`: sonidos y voz inventada.
+- `src/taller/salon.js`: el salón: muebles que se mueven, asientos, ventana y luces.
+- `src/taller/main.js`: tu gente y su vida en el salón, manos, paneles y botones sin gafas. `sonido.js`: sonidos y voz inventada.
 - `modelado/taller.py`: crea las piezas de `public/taller/`. Para añadir un pelo o una prenda, ponlo en `PIEZAS` y en la lista de `sala.js`.
 
 `npm install` y `npm run build` dejan la web lista en `dist/`.

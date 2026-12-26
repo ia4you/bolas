@@ -58,9 +58,11 @@ function altura(d, x, y) { // cuánto sale la cara (z) en un punto
   const i = a | 0, j = b | 0, f = a - i, g = b - j; return (z[j][i] * (1 - f) + z[j][i + 1] * f) * (1 - g) + (z[j + 1][i] * (1 - f) + z[j + 1][i + 1] * f) * g;
 }
 const sobreCara = (p, x, y) => altura(p.d, x / (1 + p.forma.cara * mofletes(y)), y);
+// Copia de una pieza que comparte todo menos los puntos, para que cada personaje tenga su cara
+function propia(g) { const c = new THREE.BufferGeometry(); for (const n in g.attributes) c.setAttribute(n, n === 'position' ? g.attributes[n].clone() : g.attributes[n]); c.setIndex(g.index); c.boundingSphere = g.boundingSphere; c.userData = { original: g.attributes.position.array }; return c; }
 // Recoloca los puntos de una pieza según la forma elegida
 function amoldar(p, g) {
-  const P = g.attributes.position, O = g.userData.original ||= P.array.slice(), hue = g.attributes.skinIndex, cosa = g.attributes.cosa, { ojos, nariz, cara } = p.forma, iI = p.d.huesos.indexOf('ojoI'), iC = p.d.huesos.indexOf('cabeza');
+  const P = g.attributes.position, O = g.userData.original, hue = g.attributes.skinIndex, cosa = g.attributes.cosa, { ojos, nariz, cara } = p.forma, iI = p.d.huesos.indexOf('ojoI'), iC = p.d.huesos.indexOf('cabeza');
   for (let i = 0; i < P.count; i++) {
     let x = O[i * 3], y = O[i * 3 + 1], z = O[i * 3 + 2]; const h = hue.getX(i);
     if (h === iI || h === iI + 1) { const c = p.d.ojos[h - iI], X = c[0] + (x - c[0]) * ojos, Y = c[1] + (y - c[1]) * ojos; z += sobreCara(p, X, Y) - altura(p.d, x, y); x = X; y = Y; }
@@ -108,14 +110,16 @@ export async function crear() {
   const cara = new THREE.Group(); cara.position.copy(pivote.cabeza).negate(); H.cabeza.add(cara); const boca = { malla: hacerBoca(), animo: 0.5, abre: 0, ancho: 1, qanimo: 0.5, qabre: 0, qancho: 1, nueva: true }; cara.add(boca.malla);
   const p = { d, raiz, H, mallas, material, boca, forma: { ojos: 1, nariz: 0, cara: 0 }, tinte: {}, meta: {}, puesto: {}, parpadea: 1, abierto: 1, gx: 0, gy: 0, brazos: d.brazos.map(([h, c, m, e], i) => { const D = v(e), l = i ? 'D' : 'I'; return { s: i ? 1 : -1, h: v(h).sub(CADERA), dir: D, inv: base(D, V(0, 0, -1), new THREE.Matrix4()).clone().invert(), n: ['brazo', 'antebrazo', 'mano', 'dedos'].map((x) => x + l) }; }) };
   const tintes = material.userData.u.tintes.value; for (const [n, i] of Object.entries(ZONA)) { p.tinte[n] = tintes[i]; p.meta[n] = new THREE.Color(1, 1, 1); }
-  mallas.cuerpo.geometry = d.g; mallas.cuerpo.visible = true; return p;
+  mallas.cuerpo.geometry = propia(d.g); mallas.cuerpo.visible = true; return p;
 }
 // Pone una pieza (null la quita). Si mientras se descarga se pide otra, gana la última
 export async function vestir(p, sitio, nombre) {
   p.puesto[sitio] = nombre; if (!nombre) { p.mallas[sitio].visible = false; return true; }
-  const d = await cargar(nombre); if (p.puesto[sitio] !== nombre) return false; p.mallas[sitio].geometry = d.g; p.mallas[sitio].visible = true; if (sitio === 'pestanas') amoldar(p, d.g); return true;
+  const d = await cargar(nombre); if (p.puesto[sitio] !== nombre) return false; if (sitio === 'pestanas') { if (p.mallas[sitio].geometry === VACIA) p.mallas[sitio].geometry = propia(d.g); amoldar(p, p.mallas[sitio].geometry); } else p.mallas[sitio].geometry = d.g; p.mallas[sitio].visible = true; return true;
 }
-export function dar(p, forma) { Object.assign(p.forma, forma); amoldar(p, p.d.g); if (p.puesto.pestanas) amoldar(p, p.mallas.pestanas.geometry); p.boca.nueva = true; }
+export function dar(p, forma) { Object.assign(p.forma, forma); amoldar(p, p.mallas.cuerpo.geometry); if (p.mallas.pestanas.visible) amoldar(p, p.mallas.pestanas.geometry); p.boca.nueva = true; }
+// Libera lo que es solo suyo (las piezas se comparten: soltar una borraría la de los demás)
+export function deshacer(p) { p.raiz.removeFromParent(); p.boca.malla.geometry.dispose(); p.mallas.cuerpo.skeleton.dispose(); }
 export const tenir = (p, zona, color, ya = false) => { p.meta[zona].set(color); if (ya) { p.tinte[zona].copy(p.meta[zona]); if (zona === 'piel') pintarBoca(p); } };
 
 // ---------- Moverlo ----------
@@ -144,16 +148,24 @@ export const POSTURAS = {
   flota: (t) => ({ brazos: [{ p: V(-25, -15 + 4 * Math.sin(t * 1.3), 8), dedos: V(-1, 0.3, 0.3), palma: V(0, -0.6, 0.8), cierra: 0.15, fuera: 0.6 }, { p: V(24, -9 + 4 * Math.sin(t * 1.1 + 1), 6), dedos: V(1, 0.6, 0.3), palma: V(0, -0.6, 0.8), cierra: 0.15, fuera: 0.6 }], pecho: V(0.1 * Math.sin(t * 0.8), 0, 0.08 * Math.sin(t)), piernas: [V(0.5 + 0.25 * Math.sin(t * 1.2), 0.15, 0.9 + 0.2 * Math.sin(t)), V(0.15 - 0.25 * Math.sin(t * 1.2), 0.2, 0.6)], cabecea: V(0.18 * Math.sin(t * 0.7), 0, 0.28 * Math.sin(t * 0.55)), sube: suave(t, 0, 1.5) * 26 + 3 * Math.sin(t * 1.4), animo: 0.9, susto: t < 1.2 ? 0.9 : 0 }),
   sorpresa: (t) => ({ brazos: [{ p: V(-9.5, -10.5, 7.5), dedos: V(0.12, 1, 0), palma: V(0.8, 0, -0.5), cierra: 0.05, fuera: 1.4 }, { p: V(9.5, -10.5, 7.5), dedos: V(-0.12, 1, 0), palma: V(-0.8, 0, -0.5), cierra: 0.05, fuera: 1.4 }], sube: Math.max(0, Math.sin(Math.min(t, 0.5) * Math.PI * 2)) * 9, animo: 0.7, susto: t < 1.3 ? 1 : 0 }),
   luce: (t) => ({ brazos: [{ p: V(-23, -34, 4), dedos: V(-0.9, -0.5, 0.2), palma: V(0, -1, 0), cierra: 0.05, fuera: 0.6 }, { p: V(23, -34, 4), dedos: V(0.9, -0.5, 0.2), palma: V(0, -1, 0), cierra: 0.05, fuera: 0.6 }], cabecea: V(), gira: suave(t, 0.4, 2) * Math.PI * 2, mira: t < 0.5 ? 'abajo' : 0, piernas: [V(0.1, 0, 0.2 * Math.abs(Math.sin(t * 7))), V(-0.1, 0, 0.2 * Math.abs(Math.cos(t * 7)))], animo: 0.9 }),
+  anda: (t) => { const s = Math.sin(t * 7.5), I = Math.max(0, -Math.cos(t * 7.5)), D = Math.max(0, Math.cos(t * 7.5)); return { brazos: [{ p: V(-15, -42, 1 - 11 * s), dedos: V(-0.1, -1, 0.2 - 0.5 * s), palma: V(1, 0, 0), cierra: 0.3, fuera: 0.7 }, { p: V(15, -42, 1 + 11 * s), dedos: V(0.1, -1, 0.2 + 0.5 * s), palma: V(-1, 0, 0), cierra: 0.3, fuera: 0.7 }], piernas: [V(0.5 * s, 0, 0.12 + 0.75 * D), V(-0.5 * s, 0, 0.12 + 0.75 * I)], pecho: V(0.05, 0.1 * s, 0) }; },
+  cogido: (t) => ({ brazos: [arriba(-1, 17, 2 + 2 * Math.sin(t * 8), 6), arriba(1, 17, 2 - 2 * Math.sin(t * 8), 6)], piernas: [V(0.3 + 0.25 * Math.sin(t * 7), 0.08, 0.5), V(0.3 - 0.25 * Math.sin(t * 7), 0.08, 0.5)], sube: 9, animo: 0.95 }),
   contento: (t) => ({ brazos: [arriba(-1, 15, 3, 7), arriba(1, 15, 3, 7)], sube: Math.abs(Math.sin(t * 6)) * 6, animo: 1 })
 };
-export function mover(p, t, dt, { postura = 'quieto', desde = 0, mira = null, habla = false }) {
+export function mover(p, t, dt, { postura = 'quieto', desde = 0, mira = null, habla = false, asiento = 0 }) {
   const A = p.pose ||= nuevaPose(), Q = { ...nuevaPose(), ...POSTURAS[postura](t - desde) }, k = 1 - Math.exp(-dt * 9), { H } = p;
+  // asiento: altura del cojín en centímetros del cuerpo (0, de pie). Las piernas se doblan hasta apoyar el pie
+  if (asiento) {
+    const x = Math.acos(corta((asiento + 8.2 - 26.4) / 22, 0.05, 0.85)); Q.piernas = [V(x, 0.1, x), V(x, 0.1, x)]; Q.gira = 0; Q.sube = 0; Q.cabecea = V(); A.alto = asiento;
+    for (let i = 0; i < 2; i++) if (!Q.brazos[i] || postura === 'quieto') Q.brazos[i] = { p: V(i ? 9 : -9, -42, 14), dedos: V(i ? -0.3 : 0.3, -0.35, 1), palma: V(0, -1, 0), cierra: 0.15, fuera: 0.9 };
+  }
+  A.sienta = (A.sienta || 0) + ((asiento ? 1 : 0) - (A.sienta || 0)) * k;
   for (let i = 0; i < 2; i++) { const q = Q.brazos[i] || lado(i ? 1 : -1), a = A.brazos[i]; if (postura === 'quieto') q.p.y += 0.25 * Math.sin(t * 1.8); for (const n of VEC) a[n].lerp(q[n], k); for (const n of NUM) a[n] += (q[n] - a[n]) * k; A.piernas[i].lerp(Q.piernas[i], k); }
   if (postura === 'quieto') Q.pecho.set(0.012 * Math.sin(t * 1.8), 0.03 * Math.sin(t * 0.5), 0.02 * Math.sin(t * 0.7)); for (const n of ['pecho', 'cabeza', 'cabecea']) A[n].lerp(Q[n], k); for (const n of ['animo', 'susto']) A[n] += (Q[n] - A[n]) * k; A.sube = postura === 'quieto' ? A.sube * (1 - k * 0.6) : Q.sube;
   if (Q.gira) A.gira = Q.gira; else { A.gira = THREE.MathUtils.euclideanModulo(A.gira + Math.PI, Math.PI * 2) - Math.PI; A.gira *= 1 - k * 0.6; }
   // piernas, con el pie más bajo siempre en el suelo
   let baja = Infinity; ['I', 'D'].forEach((l, i) => { const a = A.piernas[i], s = i ? 1 : -1; H['pierna' + l].rotation.set(-a.x, 0, s * a.y); H['pantorrilla' + l].rotation.x = a.z; const [h, r, z] = p.d.piernas[i], L1 = h[1] - r[1], L2 = r[1] - z[1]; baja = Math.min(baja, L1 * (1 - Math.cos(a.x) * Math.cos(a.y)) + L2 * (1 - Math.cos(a.z - a.x) * Math.cos(a.y))); });
-  H.pelvis.position.copy(CADERA); H.pelvis.position.y += A.sube - baja; H.pelvis.rotation.set(A.cabecea.x, A.gira, A.cabecea.z, 'YXZ'); H.pecho.rotation.set(A.pecho.x, A.pecho.y, A.pecho.z, 'YXZ');
+  H.pelvis.position.copy(CADERA); H.pelvis.position.y += (A.sube - baja) * (1 - A.sienta) + ((A.alto || 0) - 40.2) * A.sienta; H.pelvis.rotation.set(A.cabecea.x, A.gira, A.cabecea.z, 'YXZ'); H.pecho.rotation.set(A.pecho.x, A.pecho.y, A.pecho.z, 'YXZ');
   for (let i = 0; i < 2; i++) brazo(p, i, A.brazos[i]);
   // la cabeza busca lo que mira
   if (mira) { H.pecho.updateWorldMatrix(true, false); H.pecho.worldToLocal(t1.copy(mira)).sub(H.cabeza.position).sub(t2.set(0, 9, 0)); const yaw = Math.atan2(t1.x, t1.z), pit = Math.atan2(-t1.y, Math.hypot(t1.x, t1.z)), va = Math.abs(yaw) < 1.9; p.gx += ((va ? corta(yaw * 0.85, -1.1, 1.1) : 0) - p.gx) * k; p.gy += ((Q.mira === 'abajo' ? 0.5 : va ? corta(pit * 0.8, -0.5, 0.6) : 0) - p.gy) * k; }
