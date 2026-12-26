@@ -29,6 +29,8 @@ Una clase de ejercicio de 5, 10 o 15 minutos: bolas que se golpean al ritmo, tro
 
 - `src/fitness/rutina.js`: qué viene y cuándo, según la intensidad y cómo lo haces.
 - `src/fitness/main.js`: los guantes, los golpes, el menú y Bruno, el entrenador.
+- `src/fitness/ejercicios.js`: cuerda, puerta, giro, costado, puntillas, la bola gigante y la bola de piedra. Aquí están las repeticiones de cada intensidad.
+- `src/fitness/rivales.js`: los personajes con guantes que atacan y enseñan las dianas.
 - `src/fitness/musica.js`: la música y los sonidos, fabricados al momento.
 
 ## Universo Turel (`/turel/`)

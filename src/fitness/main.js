@@ -6,7 +6,8 @@ import { cuerpoMalo, cuerpoBueno, lisa } from '../persecucion/bolas.js';
 import { Bloque, rotulo, bocadillo, LETRA } from '../persecucion/piezas.js';
 import * as Persona from '../persona.js';
 import { arrancar, pausar as pausarSonido, paso as pasoMusica, son } from './musica.js';
-import { clase, frase } from './rutina.js';
+import { clase, frase, FRASES_PIEDRA } from './rutina.js';
+import { crearEjercicios, EJERCICIOS } from './ejercicios.js'; import { crearRivales } from './rivales.js';
 
 THREE.ColorManagement.enabled = false;
 const $ = (s) => document.querySelector(s), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), corta = THREE.MathUtils.clamp, azar = Math.random, de = (l) => l[Math.floor(azar() * l.length)];
@@ -41,7 +42,7 @@ const troncoG = (() => { const t = new Bloque(), P = new THREE.CylinderGeometry(
 // Muro de tablas: tapa un lado; la flecha dice hacia dónde girarse
 const muroG = (() => { const b = new Bloque(), T = new THREE.BoxGeometry(1, 0.215, 0.09); for (let i = 0; i < 9; i++) b.pon(T, i % 2 ? 0xb87a45 : 0xa66a38, [-0.5 - (i % 2) * 0.012, 0.13 + i * 0.225, 0]); for (const x of [-0.12, -0.86]) b.pon(new THREE.BoxGeometry(0.09, 2.08, 0.05), 0x7a4a26, [x, 1.05, -0.07]); b.pon(new THREE.BoxGeometry(0.05, 2.08, 0.12), 0xffcf3f, [-0.01, 1.05, 0]); return b.geo(); })();
 const giraMat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, map: lienzo(256, 256, (g) => { g.fillStyle = '#ffcf3f'; g.beginPath(); g.arc(128, 128, 122, 0, 7); g.fill(); g.strokeStyle = '#1b2040'; g.lineWidth = 34; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(58, 128); g.lineTo(192, 128); g.moveTo(138, 72); g.lineTo(196, 128); g.lineTo(138, 184); g.stroke(); }) });
-const pinchoG = (() => { const b = new Bloque(), c = new THREE.ConeGeometry(0.17, 0.62, 10); b.l.push(cuerpoMalo(0, 0x4b4f5e)); const n = 34, d = new THREE.Vector3(), e = new THREE.Euler(), q = new THREE.Quaternion(), y = new THREE.Vector3(0, 1, 0); for (let i = 0; i < n; i++) { const h = 1 - 2 * (i + 0.5) / n, a = i * 2.39996, w = Math.sqrt(1 - h * h); d.set(Math.cos(a) * w, h, Math.sin(a) * w); if (d.z > 0.62) continue; e.setFromQuaternion(q.setFromUnitVectors(y, d)); b.pon(c, 0xff4d3d, [d.x * 1.2, d.y * 1.2, d.z * 1.2], { rot: [e.x, e.y, e.z] }); } return b.geo(); })(), jefeG = cuerpoMalo(2, 0x7b4fd0);
+const pinchoG = (() => { const b = new Bloque(), c = new THREE.ConeGeometry(0.17, 0.62, 10); b.l.push(cuerpoMalo(0, 0x4b4f5e)); const n = 34, d = new THREE.Vector3(), e = new THREE.Euler(), q = new THREE.Quaternion(), y = new THREE.Vector3(0, 1, 0); for (let i = 0; i < n; i++) { const h = 1 - 2 * (i + 0.5) / n, a = i * 2.39996, w = Math.sqrt(1 - h * h); d.set(Math.cos(a) * w, h, Math.sin(a) * w); if (d.z > 0.62) continue; e.setFromQuaternion(q.setFromUnitVectors(y, d)); b.pon(c, 0xff4d3d, [d.x * 1.2, d.y * 1.2, d.z * 1.2], { rot: [e.x, e.y, e.z] }); } return b.geo(); })();
 // Gotas de pintura: una sola malla para todas
 const MAXG = 300, gotas = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), new THREE.MeshStandardMaterial({ roughness: 0.2 }), MAXG); gotas.frustumCulled = false; gotas.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(MAXG * 3), 3); todo.add(gotas); const gs = Array.from({ length: MAXG }, () => ({ t: 9, p: V(), v: V(), r: 0 })); let gi = 0; const M4 = new THREE.Matrix4(), QQ = new THREE.Quaternion(), EE = V(), cc = new THREE.Color(), Z1 = V(0, 0, 1), v1 = V(), v2 = V(), v3 = V(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), eu = new THREE.Euler();
 function salpicar(p, color, n, empuje, f = 1) { for (let i = 0; i < n; i++) { const g = gs[gi]; g.t = 0; g.p.copy(p); g.v.randomDirection().multiplyScalar(0.8 + azar() * 2.4 * f).addScaledVector(empuje, 0.25 + azar() * 0.35); g.v.z = Math.min(g.v.z, 0.6); g.v.y += 0.8; g.r = 0.012 + azar() * 0.024; gotas.setColorAt(gi, cc.copy(color).lerp(AMARILLO, azar() < 0.25 ? 0.8 : 0)); gi = (gi + 1) % MAXG; } gotas.instanceColor.needsUpdate = true; }
@@ -81,11 +82,11 @@ const CICLO = 9, respira = () => { const f = (reloj % CICLO) / CICLO; return f <
 let reloj = 0, bolas = [], sig = 0, pasoM = 0, faseAhora = null; const cabeza = V(0, 1.62, 0), centro = V();
 const AMBIENTES = [[0xd08a66, 0x34569c, 0x6bb86b], [0x8fc4e0, 0x2f6fc8, 0x7cc25a], [0xe0885a, 0x7a3f8c, 0xb8a05a], [0x3f7f92, 0x101c40, 0x4f9a86], [0xd87a9a, 0x3b3a94, 0x8a8ad0]].map((l) => l.map((c) => new THREE.Color(c))), j = { ambiente: 0, estado: 'menu', alto: 1.62, seg: 0.5, cola: [] }; let cl = null;
 const descansa = () => faseAhora && (faseAhora.tipo === 'respiro' || faseAhora.tipo === 'calma'), sentado = () => opciones.postura === 'sentado';
-function vaciar() { bolas.forEach(quitar); bolas = []; flotan.forEach((f) => { todo.remove(f.r.malla); f.r.malla.material.map.dispose(); f.r.malla.material.dispose(); }); flotan = []; }
+function vaciar() { ejer.vaciar(); rivales.vaciar(); bolas.forEach(quitar); bolas = []; flotan.forEach((f) => { todo.remove(f.r.malla); f.r.malla.material.map.dispose(); f.r.malla.material.dispose(); }); flotan = []; }
 function quitar(b) { todo.remove(b.g); if (b.s) todo.remove(b.s); }
 function empezar() {
   arrancar(); vaciar(); guardado.opciones = { ...opciones }; guardar(); cl = clase(opciones.minutos, opciones.intensidad, sentado()); reloj = 0; sig = 1; pasoM = 0; faseAhora = null; callar = avisoHasta = animoHasta = habla = 0;
-  Object.assign(j, { estado: 'juega', seg: 60 / cl.bpm, nivel: cl.nivel, puntos: 0, racha: 0, mejor: 0, golpes: 0, total: 0, sentadillas: 0, troncos: 0, esquivas: 0, muros: 0, jefes: 0, deJefes: 0, ambiente: 0, visto: {}, fuerzas: 0, precis: 0, fuerza: 0, precision: 0, ultimos: [], fallos: 0, flojos: 0, cuenta: 9, cola: [], alto: Math.max(0.9, cabeza.y), sat: 0.3 });
+  Object.assign(j, { estado: 'juega', seg: 60 / cl.bpm, nivel: cl.nivel, puntos: 0, racha: 0, mejor: 0, golpes: 0, total: 0, sentadillas: 0, troncos: 0, esquivas: 0, muros: 0, rotas: 0, piedras: 0, ejercicios: 0, completos: 0, reps: 0, otraGiga: 0, ambiente: 0, visto: {}, fuerzas: 0, precis: 0, fuerza: 0, precision: 0, ultimos: [], fallos: 0, flojos: 0, cuenta: 9, cola: [], alto: Math.max(0.9, cabeza.y), sat: 0.3 });
   C.borrar(0.3); poniendo(false); decir('¡Puños arriba!', 3, 3); $('#final').hidden = true;
 }
 const poniendo = (si) => { pads.forEach((p) => { p.g.visible = si && xr.isPresenting && p.va(); }); titulo.malla.visible = si && xr.isPresenting; marcador.malla.visible = !si; };
@@ -93,11 +94,11 @@ function acabar() {
   j.estado = 'fin'; vaciar(); pulmon.visible = false; son.gana(); const hoy = new Date().toLocaleDateString('sv'), ayer = new Date(Date.now() - 864e5).toLocaleDateString('sv');
   if (guardado.dia !== hoy) { guardado.seguidos = guardado.dia === ayer ? (guardado.seguidos || 0) + 1 : 1; guardado.dia = hoy; } guardado.clases = (guardado.clases || 0) + 1; guardado.record = Math.max(guardado.record || 0, j.puntos); guardar();
   const por = j.total ? Math.round(j.golpes / j.total * 100) : 0; j.estrellas = por >= 85 ? 3 : por >= 60 ? 2 : 1; C.pintar(AMARILLO, 1.05); decir(por >= 60 ? '¡Qué crac! Bebe agua' : '¡Bien hecho! Bebe agua', 99, 9, 1);
-  resumen = [`${j.golpes} golpes de ${j.total} (${por} %)`, ...(sentado() ? [] : [`${j.sentadillas} sentadillas de ${j.troncos}`]), `${j.esquivas} esquivas de ${j.muros} · ${j.jefes} jefes de ${j.deJefes}`, `Mejor racha: ${j.mejor}`, `Fuerza media: ${j.golpes ? Math.round(j.fuerzas / j.golpes * 100) : 0} %`, guardado.seguidos > 1 ? `${guardado.seguidos} días seguidos` : `${guardado.clases} ${guardado.clases === 1 ? 'clase hecha' : 'clases hechas'}`];
+  resumen = [`${j.golpes} golpes de ${j.total} (${por} %)`, ...(sentado() ? [] : [`${j.sentadillas} sentadillas de ${j.troncos}`]), `${j.esquivas} esquivas de ${j.muros} · ${j.rotas} bolas de piedra de ${j.piedras}`, `${j.completos} ejercicios completos de ${j.ejercicios}`, `Mejor racha: ${j.mejor} · Fuerza: ${j.golpes ? Math.round(j.fuerzas / j.golpes * 100) : 0} %`, guardado.seguidos > 1 ? `${guardado.seguidos} días seguidos` : `${guardado.clases} ${guardado.clases === 1 ? 'clase hecha' : 'clases hechas'}`];
   mostrarMenu(); ventana('¡Clase terminada!', resumen, '★'.repeat(j.estrellas) + '☆'.repeat(3 - j.estrellas), 'Otra clase');
 }
 let resumen = [];
-function pausa(si = j.estado === 'juega') { if (si && j.estado === 'juega') { j.estado = 'pausa'; mostrarMenu(); ventana('Pausa', ['Descansa lo que necesites.', 'Para del todo si te mareas o te duele algo.'], '', 'Seguir'); } else if (!si && j.estado === 'pausa') { j.estado = 'juega'; poniendo(false); $('#final').hidden = true; sig = Math.max(sig, Math.floor(reloj / cl.t8)); } }
+function pausa(si = j.estado === 'juega') { if (si && j.estado === 'juega') { j.estado = 'pausa'; ejer.esconder(); rivales.esconder(); mostrarMenu(); ventana('Pausa', ['Descansa lo que necesites.', 'Para del todo si te mareas o te duele algo.'], '', 'Seguir'); } else if (!si && j.estado === 'pausa') { j.estado = 'juega'; poniendo(false); $('#final').hidden = true; sig = Math.max(sig, Math.floor(reloj / cl.t8)); } }
 function ventana(t, lineas, estrellas, accion) { $('#final').hidden = xr.isPresenting; $('#final h2').textContent = t; $('#final .estrellas').textContent = estrellas; $('#final p').innerHTML = lineas.join('<br>'); $('#final button').textContent = accion; }
 
 // ---------- Menú que se toca con los guantes ----------
@@ -113,7 +114,7 @@ const pintarMenu = () => { pads.forEach((p) => p.pinta()); document.querySelecto
 let esperaMenu = 0;
 function mostrarMenu() {
   esperaMenu = reloj + 1.2; const y = Math.max(1.05, Math.min(1.75, cabeza.y)); pads.forEach((p) => { p.g.position.set(centro.x + p.x, y - 0.2 - p.f * 0.125, centro.z - 0.52); p.g.rotation.x = -0.25; p.dentro = true; }); titulo.malla.position.set(centro.x, y + 0.34, centro.z - 1.5); poniendo(true); pintarMenu();
-  const lin = j.estado === 'fin' ? resumen : j.estado === 'pausa' ? ['Descansa lo que necesites.', 'Para del todo si te mareas o te duele algo.'] : ['Roja con la izquierda, turquesa con la derecha.', 'Tronco: agáchate. Muro o pinchos: gírate a un lado.', 'Bola blanca: no le pegues.', 'Deja 2 metros libres. Botón A: pausa.', 'Toca con el guante lo que quieras elegir.'], t = j.estado === 'fin' ? '¡Clase terminada!' : j.estado === 'pausa' ? 'Pausa' : 'A golpe de bola';
+  const lin = j.estado === 'fin' ? resumen : j.estado === 'pausa' ? ['Descansa lo que necesites.', 'Para del todo si te mareas o te duele algo.'] : ['Roja con la izquierda, turquesa con la derecha.', '«¡Esquiva!»: agáchate. «¡Defiéndete!»: dale fuerte.', 'Rival o pinchos: inclínate. A la blanca, no.', 'Pies siempre quietos. Botón A: pausa.', 'Toca con el guante lo que quieras elegir.'], t = j.estado === 'fin' ? '¡Clase terminada!' : j.estado === 'pausa' ? 'Pausa' : 'A golpe de bola';
   titulo.escribir(t + lin.join(), (g, w, h) => { g.fillStyle = 'rgba(20,26,54,.92)'; g.beginPath(); g.roundRect(0, 0, w, h, 56); g.fill(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#ffcf3f'; g.font = `800 96px ${LETRA}`; g.fillText(t, w / 2, 92); g.fillStyle = '#fff'; g.font = `700 48px ${LETRA}`; lin.forEach((l, i) => g.fillText(l, w / 2, 204 + i * (lin.length > 5 ? 62 : lin.length > 4 ? 70 : 78))); });
 }
 const rayo = new THREE.Raycaster();
@@ -123,19 +124,23 @@ function tocarPads() {
 const apuntado = (o, d) => { rayo.set(o, d); const l = rayo.intersectObjects(pads.filter((p) => p.g.visible).map((p) => p.r.malla)); return l.length ? pads.find((p) => p.r.malla === l[0].object) : null; };
 
 // ---------- Lanzar lo que viene ----------
-const OBSTACULO = new Set(['t', 'e', 'd', 'p']), lisaEspejo = lisa.clone(); lisaEspejo.side = THREE.BackSide;
+const OBSTACULO = new Set(['t', 'e', 'd', 'p', 'h', 'S']), lisaEspejo = lisa.clone(); lisaEspejo.side = THREE.BackSide; const AGACHA = new Set(['t', 'h', 'S']);
 const ZP = -0.5; // dónde se golpea: cerca, sin estirar el codo del todo
+const dianaG = [CORAL, TURQUESA].map((c) => new Bloque().pon(new THREE.CylinderGeometry(0.125, 0.125, 0.045, 32), c, [0, 0, 0], { rot: [Math.PI / 2, 0, 0] }).pon(new THREE.TorusGeometry(0.075, 0.012, 8, 32), 0xffffff, [0, 0, 0.026]).pon(new THREE.CylinderGeometry(0.03, 0.03, 0.052, 20), 0xffffff, [0, 0, 0], { rot: [Math.PI / 2, 0, 0] }).geo());
 function lanzar(e, T) {
+  if (EJERCICIOS[e.k]) { ejer.empezar(e.k, T, (EJERCICIOS[e.k].frases * 8 - 2) * j.seg); return; } if (e.k === 'K') { ejer.piedra(T, (FRASES_PIEDRA * 8 - 3) * j.seg); return; }
   const h = j.alto, g = new THREE.Group(), b = { ...e, T, g, fase: azar() * 6, y: h - 0.16, x: 0, cx: centro.x, ok: false }; todo.add(g); bolas.push(b);
   if (OBSTACULO.has(e.k)) {
-    if (e.k === 't') j.troncos++; else j.muros++; const mala = (x, y, r) => { const m = new THREE.Mesh(lilaG, lisa); m.scale.setScalar(r); m.position.set(x, y, 0.05); m.userData.y = y; g.add(m); b.porta.push(m); }; b.porta = [];
-    if (e.k === 't') { b.y = h - cl.baja; const t = new THREE.Mesh(troncoG, lisa); t.position.y = b.y; g.add(t); mala(-1.3, 0.5, 0.34); mala(1.3, 0.5, 0.34); }
+    if (AGACHA.has(e.k)) j.troncos++; else j.muros++; b.porta = []; if (e.k === 'S') { b.y = h - cl.baja; ejer.giga(b); return; }
+    if ((e.k === 'e' || e.k === 'h') && (b.lado = e.m ? 1 : -1, b.giro = azar() < 0.5 ? 1 : -1, rivales.golpe(b))) { b.riv = true; b.y = h - cl.baja * 0.7; return; } if (e.k === 'h') b.k = 't'; // sin rival (aún cargando): tronco o muro
+    const mala = (x, y, r) => { const m = new THREE.Mesh(lilaG, lisa); m.scale.setScalar(r); m.position.set(x, y, 0.05); m.userData.y = y; g.add(m); b.porta.push(m); };
+    if (b.k === 't') { b.y = h - cl.baja; const t = new THREE.Mesh(troncoG, lisa); t.position.y = b.y; g.add(t); mala(-1.3, 0.5, 0.34); mala(1.3, 0.5, 0.34); }
     else if (e.k === 'd') { b.lado = e.m ? 1 : -1; b.y = h - cl.baja * 0.8; const t = new THREE.Mesh(troncoG, lisa); t.position.y = b.y; t.rotation.z = -b.lado * 0.36; g.add(t); mala(b.lado * 1.25, 0.42, 0.34); mala(-b.lado * 1.25, 0.9, 0.34); } // e.m: el lado bajo
     else if (e.k === 'e') { b.lado = e.m ? 1 : -1; const t = new THREE.Mesh(muroG, e.m ? lisaEspejo : lisa), alto = (h + 0.3) / 2.1, borde = cl.lado - 0.06; t.scale.set(b.lado < 0 ? 1.15 : -1.15, alto, 1); t.position.x = -b.lado * borde; g.add(t); const f = new THREE.Mesh(flechaG, giraMat); f.scale.set(b.lado < 0 ? 0.24 : -0.24, 0.24, 1); f.material.side = THREE.DoubleSide; f.position.set(b.lado * 0.3, h - 0.12, 0.08); f.renderOrder = 8; g.add(f); mala(b.lado * 0.72, h + 0.5, 0.2); }
     else { const m = new THREE.Mesh(pinchoG, lisa); m.scale.setScalar(0.15); g.add(m); b.malla = m; }
     b.s = sombra(0, -20, e.k === 'p' ? 0.6 : 2.4); return;
   }
-  if (e.k === 'J') { const m = new THREE.Mesh(jefeG, lisa); m.scale.setScalar(0.35); g.add(m); b.malla = m; b.vida = b.golpes; b.y = h - 0.28; b.s = sombra(0, -20, 1.4); j.deJefes++; return; }
+  if (e.k === 'c') { const q = e.m ? 1 : -1, m = new THREE.Mesh(dianaG[e.m], lisa); g.add(m); b.malla = m; b.x = q * 0.23; b.y = h - 0.12; j.total++; return; }
   const m = new THREE.Mesh(e.k === 'i' ? de(buenaG) : malaG[e.m], lisa); m.scale.setScalar(R); g.add(m); b.malla = m; const q = e.m ? 1 : -1;
   if (e.k === 'i') { b.x = (azar() - 0.5) * 0.3; } else { b.x = q * { r: 0.16, g: 0.11, a: 0.14 }[e.k]; if (e.k === 'a') b.y = h - 0.4; const f = new THREE.Mesh(flechaG, FLECHA[e.k === 'g' ? (e.m ? 'gD' : 'gI') : e.k]); f.scale.setScalar(R); f.position.z = R * 1.25; f.renderOrder = 8; g.add(f); j.total++; }
   b.s = sombra(b.x, -20, 0.5);
@@ -157,43 +162,38 @@ function golpear(b, m, f, dir) {
 }
 // ¿Tienes la cabeza fuera del obstáculo?
 function libre(b) {
-  const x = cabeza.x - b.cx; if (b.k === 't') return cabeza.y < b.y + 0.06; if (b.k === 'e') return -b.lado * x > cl.lado; if (b.k === 'd') return cabeza.y < b.y + 0.07 - Math.tan(0.36) * b.lado * x;
+  const x = cabeza.x - b.cx; if (b.k === 't' || b.k === 'h') return cabeza.y < b.y + 0.06; if (b.k === 'e') return -b.lado * x > cl.lado; if (b.k === 'd') return cabeza.y < b.y + 0.07 - Math.tan(0.36) * b.lado * x;
   return Math.hypot(cabeza.x - b.g.position.x, cabeza.y - b.g.position.y) > 0.24;
 }
-const ANIMA = { t: ['¡Buena bajada!', '¡Esas piernas!'], d: ['¡Así, abajo y al lado!', '¡Qué cintura!'], e: ['¡Bien girado!', '¡Ni te roza!'], p: ['¡Esquivada!', '¡Qué reflejos!'] }, CORRIGE = { t: ['Baja más: culo atrás', 'Dobla las rodillas'], d: ['Agáchate hacia el lado alto'], e: ['Gírate hacia la flecha', 'Mueve todo el cuerpo al lado'], p: ['A los pinchos, ¡apártate!'] };
+const ANIMA = { S: ['¡Qué sentadilla!', '¡Esas piernas!'], h: ['¡Bien agachado!', '¡Por encima!'], t: ['¡Buena bajada!', '¡Esas piernas!'], d: ['¡Así, abajo y al lado!', '¡Qué cintura!'], e: ['¡Esquivado!', '¡Ni te roza!'], p: ['¡Esquivada!', '¡Qué reflejos!'] }, CORRIGE = { S: ['Baja más: culo atrás', 'Dobla las rodillas'], h: ['¡Agáchate al verlo!'], t: ['Baja más: culo atrás', 'Dobla las rodillas'], d: ['Agáchate hacia el lado alto'], e: ['Inclínate hacia la flecha', 'Inclina el cuerpo, pies quietos'], p: ['A los pinchos, ¡apártate!'] };
 function pasaObstaculo(b) {
-  b.hecho = true; seguidos(b.ok); if (b.ok) { if (b.k === 't') j.sentadillas++; else j.esquivas++; j.puntos += 80; j.racha++; j.mejor = Math.max(j.mejor, j.racha); son.agacha(); if (b.k === 't' && j.sentadillas % 5 === 0) decir(`¡${j.sentadillas} sentadillas!`, 2.2, 2, 0.95); else if (azar() < 0.25) decir(de(ANIMA[b.k]), 1.8, 1, 0.8); return; }
-  son.tronco(); punyos.forEach((m) => vibra(m, 0.8, 150)); j.racha = 0; salpicar(v2.set(cabeza.x, cabeza.y, cabeza.z - 0.55), new THREE.Color(b.k === 'p' ? 0xff4d3d : 0xb87a45), 18, v3.set(0, 0, 0)); decir(de(CORRIGE[b.k]), 2.4, 3, 0.1); if (b.k === 'p') b.fuera = true;
+  b.hecho = true; seguidos(b.ok); if (b.ok) { if (AGACHA.has(b.k)) j.sentadillas++; else j.esquivas++; j.puntos += 80; j.racha++; j.mejor = Math.max(j.mejor, j.racha); son.agacha(); if (b.riv) rivales.anima(b, -0.3); if (AGACHA.has(b.k) && j.sentadillas % 5 === 0) decir(`¡${j.sentadillas} sentadillas!`, 2.2, 2, 0.95); else if (azar() < 0.25) decir(de(ANIMA[b.k]), 1.8, 1, 0.8); return; }
+  if (b.riv) rivales.anima(b, 1); son.tronco(); punyos.forEach((m) => vibra(m, 0.8, 150)); j.racha = 0; salpicar(v2.set(cabeza.x, cabeza.y, cabeza.z - 0.55), new THREE.Color(b.k === 'p' ? 0xff4d3d : 0xb87a45), 18, v3.set(0, 0, 0)); decir(de(CORRIGE[b.k]), 2.4, 3, 0.1); if (b.k === 'p') b.fuera = true;
 }
-const AVISO = { t: '¡Agáchate!', d: '¡Abajo y al lado!', p: '¡Pinchos! Apártate' };
-function moverObstaculo(b, r, vel) {
+const AVISO = { S: '¡Esquiva!', h: '¡Agáchate!', t: '¡Agáchate!', d: '¡Abajo y al lado!', p: '¡Pinchos! Apártate' };
+function avisaObstaculo(b, r) { if (b.avisa || r > 1.5) return; b.avisa = true; const n = j.visto[b.k] = (j.visto[b.k] || 0) + 1, gigante = b.k === 'S' && reloj > (j.otraGiga || 0); if (b.k === 'S') j.otraGiga = reloj + 9; if (gigante) gritar('¡Esquiva!'); if (n < 4 || b.k === 'S') avisar(b.k === 'e' ? (b.lado < 0 ? 'Inclínate a la derecha →' : '← Inclínate a la izquierda') : AVISO[b.k], 1.4); }
+function moverObstaculo(b, r, vel, dt) {
+  if (b.k === 'S' || b.riv) { avisaObstaculo(b, r); if (b.k === 'S') { const x = ejer.moverGiga(b, r, dt); if (x === 'juzga') pasaObstaculo(b); else if (x) { quitar(b); return false; } return true; } if (!b.hecho && r < 0.07) { b.ok = b.ok || libre(b); if (r < -0.1) pasaObstaculo(b); } if (r < -0.4) { quitar(b); return false; } return true; }
   const p = b.g.position; if (b.k === 'p') { if (r > 0.75 || !b.fijo) { b.fijo = v1.set(corta(cabeza.x, -0.6, 0.6), cabeza.y - 0.03, 0).clone(); } p.set(b.fijo.x, b.fijo.y, cabeza.z - 0.05 - r * vel); b.malla.rotation.z = reloj * 3; }
   else p.set(b.cx, 0, centro.z - 0.03 - r * vel); b.porta.forEach((m, i) => { m.position.y = m.userData.y + Math.abs(Math.sin(reloj * 9 + i)) * 0.1; m.rotation.z = Math.sin(reloj * 9 + i) * 0.14; }); b.s.position.set(p.x + (b.k === 'e' ? b.lado * 0.5 : 0), 0.05, p.z);
-  if (!b.avisa && r < 1.5) { b.avisa = true; const n = j.visto[b.k] = (j.visto[b.k] || 0) + 1; if (n < 4) avisar(b.k === 'e' ? (b.lado < 0 ? 'Gírate a la derecha →' : '← Gírate a la izquierda') : AVISO[b.k], 1.4); }
+  avisaObstaculo(b, r);
   if (!b.hecho && r < 0.09) { b.ok = b.ok || libre(b); if (r < -0.09) pasaObstaculo(b); } if (r < -0.35) { quitar(b); return false; } return true;
 }
-// El jefe: aguanta delante de ti hasta que lo revientas a puñetazos o se le acaba el tiempo
-function moverJefe(b, r, vel, dt) {
-  const p = b.g.position, dura = j.seg * 7; if (r < -dura - 1.2) { quitar(b); return false; } b.golpeado = Math.max(0, (b.golpeado || 0) - dt * 5); const e = 0.35 * (0.72 + 0.28 * b.vida / b.golpes); let z = r > 0 ? -r * vel : 0, y = b.y + Math.sin(reloj * 4) * 0.03;
-  if (r < -dura && !b.hecho) { b.hecho = true; son.burla(); decir('¡Se escapa! El próximo cae', 2.6, 3, 0.2); } if (b.hecho) { const f = -r - dura; y += f * f * 3; z -= f * 3; }
-  p.set(centro.x + Math.sin(reloj * 2.3) * 0.05, y, centro.z - 0.86 + z - b.golpeado * 0.08); b.malla.scale.set(e * (1 + b.golpeado * 0.16), e * (1 - b.golpeado * 0.12), e * (1 - b.golpeado * 0.2)); b.g.rotation.z = Math.sin(reloj * 7) * 0.05 + (b.gira || 0) * b.golpeado * 0.3; b.s.position.set(p.x, 0.05, p.z);
-  if (!b.avisa && r < 1.4) { b.avisa = true; avisar('¡El jefe! Dale sin parar', 2.6, '#ff9d8e'); son.campana(); } if (b.hecho || r > 0.2) return true;
-  for (const m of punyos) { if (!m.viva) continue; const d = m.pos.distanceTo(p); if (d > e + 0.2 || m.rapidez < 0.5) m.armado = true; if (m.armado && d < e + 0.13 && m.rapidez > 0.8) { m.armado = false; pegarJefe(b, m, corta((m.pico.length() - 0.8) / 4, 0.03, 1), m.pico); if (b.hecho) break; } } return !b.fuera || (quitar(b), false);
-}
-function pegarJefe(b, m, f, dir) {
-  b.vida--; b.golpeado = 1; b.gira = m.i ? 1 : -1; m.golpea = 0.12; vibra(m, 0.5 + 0.5 * f, 80); son.golpe(Math.max(0.4, f), false); j.puntos += 15 + Math.round(15 * f); j.fuerza += (f - j.fuerza) * 0.25; salpicar(v2.copy(m.pos), JEFE, 10, dir, 0.8 + f);
-  if (b.vida <= 0) { b.hecho = b.fuera = true; j.jefes++; j.puntos += 300; j.racha += 5; j.mejor = Math.max(j.mejor, j.racha); for (const c of [JEFE, COLOR[0], COLOR[1], AMARILLO]) salpicar(b.g.position, c, 32, v3.set(0, 1, 0), 1.6); son.gana(); j.sat = Math.min(1.1, j.sat + 0.15); C.pintar(JEFE, j.sat); decir('¡Jefe reventado!', 3, 5, 1); avisar('¡Reventado! +300', 2); }
-}
-const JEFE = new THREE.Color(0x9a62ff);
+// Una voz lee los dos o tres avisos importantes, si el aparato tiene voces en español
+let voz = null; const vocea = window.speechSynthesis; if (vocea) { const busca = () => { voz = vocea.getVoices().find((v) => v.lang.startsWith('es')) || null; }; busca(); vocea.addEventListener?.('voiceschanged', busca); }
+function gritar(t) { if (!voz) return; try { vocea.cancel(); const u = new SpeechSynthesisUtterance(t); u.voice = voz; u.lang = voz.lang; u.rate = 1.1; vocea.speak(u); } catch { /* sin voz */ } }
+const ejer = crearEjercicios({ todo, j, cabeza, centro, punyos, vibra: (...x) => vibra(...x), son, salpicar, flotar, decir, avisar, gritar, sombra, sentado, nivel: () => ['suave', 'media', 'fuerte'].indexOf(opciones.intensidad) });
+const rivales = crearRivales({ todo, j, cabeza, centro, flechaG, giraMat, sombra }); giraMat.side = THREE.DoubleSide;
 function moverBolas(dt) {
   const V0 = 15.5 / cl.viaje; bolas = bolas.filter((b) => {
     const r = b.T - reloj, p = b.g.position; if (b.fuera) { quitar(b); return false; }
-    if (OBSTACULO.has(b.k)) return moverObstaculo(b, r, V0 * (b.k === 'p' ? 1 : 0.72)); if (b.k === 'J') return moverJefe(b, r, V0, dt);
+    if (OBSTACULO.has(b.k)) return moverObstaculo(b, r, V0 * (b.k === 'p' ? 1 : 0.72), dt);
     if (b.vuela !== undefined) { b.vuela += dt; b.dir.y -= 6 * dt; p.addScaledVector(b.dir, dt); b.g.rotation.z += dt * 9; if (b.vuela > 1) { quitar(b); return false; } return true; }
+    if (b.k === 'c') { if (r < -0.5 && !b.hecho) { b.hecho = true; fallo(b); if (j.fallos === 3) decir('¡Ahora tú! Dale a la diana', 2.4, 2, 0.3); } const s = Math.min(1, Math.max(0.001, (0.6 - r) * 6)) * (b.hecho ? Math.max(0.001, 1 + (r + 0.5) * 5) : 1); if (r < -0.7) { quitar(b); return false; } b.g.scale.setScalar(s); p.set(b.cx + b.x, b.y, centro.z + ZP - 0.1); if (b.hecho || r > 0.4) return true; }
     // llega deprisa y se queda un momento delante de ti; si no la golpeas, se aparta riéndose
-    const espera = 0.3; let z = r > 0 ? -r * V0 : 0; if (r < -espera && !b.hecho) { b.hecho = true; b.burla = 0; if (b.k === 'i') { j.puntos += 20; seguidos(true); } else { son.burla(); fallo(b); if (j.fallos === 3) decir('Mírala llegar y ¡pum!', 2.4, 2, 0.2); else if (j.fallos === 6) decir('Tranqui, vamos más despacio', 2.8, 3, 0.4); } }
+    const espera = 0.3; let z = r > 0 ? -r * V0 : 0; if (r < -espera && !b.hecho && b.k !== 'c') { b.hecho = true; b.burla = 0; if (b.k === 'i') { j.puntos += 20; seguidos(true); } else { son.burla(); fallo(b); if (j.fallos === 3) decir('Mírala llegar y ¡pum!', 2.4, 2, 0.2); else if (j.fallos === 6) decir('Tranqui, vamos más despacio', 2.8, 3, 0.4); } }
     const q = b.k === 'i' ? (b.x > 0 ? 1 : -1) : b.m ? 1 : -1; let x = b.x, y = b.y + Math.sin(reloj * 5 + b.fase) * 0.012; if (b.burla !== undefined) { b.burla += dt; x += q * b.burla * b.burla * 6; y += b.burla * 1.2; if (b.burla > 0.9) { quitar(b); return false; } }
-    p.set(centro.x + x, y, centro.z + ZP + z); b.g.rotation.z = Math.sin(reloj * 6 + b.fase) * 0.08; b.s.position.set(p.x, 0.05, p.z);
+    if (b.k !== 'c') { p.set(centro.x + x, y, centro.z + ZP + z); b.g.rotation.z = Math.sin(reloj * 6 + b.fase) * 0.08; b.s.position.set(p.x, 0.05, p.z); }
     if (b.hecho || r > 0.35) return true;
     let mejor = null; for (const m of punyos) { if (!m.viva) continue; const d = m.pos.distanceTo(p), alcance = m.i === b.m || b.k === 'i' ? 0.31 : 0.23; if (b.k === 'i' ? d < 0.25 && m.rapidez > 1.3 : d < alcance && m.rapidez > 0.75) if (!mejor || d < mejor.d) mejor = { m, d }; }
     if (mejor) golpear(b, mejor.m, corta((mejor.m.pico.length() - 0.8) / 4, 0.03, 1), mejor.m.pico.clone()); return true;
@@ -215,13 +215,13 @@ function leerManos(dt) {
   }
   if (a && !botonA) { if (j.estado === 'juega') pausa(true); else if (j.estado === 'pausa') pausa(false); } botonA = a;
   // sin mandos: las dos manos por encima de la cabeza un segundo hacen la pausa
-  const arriba = j.estado === 'juega' && !descansa() && punyos.every((m) => m.viva && m.pos.y > cabeza.y + 0.16 && m.rapidez < 0.6); brazosArriba = arriba ? brazosArriba + dt : 0; if (brazosArriba > 1.1) { brazosArriba = 0; pausa(true); }
+  const arriba = j.estado === 'juega' && !descansa() && ejer.activo?.k !== 'U' && punyos.every((m) => m.viva && m.pos.y > cabeza.y + 0.16 && m.rapidez < 0.6); brazosArriba = arriba ? brazosArriba + dt : 0; if (brazosArriba > 1.1) { brazosArriba = 0; pausa(true); }
 }
 function velocidades(dt) { for (const m of punyos) { m.malla.visible = m.viva; if (!m.viva) { m.rapidez = 0; m.nueva = true; continue; } if (m.nueva) { m.antes.copy(m.pos); m.nueva = false; } v1.copy(m.pos).sub(m.antes).divideScalar(dt); m.antes.copy(m.pos); m.vel.lerp(v1, 0.6); m.rapidez = m.vel.length(); if (m.rapidez > m.pico.length()) m.pico.copy(m.vel); else m.pico.multiplyScalar(Math.exp(-dt * 7)); m.golpea = Math.max(0, m.golpea - dt); m.malla.scale.setScalar(1 + m.golpea * 1.2); } }
 
 // ---------- Sin gafas: tocar las bolas en la pantalla ----------
 let agachado2D = false, baja = 0, lado2D = 0, ladea = 0, jugando2D = false; const lz = renderer.domElement;
-lz.addEventListener('pointerdown', (e) => { if (!jugando2D || j.estado !== 'juega') return; let mejor = null, d = Math.min(150, innerWidth * 0.3); for (const b of bolas) { if (b.hecho || OBSTACULO.has(b.k) || b.T - reloj > 0.55) continue; v1.copy(b.g.position); todo.localToWorld(v1).project(camara); const q = Math.hypot((v1.x + 1) / 2 * innerWidth - e.clientX, (1 - v1.y) / 2 * innerHeight - e.clientY); if (q < d) { d = q; mejor = b; } } if (mejor?.k === 'J') { const m = punyos[mejor.vida % 2]; m.pos.copy(mejor.g.position); m.pos.z += 0.35; pegarJefe(mejor, m, 0.6, V(0, 0, -3)); m.puno2D = { t: 0, p: m.pos.clone() }; } else if (mejor) { const m = punyos[mejor.k === 'i' ? 0 : mejor.m]; golpear(mejor, m, 0.6, mejor.k === 'g' ? V(mejor.m ? -3 : 3, 0, -1) : mejor.k === 'a' ? V(0, 3, -1) : V(0, 0, -3)); m.puno2D = { t: 0, p: mejor.g.position.clone() }; } });
+lz.addEventListener('pointerdown', (e) => { if (!jugando2D || j.estado !== 'juega') return; const toque2D = (m, z) => { v1.set((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2, 0.5).unproject(camara).sub(camara.position).normalize(); m.puno2D = { t: 0, p: v1.multiplyScalar(z).add(camara.position).clone() }; }; if (ejer.roca && ejer.roca.T < reloj && ejer.roca.rota < 0) { const m = punyos[ejer.roca.vida % 2]; toque2D(m, 0.8); m.pos.copy(m.puno2D.p); ejer.pegar(m, 0.6, V(0, 0, -3)); return; } if (ejer.tocar()) { punyos.forEach((m) => toque2D(m, 0.75)); return; } let mejor = null, d = Math.min(150, innerWidth * 0.3); for (const b of bolas) { if (b.hecho || OBSTACULO.has(b.k) || b.T - reloj > 0.55) continue; v1.copy(b.g.position); todo.localToWorld(v1).project(camara); const q = Math.hypot((v1.x + 1) / 2 * innerWidth - e.clientX, (1 - v1.y) / 2 * innerHeight - e.clientY); if (q < d) { d = q; mejor = b; } } if (mejor) { const m = punyos[mejor.k === 'i' ? 0 : mejor.m]; golpear(mejor, m, 0.6, mejor.k === 'g' ? V(mejor.m ? -3 : 3, 0, -1) : mejor.k === 'a' ? V(0, 3, -1) : V(0, 0, -3)); m.puno2D = { t: 0, p: mejor.g.position.clone() }; } });
 const agachar = (si) => { agachado2D = si; }; addEventListener('keydown', (e) => { if (!jugando2D) return; if (e.key === 'ArrowDown' || e.key === ' ') { e.preventDefault(); agachar(true); } if (e.key === 'ArrowLeft') lado2D = -1; if (e.key === 'ArrowRight') lado2D = 1; if (e.key === 'Escape') pausa(); }); addEventListener('keyup', (e) => { if (e.key === 'ArrowDown' || e.key === ' ') agachar(false); if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') lado2D = 0; });
 for (const [id, v] of [['#izq', -1], ['#der', 1]]) { $(id).addEventListener('pointerdown', () => { lado2D = v; }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) $(id).addEventListener(n, () => { if (lado2D === v) lado2D = 0; }); }
 $('#abajo').addEventListener('pointerdown', () => agachar(true)); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) $('#abajo').addEventListener(n, () => agachar(false));
@@ -231,21 +231,25 @@ function guantes2D(dt) { baja += ((agachado2D ? 0.42 : 0) - baja) * Math.min(1, 
 function cambiarFase(f) {
   faseAhora = f; if (f.tipo === 'asalto') { j.ambiente = f.num % 5; son.campana(); avisar(`Asalto ${f.num}: ${f.n}`, 3); decir(f.di, 4, 4, 0.8); } else if (f.tipo === 'respiro') { son.campana(); decir(j.racha > 12 ? '¡Eso es! Ahora respira' : 'Baja los brazos y respira', 4, 4, 0.7); } else if (f.tipo === 'calma') { son.campana(); decir('¡Último esfuerzo hecho! Respira', 4, 4, 0.9); } else { avisar('Calentamiento', 3); decir(f.di, 3.5, 4); }
 }
+const fondoMarcador = (g, w, h) => { g.fillStyle = 'rgba(20,26,54,.88)'; g.beginPath(); g.roundRect(0, 0, w, h, 48); g.fill(); g.textBaseline = 'alphabetic'; g.textAlign = 'left'; }, barra = (g, x, y, w, f, c) => { g.fillStyle = '#39457a'; g.beginPath(); g.roundRect(x, y, w, 34, 17); g.fill(); if (f > 0) { g.fillStyle = c; g.beginPath(); g.roundRect(x, y, Math.max(34, w * Math.min(1, f)), 34, 17); g.fill(); } };
+let alza = 0; // el marcador sube cuando algo grande lo taparía
+function pintaEjercicio(n, zona, cuenta, f) { f = Math.round(f * 30) / 30; marcador.escribir([n, cuenta, f].join(), (g, w, h) => { fondoMarcador(g, w, h); g.fillStyle = '#ffcf3f'; g.font = `800 58px ${LETRA}`; g.fillText(n, 50, 84); g.textAlign = 'right'; g.fillStyle = '#b9c4ee'; g.font = `700 38px ${LETRA}`; g.fillText(zona, w - 50, 80); g.textAlign = 'left'; g.fillStyle = '#fff'; g.font = `800 140px ${LETRA}`; g.fillText(cuenta, 44, 226); barra(g, 50, 262, w - 100, f, '#5fe08a'); g.fillStyle = '#fff'; for (const k of [0, 1]) { const x = 74 + k * 40; g.beginPath(); g.ellipse(x, 344, 13, 22, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(x, 377, 9, 10, 0, 0, 7); g.fill(); } g.font = `700 42px ${LETRA}`; g.fillText('Pies quietos', 150, 374); }); }
+function pintaPiedra(n, vida, fz, ro) { fz = Math.round(fz * 20) / 20; marcador.escribir(['piedra', n, fz].join(), (g, w, h) => { fondoMarcador(g, w, h); g.fillStyle = '#b9c4ee'; g.font = `700 42px ${LETRA}`; g.fillText('Coraza', 50, 78); g.fillText('Fuerza', 50, 312); g.fillStyle = '#fff'; g.font = `800 130px ${LETRA}`; g.fillText(n, 44, 200); barra(g, 50, 226, w - 100, vida, '#ff6f5e'); barra(g, 50, 334, w - 100, fz, fz >= ro.fuerte ? '#5fe08a' : fz >= ro.flojo ? '#ffcf3f' : '#ff9d8e'); g.strokeStyle = '#fff'; g.lineWidth = 7; g.beginPath(); g.moveTo(50 + (w - 100) * ro.fuerte, 322); g.lineTo(50 + (w - 100) * ro.fuerte, 380); g.stroke(); }); }
 function adaptar() { const n = j.ultimos.length; if (n < 10) return; const b = j.ultimos.reduce((s, x) => s + x, 0) / n; if (b > 0.92) j.nivel = Math.min(cl.tope, j.nivel + 0.34); else if (b < 0.6) j.nivel = Math.max(0, j.nivel - 0.6); }
 function paso(dt) {
   reloj += j.estado === 'pausa' ? 0 : dt;
-  if (simula) simula(dt); else if (xr.isPresenting) leerManos(dt); else guantes2D(dt); velocidades(dt); if (!xr.isPresenting) punyos.forEach((m) => { m.malla.visible = jugando2D; });
+  j.reloj = reloj; if (simula) simula(dt); else if (xr.isPresenting) leerManos(dt); else guantes2D(dt); velocidades(dt); if (!xr.isPresenting) punyos.forEach((m) => { m.malla.visible = jugando2D; });
   centro.x += (corta(cabeza.x, -0.5, 0.5) - centro.x) * Math.min(1, dt * 0.8); centro.z += (corta(cabeza.z, -0.5, 0.5) - centro.z) * Math.min(1, dt * 0.8);
   if (j.estado === 'juega') {
     if (reloj < cl.t8 && cabeza.y > j.alto) j.alto = cabeza.y; // aprende tu altura al principio
     const bn = reloj / cl.t8, f = cl.fases.find((x) => bn >= x.desde && bn < x.hasta); if (f && f !== faseAhora) cambiarFase(f); if (bn >= cl.frases) { acabar(); return; }
     if (bn < 1) { const q = Math.ceil((cl.t8 - reloj) / j.seg); if (q !== j.cuenta) { j.cuenta = q; if (q <= 3 && q > 0) { son.cuenta(false); avisar(String(q), 0.9); } } }
-    while (sig < cl.frases && sig * cl.t8 - cl.viaje - 0.1 < reloj) { const x = cl.fases.find((y) => sig >= y.desde && sig < y.hasta); adaptar(); frase(x, sig, j.nivel, sentado(), azar).forEach((e) => { const T = sig * cl.t8 + e.b * j.seg; if (T > reloj + 0.8) j.cola.push({ e, T }); }); sig++; }
+    while (sig < cl.frases && sig * cl.t8 - cl.viaje - 0.1 < reloj) { const x = cl.fases.find((y) => sig >= y.desde && sig < y.hasta); adaptar(); const nueva = frase(x, sig, j.nivel, sentado(), azar), riv = nueva.filter((e) => 'ehc'.includes(e.k)); if (riv.length) rivales.llama(sig, sig * cl.t8 + riv[0].b * j.seg, sig * cl.t8 + riv[riv.length - 1].b * j.seg, cl.viaje); nueva.forEach((e) => { e.num = sig; const T = sig * cl.t8 + e.b * j.seg; if (T > reloj + 0.8) j.cola.push({ e, T }); }); sig++; }
     j.cola = j.cola.filter((q) => { if (q.T - cl.viaje > reloj) return true; lanzar(q.e, q.T); return false; });
     const s16 = j.seg / 4; while (pasoM * s16 < reloj + 0.12) { const x = cl.fases.find((y) => pasoM / 32 >= y.desde && pasoM / 32 < y.hasta), fz = !x ? 1 : x.tipo === 'calienta' ? 1 : x.tipo === 'asalto' ? (pasoM / 32 > x.hasta - 3 || j.nivel > 2.4 ? 3 : 2) : 0; pasoMusica(pasoM, pasoM * s16 - reloj, fz, s16); pasoM++; }
-    moverBolas(dt);
+    moverBolas(dt); ejer.paso(dt); rivales.mover(dt);
     const d = descansa(); pulmonE += ((d ? 1 : 0) - pulmonE) * Math.min(1, dt * 3); pulmon.visible = pulmonE > 0.03; if (d) { const e = respira(); pulmon.scale.setScalar((0.26 + 0.26 * e) * pulmonE); pulmon.position.set(centro.x, j.alto - 0.35 + (faseAhora.tipo === 'calma' ? 0.35 * e : 0), -2.4); const sube = (reloj % CICLO) / CICLO < 0.42; avisar(sube ? 'Coge aire' : 'Suelta despacio', 0.3, sube ? '#bfe6ff' : '#ffffff'); } else pulmon.scale.setScalar(0.3 * pulmonE + 0.001);
-    const fin = f ? Math.max(0, Math.ceil((f.hasta - bn) * cl.t8)) : 0, pct = (x) => Math.round(x * 20) / 20; marcador.escribir([f?.n, f?.num, fin, j.racha, pct(j.fuerza), pct(j.precision)].join(), (g, w, h) => {
+    const fin = f ? Math.max(0, Math.ceil((f.hasta - bn) * cl.t8)) : 0, pct = (x) => Math.round(x * 20) / 20; const ea = ejer.activo, ro = ejer.roca; alza += ((ro || ea?.k === 'P' ? 1 : 0) - alza) * Math.min(1, dt * 4); if (camara.aspect >= 1 || xr.isPresenting) marcador.malla.position.y = 2.05 + 1.0 * alza; if (ea && ea.T - reloj < 1) pintaEjercicio(ea.n, ea.zona, ea.seg ? `${Math.max(0, Math.ceil(ea.meta - ea.cuenta))} s` : `${ea.cuenta} de ${ea.meta}`, ea.cuenta / ea.meta); else if (ro && ro.T - reloj < 1.8) pintaPiedra(Math.max(0, ro.vida), ro.vida / ro.total, ro.ultima, ro); else marcador.escribir([f?.n, f?.num, fin, j.racha, pct(j.fuerza), pct(j.precision)].join(), (g, w, h) => {
       g.fillStyle = 'rgba(20,26,54,.88)'; g.beginPath(); g.roundRect(0, 0, w, h, 48); g.fill(); g.textBaseline = 'alphabetic'; g.fillStyle = '#b9c4ee'; g.font = `700 38px ${LETRA}`; g.textAlign = 'left'; g.fillText(!f ? 'Prepárate' : f.tipo === 'asalto' ? `Asalto ${f.num} de ${f.de}` : f.n, 50, 74); g.textAlign = 'right'; g.fillText('Racha', w - 50, 74); g.textAlign = 'left'; g.fillStyle = '#fff'; g.font = `800 140px ${LETRA}`; g.fillText(`${Math.floor(fin / 60)}:${String(fin % 60).padStart(2, '0')}`, 44, 208); g.textAlign = 'right'; g.fillStyle = '#ffcf3f'; g.fillText(j.racha, w - 50, 208);
       g.textAlign = 'left'; g.fillStyle = '#b9c4ee'; g.font = `700 36px ${LETRA}`; g.fillText('Fuerza', 50, 284); g.fillText('Precisión', 50, 356); for (const [y, q, c] of [[258, j.fuerza, '#ff6f5e'], [330, j.precision, '#35c9bd']]) { g.fillStyle = '#39457a'; g.beginPath(); g.roundRect(250, y, 500, 30, 15); g.fill(); g.fillStyle = c; g.beginPath(); g.roundRect(250, y, Math.max(30, 500 * pct(q)), 30, 15); g.fill(); }
     });
@@ -257,14 +261,14 @@ function paso(dt) {
 }
 
 // ---------- Bucle, gafas y pantalla ----------
-let ultimo = 0, colocar = 0, lento = 0, ligereza = 0; const P0 = V();
+let mira2D = 0, ultimo = 0, colocar = 0, lento = 0, ligereza = 0; const P0 = V();
 C.trazar(3); C.crearBosque(); C.sitio(0, 0, 0, P0); C.mundo.matrix.compose(P0, new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), -C.angulo(0)), V(1, 1, 1)).invert(); C.borrar(1.05);
 function situar(x, z, a) { todo.rotation.y = a; todo.position.set(x, 0, z); todo.updateMatrixWorld(true); C.mundo.matrixWorldNeedsUpdate = true; C.u.uAlCoche.value.copy(todo.matrixWorld).invert(); } situar(0, 0, 0);
 function calibrar(pose) { const { position: p, orientation: o } = pose.transform; q1.copy(o); v1.set(0, 0, -1).applyQuaternion(q1).setY(0).normalize(); situar(p.x, p.z, Math.atan2(-v1.x, -v1.z)); centro.set(0, 0, 0); todo.worldToLocal(cabeza.copy(p)); if (j.estado !== 'juega') mostrarMenu(); }
 renderer.setAnimationLoop((now, cuadro) => {
   const dt = Math.min(0.05, (now - ultimo) / 1000 || 0.016); ultimo = now;
   if (xr.isPresenting && cuadro) { const pose = cuadro.getViewerPose(xr.getReferenceSpace()); if (!pose) return; if (colocar && !--colocar) calibrar(pose); todo.worldToLocal(cabeza.copy(pose.transform.position)); lento += ((dt > 0.0175 && dt < 0.05 ? 1 : 0) - lento) * Math.min(1, dt / 2.5); if (lento > 0.5 && ligereza < 2 && !colocar) { lento = 0; ligereza++; if (ligereza === 1) xr.setFoveation(1); else C.aligerar(); } }
-  else { if (document.hidden) return; camara.position.set(cabeza.x, cabeza.y, 0.3); camara.lookAt((camara.aspect > 1 ? 0.12 : 0.02) + cabeza.x * 0.6, cabeza.y - 0.28, -4); camara.rotateZ(-cabeza.x * 0.25); }
+  else { if (document.hidden) return; camara.position.set(cabeza.x, cabeza.y, 0.3); const mira = { L: -2.2, U: 1.9 }[ejer.activo?.k] || 0; mira2D += (mira - mira2D) * Math.min(1, dt * 4); camara.lookAt((camara.aspect > 1 ? 0.12 : 0.02) + cabeza.x * 0.6, cabeza.y - 0.28 + mira2D, -4); camara.rotateZ(-cabeza.x * 0.25); }
   paso(Math.max(dt, 0.001)); renderer.render(escena, camara);
 });
 // En un móvil en vertical, el marcador y Bruno se acercan al centro para que se vean
@@ -284,4 +288,4 @@ boton.addEventListener('click', async () => {
   } catch (e) { console.warn(e); boton.disabled = false; sin('No he podido entrar en las gafas. Prueba otra vez.'); }
 });
 document.addEventListener('visibilitychange', () => { if (xr.isPresenting) return; if (document.hidden) pausa(true); pausarSonido(document.hidden); });
-if (new URLSearchParams(location.search).has('prueba')) window.prueba = { set simula(f) { simula = f; }, j, C, THREE, renderer, escena, camara, todo, manos: mandos, punyos, opciones, paso, empezar, pausa, pads, cabeza, get bolas() { return bolas; }, get reloj() { return reloj; }, get cl() { return cl; }, get fase() { return faseAhora; }, agachar, girar: (v) => { lado2D = v; }, golpear, pegarJefe };
+if (new URLSearchParams(location.search).has('prueba')) window.prueba = { set simula(f) { simula = f; }, j, C, THREE, renderer, escena, camara, todo, manos: mandos, punyos, opciones, paso, empezar, pausa, pads, cabeza, get bolas() { return bolas; }, get reloj() { return reloj; }, get cl() { return cl; }, get fase() { return faseAhora; }, agachar, girar: (v) => { lado2D = v; }, golpear, ejer, rivales };
