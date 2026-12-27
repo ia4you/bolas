@@ -42,8 +42,8 @@ Una clase de ejercicio de 5, 10 o 15 minutos: bolas que se golpean al ritmo, tro
 - `src/fitness/ejercicios.js`: cuerda, puerta, giro, costado, puntillas, la bola gigante y la bola de piedra. Aquí están las repeticiones de cada intensidad.
 - `src/fitness/carrera.js`: el modo Carrera. Se avanza moviendo los brazos; aquí están la longitud y la velocidad de las bolas malas.
 - `src/fitness/rivales.js`: los personajes con guantes que atacan y enseñan las dianas.
-- `src/fitness/musica.js`: la música de la clase y los sonidos, fabricados al momento.
-- `src/fitness/canciones.js`: las canciones de la carrera, una por tramo. Están en `public/fitness/musica/`, con sus autores y su licencia (CC0) en `LICENCIAS.md`.
+- `src/fitness/musica.js`: los sonidos, fabricados al momento (y la música que usan otros juegos).
+- `src/fitness/canciones.js`: las canciones, una por tramo en la carrera y una por asalto en la clase, con el reloj del juego atado a la canción. Están en `public/fitness/musica/`, con sus autores y su licencia (CC0) en `LICENCIAS.md`.
 
 ## Universo Turel (`/turel/`)
 

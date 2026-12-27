@@ -3,7 +3,8 @@
 // Se esquivan: e puñetazo de un rival (inclinarse al otro lado), h gancho de un rival (agacharse), t tronco, d tronco inclinado,
 // p bola de pinchos, S bola gigante (sentadilla). Bloques largos: C cuerda, P puerta, G giro, L costado, U puntillas. K bola de piedra.
 import { EJERCICIOS } from './ejercicios.js';
-export const INTENSIDAD = { suave: { bpm: 106, nivel: 1, tope: 2.6, viaje: 2.9, baja: 0.24, lado: 0.13 }, media: { bpm: 122, nivel: 2, tope: 4, viaje: 2.5, baja: 0.3, lado: 0.17 }, fuerte: { bpm: 134, nivel: 3, tope: 4, viaje: 2.1, baja: 0.36, lado: 0.2 } };
+// Ojo: las canciones de la clase están cortadas y ajustadas a este bpm; si cambia, hay que rehacerlas
+export const INTENSIDAD = { suave: { bpm: 108, nivel: 1, tope: 2.6, viaje: 2.9, baja: 0.24, lado: 0.13 }, media: { bpm: 122, nivel: 2, tope: 4, viaje: 2.5, baja: 0.3, lado: 0.17 }, fuerte: { bpm: 134, nivel: 3, tope: 4, viaje: 2.1, baja: 0.36, lado: 0.2 } };
 const I = 0, D = 1;
 const FRASES = {
   r: [[[0, 'r', I], [2, 'r', D], [4, 'r', I], [6, 'r', D]], [[0, 'r', I], [1, 'r', D], [4, 'r', I], [5, 'r', D]], [[0, 'r', I], [1, 'r', I], [2, 'r', D], [4, 'r', I], [5, 'r', I], [6, 'r', D]], [[0, 'r', I], [0.5, 'r', D], [2, 'r', I], [3, 'r', D], [4, 'r', I], [4.5, 'r', D], [6, 'r', I], [7, 'r', D]], [[0, 'r', I], [0.5, 'r', D], [1, 'r', I], [2, 'r', D], [3, 'r', I], [3.5, 'r', D], [4, 'r', I], [5, 'r', D], [6, 'r', I], [6.5, 'r', D]]],
@@ -27,7 +28,9 @@ export function clase(minutos, intensidad, sentado) {
   const mete = (tipo, seg, x = {}) => { const frases = Math.max(1, Math.round(seg / t8)); fases.push({ tipo, desde: en, hasta: en + frases, ...x, lista: x.f && reparte(x.f, frases - (tipo === 'asalto' ? FRASES_PIEDRA : 0)) }); en += frases; };
   mete('calienta', cal, { n: 'Calentamiento', di: 'Suave, para entrar en calor', f: 'rgsre' });
   for (let i = 0; i < n; i++) { mete('asalto', asalto, { num: i + 1, de: n, ...ASALTOS[i % 5] }); }
-  return { ...c, fases, frases: en, t8, dura: en * t8 };
+  // Una canción por asalto; la primera suena ya en el calentamiento
+  const canciones = [0, ...fases.filter((f) => f.num > 1).map((f) => f.desde)];
+  return { ...c, intensidad, fases, canciones, frases: en, t8, dura: en * t8 };
 }
 // Mete puñetazos en los ratos vacíos. Tras esquivar se deja un momento para volver al sitio; si hay un rival, son dianas suyas
 const ESQUIVA = 'tedphS';

@@ -5,11 +5,11 @@ import * as C from '../persecucion/camino.js';
 import { cuerpoMalo, cuerpoBueno, lisa } from '../persecucion/bolas.js';
 import { Bloque, rotulo, bocadillo, LETRA } from '../persecucion/piezas.js';
 import * as Persona from '../persona.js';
-import { arrancar, pausar as pausarSonido, paso as pasoMusica, son } from './musica.js';
+import { arrancar, pausar as pausarSonido, son } from './musica.js';
 import { clase, frase, relleno, FRASES_PIEDRA, INTENSIDAD } from './rutina.js';
 import { crearEjercicios, EJERCICIOS } from './ejercicios.js'; import { crearRivales } from './rivales.js';
 import { crearCarrera, LARGO } from './carrera.js';
-import { cancion, pararCancion, prepararCanciones, cualSuena, FIN } from './canciones.js';
+import { cancion, pararCancion, prepararCanciones, prepararClase, cancionClase, callarClase, cualSuena, FIN } from './canciones.js';
 import { ponerVuelta } from '../vuelta.js';
 
 THREE.ColorManagement.enabled = false;
@@ -78,19 +78,19 @@ function moverBruno(dt) {
 
 // ---------- Partida ----------
 // estado: 'menu', 'juega', 'pausa', 'fin'
-let reloj = 0, bolas = [], sig = 0, pasoM = 0, faseAhora = null; const cabeza = V(0, 1.62, 0), centro = V();
+let reloj = 0, bolas = [], sig = 0, faseAhora = null; const cabeza = V(0, 1.62, 0), centro = V();
 const AMBIENTES = [[0xd08a66, 0x34569c, 0x6bb86b], [0x8fc4e0, 0x2f6fc8, 0x7cc25a], [0xe0885a, 0x7a3f8c, 0xb8a05a], [0x3f7f92, 0x101c40, 0x4f9a86], [0xd87a9a, 0x3b3a94, 0x8a8ad0]].map((l) => l.map((c) => new THREE.Color(c))), j = { ambiente: 0, estado: 'menu', alto: 1.62, seg: 0.5, cola: [] }; let cl = null;
 const enCarrera = () => !!cl?.carrera, sentado = () => opciones.postura === 'sentado';
-function vaciar() { cancion(-1); carrera.quitar(); pistaPlana.visible = tarima.visible = true; C.mundo.matrix.copy(MUNDO0); C.mundo.matrixWorldNeedsUpdate = true; ejer.vaciar(); rivales.vaciar(); bolas.forEach(quitar); bolas = []; flotan.forEach((f) => { todo.remove(f.r.malla); f.r.malla.material.map.dispose(); f.r.malla.material.dispose(); }); flotan = []; }
+function vaciar() { cancion(-1); callarClase(); carrera.quitar(); pistaPlana.visible = tarima.visible = true; C.mundo.matrix.copy(MUNDO0); C.mundo.matrixWorldNeedsUpdate = true; ejer.vaciar(); rivales.vaciar(); bolas.forEach(quitar); bolas = []; flotan.forEach((f) => { todo.remove(f.r.malla); f.r.malla.material.map.dispose(); f.r.malla.material.dispose(); }); flotan = []; }
 function quitar(b) { todo.remove(b.g); if (b.s) todo.remove(b.s); }
 function empezar() {
-  arrancar(); vaciar(); guardado.opciones = { ...opciones }; guardar(); cl = opciones.modo === 'carrera' ? { ...INTENSIDAD[opciones.intensidad], bpm: { suave: 118, media: 126, fuerte: 134 }[opciones.intensidad], carrera: true, dura: 130 } : clase(opciones.minutos, opciones.intensidad, sentado()); reloj = 0; sig = 1; pasoM = 0; faseAhora = null; callar = avisoHasta = animoHasta = habla = 0;
+  arrancar(); vaciar(); guardado.opciones = { ...opciones }; guardar(); cl = opciones.modo === 'carrera' ? { ...INTENSIDAD[opciones.intensidad], bpm: { suave: 118, media: 126, fuerte: 134 }[opciones.intensidad], carrera: true, dura: 130 } : clase(opciones.minutos, opciones.intensidad, sentado()); reloj = 0; sig = 1; faseAhora = null; callar = avisoHasta = animoHasta = habla = 0;
   Object.assign(j, { estado: 'juega', seg: 60 / cl.bpm, nivel: cl.nivel, puntos: 0, racha: 0, mejor: 0, golpes: 0, total: 0, sentadillas: 0, troncos: 0, esquivas: 0, muros: 0, rotas: 0, piedras: 0, ejercicios: 0, completos: 0, reps: 0, otraGiga: 0, ambiente: 0, visto: {}, fuerzas: 0, precis: 0, fuerza: 0, precision: 0, ultimos: [], fallos: 0, flojos: 0, cuenta: 9, cola: [], alto: Math.max(0.9, cabeza.y), sat: 0.3 });
-  C.borrar(0.3); poniendo(false); if (enCarrera()) { pistaPlana.visible = tarima.visible = false; carrera.empezar(); pararCancion(false); cancion(0); } else decir('¡Puños arriba!', 3, 3); $('#final').hidden = true;
+  C.borrar(0.3); poniendo(false); if (enCarrera()) { pistaPlana.visible = tarima.visible = false; carrera.empezar(); pararCancion(false); cancion(0); } else pararCancion(false), prepararClase(opciones.intensidad, true), decir('¡Puños arriba!', 3, 3); $('#final').hidden = true;
 }
 const poniendo = (si) => { pads.forEach((p) => { p.g.visible = si && xr.isPresenting && p.va(); }); titulo.malla.visible = si && xr.isPresenting; marcador.malla.visible = !si; };
 function acabar() {
-  j.estado = 'fin'; vaciar(); son.gana(); const hoy = new Date().toLocaleDateString('sv'), ayer = new Date(Date.now() - 864e5).toLocaleDateString('sv');
+  j.estado = 'fin'; vaciar(); cancion(FIN); const hoy = new Date().toLocaleDateString('sv'), ayer = new Date(Date.now() - 864e5).toLocaleDateString('sv');
   if (guardado.dia !== hoy) { guardado.seguidos = guardado.dia === ayer ? (guardado.seguidos || 0) + 1 : 1; guardado.dia = hoy; } guardado.clases = (guardado.clases || 0) + 1; guardado.record = Math.max(guardado.record || 0, j.puntos); guardar();
   const por = j.total ? Math.round(j.golpes / j.total * 100) : 0; j.estrellas = por >= 85 ? 3 : por >= 60 ? 2 : 1; C.pintar(AMARILLO, 1.05); decir(por >= 60 ? '¡Qué crac! Bebe agua' : '¡Bien hecho! Bebe agua', 99, 9, 1);
   resumen = [`${j.golpes} golpes de ${j.total} (${por} %)`, ...(sentado() ? [] : [`${j.sentadillas} sentadillas de ${j.troncos}`]), `${j.esquivas} esquivas de ${j.muros} · ${j.rotas} bolas de piedra de ${j.piedras}`, `${j.completos} ejercicios completos de ${j.ejercicios}`, `Mejor racha: ${j.mejor} · Fuerza: ${j.golpes ? Math.round(j.fuerzas / j.golpes * 100) : 0} %`, guardado.seguidos > 1 ? `${guardado.seguidos} días seguidos` : `${guardado.clases} ${guardado.clases === 1 ? 'clase hecha' : 'clases hechas'}`];
@@ -115,7 +115,7 @@ function pad(f, x, w, grupo, valor, texto) {
 [[5, '5 min'], [10, '10 min'], [15, '15 min']].forEach(([v, t], i) => pad(0, (i - 1) * 0.27, 0.25, 'minutos', v, t)); [['suave', 'Suave'], ['media', 'Media'], ['fuerte', 'Fuerte']].forEach(([v, t], i) => pad(1, (i - 1) * 0.27, 0.25, 'intensidad', v, t)); [['pie', 'De pie'], ['sentado', 'Sentado']].forEach(([v, t], i) => pad(2, (i - 0.5) * 0.4, 0.38, 'postura', v, t)); pad(3.25, 0, 0.6, 'empezar', 1, ''); [['clase', 'Clase'], ['carrera', 'Carrera']].forEach(([v, t], i) => pad(-1.05, (i - 0.5) * 0.4, 0.38, 'modo', v, t));
 function elegir(p) { son.toque(); if (p.grupo === 'empezar') { if (j.estado === 'pausa') pausa(false); else if (reloj > esperaMenu) empezar(); return; } opciones[p.grupo] = p.valor; pintarMenu(); if (p.grupo === 'modo') { if (j.estado === 'fin') j.estado = 'menu'; mostrarMenu(); } }
 const silencio = (si) => { pausarSonido(si); pararCancion(si || j.estado === 'pausa'); };
-const pintarMenu = () => { if (opciones.modo === 'carrera') prepararCanciones(); const f = $('#duracion'); if (f) f.hidden = opciones.modo === 'carrera'; pads.forEach((p) => p.pinta()); document.querySelectorAll('[data-op]').forEach((b) => { const [k, v] = b.dataset.op.split(':'); b.setAttribute('aria-pressed', String(opciones[k]) === v); }); };
+const pintarMenu = () => { if (opciones.modo === 'carrera') prepararCanciones(); else prepararClase(opciones.intensidad); const f = $('#duracion'); if (f) f.hidden = opciones.modo === 'carrera'; pads.forEach((p) => p.pinta()); document.querySelectorAll('[data-op]').forEach((b) => { const [k, v] = b.dataset.op.split(':'); b.setAttribute('aria-pressed', String(opciones[k]) === v); }); };
 let esperaMenu = 0;
 function mostrarMenu() {
   esperaMenu = reloj + 1.2; const y = Math.max(1.05, Math.min(1.75, cabeza.y)); pads.forEach((p) => { p.g.position.set(centro.x + p.x, y - 0.2 - p.f * 0.125, centro.z - 0.52); p.g.rotation.x = -0.25; p.dentro = true; }); titulo.malla.position.set(centro.x, y + 0.42, centro.z - 1.5); poniendo(true); pintarMenu();
@@ -267,7 +267,7 @@ function paso(dt) {
     if (bn < 1) { const q = Math.ceil((cl.t8 - reloj) / j.seg); if (q !== j.cuenta) { j.cuenta = q; if (q <= 3 && q > 0) { son.cuenta(false); avisar(String(q), 0.9); } } }
     while (sig < cl.frases && sig * cl.t8 - cl.viaje - 0.1 < reloj) { const x = cl.fases.find((y) => sig >= y.desde && sig < y.hasta); adaptar(); const nueva = frase(x, sig, j.nivel, sentado(), azar), riv = nueva.filter((e) => 'ehc'.includes(e.k)); if (riv.length) rivales.llama(sig, sig * cl.t8 + riv[0].b * j.seg, sig * cl.t8 + riv[riv.length - 1].b * j.seg, cl.viaje); nueva.forEach((e) => { e.num = sig; const T = sig * cl.t8 + e.b * j.seg; if (T > reloj + 0.8) j.cola.push({ e, T }); }); sig++; }
     j.cola = j.cola.filter((q) => { if (q.T - cl.viaje > reloj) return true; lanzar(q.e, q.T); const b = bolas[bolas.length - 1]; if (b && b.T - reloj < cl.viaje - 0.3) b.tarde = true; return false; });
-    const s16 = j.seg / 4; while (pasoM * s16 < reloj + 0.12) { const x = cl.fases.find((y) => pasoM / 32 >= y.desde && pasoM / 32 < y.hasta), fz = !x ? 1 : x.tipo === 'calienta' ? 1 : x.tipo === 'asalto' ? (pasoM / 32 > x.hasta - 3 || j.nivel > 2.4 ? 3 : 2) : 0; pasoMusica(pasoM, pasoM * s16 - reloj, fz, s16); pasoM++; }
+    { const n = cl.canciones.findLastIndex((d) => bn >= d), va = cancionClase(cl.intensidad, n, reloj - cl.canciones[n] * cl.t8); reloj += va * Math.min(1, dt * 1.5); }
     moverBolas(dt); ejer.paso(dt); rivales.mover(dt);
     const sobra = ejer.sobra(); if (sobra) seguir(sobra);
     const fin = f ? Math.max(0, Math.ceil((f.hasta - bn) * cl.t8)) : 0, pct = (x) => Math.round(x * 20) / 20; const ea = ejer.activo, ro = ejer.roca; alza += ((ro || ea?.k === 'P' ? 1 : 0) - alza) * Math.min(1, dt * 4); if (camara.aspect >= 1 || xr.isPresenting) marcador.malla.position.y = 2.05 + 1.0 * alza; if (ea && ea.T - reloj < 1) pintaEjercicio(ea.n, ea.zona, ea.seg ? `${Math.max(0, Math.ceil(ea.meta - ea.cuenta))} s` : `${ea.cuenta} de ${ea.meta}`, ea.cuenta / ea.meta); else if (ro && ro.T - reloj < 1.8) pintaPiedra(Math.max(0, ro.vida), ro.vida / ro.total, ro.ultima, ro); else marcador.escribir([f?.n, f?.num, fin, j.racha, pct(j.fuerza), pct(j.precision)].join(), (g, w, h) => {
