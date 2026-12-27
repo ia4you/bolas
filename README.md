@@ -71,6 +71,16 @@ Se crean hasta seis personajes cogiendo pelos, ropa y bolas de color, y con un p
 - `src/taller/main.js`: tu gente y su vida en el salón, manos, paneles y botones sin gafas. `sonido.js`: sonidos y voz inventada.
 - `modelado/taller.py`: crea las piezas de `public/taller/`. Para añadir un pelo o una prenda, ponlo en `PIEZAS` y en la lista de `sala.js`.
 
+## El pueblo alemán (`/aleman/`)
+
+Alemán general, con cuatro juegos en una plaza: La casa (lanzas der, die o das a cada objeto), El café (coges lo que quieres pedir, eliges el artículo y pagas), La gata (la pones donde te dicen y luego eliges den o dem) y Las bolas (juntas palabras para formar frases). El contenido sale de la web de alemán (repo `ia4you/aleman`). Las estrellas, los días jugados y lo que falta por repasar se guardan en el navegador (`localStorage`, clave `aleman`).
+
+- `src/aleman/palabras.js`: todo el texto en alemán y español.
+- `src/aleman/juegos.js`: las reglas de los cuatro juegos y cómo se cogen, se lanzan y se sueltan las piezas.
+- `src/aleman/sitios.js`: la plaza, las habitaciones, el café y los objetos.
+- `src/aleman/main.js`: el hilo, las voces, los paneles, las manos y la página sin gafas.
+- Las voces están en `public/aleman/voces/` y las crea `modelado/voces.py` (quinto argumento: `aleman`).
+
 ## La consulta (`/consulta/`)
 
 Alemán médico, con cuatro juegos: La consulta (escuchas a un paciente, le preguntas en alemán y completas su ficha), El cuerpo (cada órgano a su sitio), El instrumental (le das al médico lo que pide) y Las parejas (la palabra de la calle con la de médico). Las estrellas se guardan en el navegador (`localStorage`, clave `consulta`).

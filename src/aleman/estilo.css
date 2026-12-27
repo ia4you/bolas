@@ -1,0 +1,8 @@
+/* Encima de los estilos de La consulta, que tiene la misma hoja de abajo */
+body{background:#f0a9c4}#portada{background:linear-gradient(#1e184e00 34%,#1e184ef0 62%)}#portada .pasos b{color:#ffd93d}
+#abajo{background:#1e184ef7}@media (orientation:portrait){#abajo{min-height:0}}
+#arriba{font-size:15px;color:#cfc6ee;margin-bottom:-6px}#arriba:empty{display:none}#abajo h2{color:#fff;font-size:25px;line-height:1.25}.trozo{border-radius:10px;padding:0 9px 2px}#busca{font-size:16px;color:#cfc6ee}
+.arts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#abajo .art{font-size:24px;padding:18px 0}#abajo button:disabled{opacity:.5}#abajo button.mal:disabled{opacity:1}
+.menus{display:grid;gap:8px}.est{color:#ffd93d;letter-spacing:2px}#dice{z-index:1}
+#abajo .utiles button{font-size:15px;padding:11px 14px}
+@media (orientation:landscape) and (min-width:900px){#portada{justify-content:center;background:linear-gradient(90deg,#1e184ef7 38%,#1e184e00 56%);padding-left:max(28px,4vw)}#portada>*{max-width:min(40ch,32vw)}#portada h1{font-size:clamp(40px,5vw,72px)}}

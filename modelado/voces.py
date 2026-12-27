@@ -1,13 +1,13 @@
-# Crea las voces en alemán de La consulta: public/consulta/voces/*.mp3 (y -l.mp3, la misma frase más despacio).
+# Crea las voces en alemán de La consulta y de El pueblo alemán: public/<juego>/voces/*.mp3 (y -l.mp3, la misma frase más despacio).
 #   node --input-type=module -e "import('./src/consulta/casos.js').then((m) => console.log(JSON.stringify(m.voces())))" > /tmp/voces.json
-#   python modelado/voces.py /tmp/voces.json <modelos> [parte] [partes]      (con partes se reparte entre varios procesos)
+#   python modelado/voces.py /tmp/voces.json <modelos> [parte] [partes] [juego]      (con partes se reparte entre varios procesos; juego: consulta, si no se dice, o aleman, con su palabras.js)
 # Necesita ffmpeg, pip install sherpa-onnx==1.13.8 numpy y, en <modelos>, estos dos de https://github.com/k2-fsa/sherpa-onnx/releases :
 #   tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11 (la voz) y asr-models/sherpa-onnx-whisper-small (escucha cada frase: de varios intentos queda el que mejor se entiende)
 import difflib, json, os, re, subprocess, sys
 import numpy as np, sherpa_onnx as so
 lista, D = json.load(open(sys.argv[1])), sys.argv[2] + '/'; parte, partes = (int(x) for x in (sys.argv[3:5] or (0, 1)))
-sale = 'public/consulta/voces'; os.makedirs(sale, exist_ok=True)
-QUIEN = {'keller': 2, 'vogt': 3, 'wagner': 8, 'brandt': 7, 'medica': 2, 'medico': 8}
+sale = f"public/{sys.argv[5] if len(sys.argv) > 5 else 'consulta'}/voces"; os.makedirs(sale, exist_ok=True)
+QUIEN = {'keller': 2, 'vogt': 3, 'wagner': 8, 'brandt': 7, 'medica': 2, 'medico': 8, 'ella': 2, 'camarero': 8}
 a, w = D + 'sherpa-onnx-supertonic-3-tts-int8-2026-05-11/', D + 'sherpa-onnx-whisper-small/small-'
 voz = so.OfflineTts(so.OfflineTtsConfig(model=so.OfflineTtsModelConfig(num_threads=1, supertonic=so.OfflineTtsSupertonicModelConfig(duration_predictor=a + 'duration_predictor.int8.onnx', text_encoder=a + 'text_encoder.int8.onnx', vector_estimator=a + 'vector_estimator.int8.onnx', vocoder=a + 'vocoder.int8.onnx', tts_json=a + 'tts.json', unicode_indexer=a + 'unicode_indexer.bin', voice_style=a + 'voice.bin'))))
 oido = so.OfflineRecognizer.from_whisper(encoder=w + 'encoder.int8.onnx', decoder=w + 'decoder.int8.onnx', tokens=w + 'tokens.txt', language='de', num_threads=1)

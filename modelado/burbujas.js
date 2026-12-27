@@ -1,4 +1,4 @@
-// Las siete escenas que van dentro de las burbujas de la galería. Se montan con las piezas de cada juego y se «hornean»:
+// Las ocho escenas que van dentro de las burbujas de la galería. Se montan con las piezas de cada juego y se «hornean»:
 // una sola malla por burbuja, con el color en los puntos. Se usa con: node modelado/burbujas.cjs (deja public/galeria/*.bin)
 import '@fontsource/bricolage-grotesque/700.css'; import '@fontsource/bricolage-grotesque/800.css'; import '@fontsource/instrument-sans/600.css';
 import * as THREE from 'three';
@@ -13,6 +13,7 @@ import { todos } from '../src/ruleta/jugadores.js';
 import * as BT from '../src/turel/base.js';
 import * as N from '../src/turel/naves.js';
 import { cristal } from '../src/cristal.js';
+import { hacerGata } from '../src/aleman/sitios.js';
 THREE.ColorManagement.enabled = false;
 await Promise.all([`800 40px ${LETRA}`, `700 40px ${LETRA}`, '600 40px "Instrument Sans"'].map((q) => document.fonts.load(q)));
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), PI = Math.PI;
@@ -32,7 +33,8 @@ const JUEGOS = {
   turel: { suelo: 0 },
   ruleta: { suelo: 0x6b2a3e },
   taller: { suelo: 0xc98a58 },
-  consulta: { suelo: 0xe0b27a }
+  consulta: { suelo: 0xe0b27a },
+  aleman: { suelo: 0xe6c0ae }
 };
 const abeto = (b, x, z, h, y = SUELO) => { b.pon(cil(0.03, 0.045, 0.3, 7), 0x6a4630, [x, y + 0.12, z]); for (let k = 0; k < 4; k++) b.pon(cono, [0x1f6a50, 0x27795a, 0x318a64, 0x3f9c70][k], [x, y + h * (0.3 + k * 0.2), z], { esc: [h * (0.27 - k * 0.05), h * 0.34, h * (0.27 - k * 0.05)], rot: [0, k, 0] }); };
 const seta = (b, x, z, h, c) => b.pon(cil(0.02, 0.03, h, 8), 0xfff3e0, [x, SUELO + h / 2, z]).pon(new THREE.SphereGeometry(1, 16, 8, 0, 7, 0, PI / 2), c, [x, SUELO + h * 0.85, z], { esc: [h * 0.55, h * 0.45, h * 0.55] });
@@ -109,6 +111,15 @@ const HACER = {
     await personaje(g, [0, y, 0.12], 1.5, 0, { pelo: 'media', ropa: 'camiseta', pose: 'dolor', t: 3, mira: null, asiento: 0.5, col: { piel: 0xf0bf98, pelo: 0x7a3f24, tela: 0xffc04a, tela2: 0xffffff, pantalon: 0x3f5f9a, zapato: 0xffffff, iris: 0x4a7f9a } });
     const n = new Bloque().pon(E, 0x22c7c0); for (const q of [-1, 1]) n.pon(e8, 0x14181d, [q * 0.32, 0.2, 0.93], { esc: [0.11, 0.17, 0.07] }).pon(e8, 0xffffff, [q * 0.29, 0.27, 0.99], { esc: 0.045 }).pon(e8, 0xffa8b8, [q * 0.58, -0.06, 0.82], { esc: [0.13, 0.08, 0.05] }); n.pon(new THREE.TorusGeometry(0.2, 0.035, 6, 14, PI), 0x14181d, [0, -0.02, 0.99], { rot: [0, 0, PI] }).pon(RB(1.25, 0.42, 0.95, 0.12), 0xffffff, [0, 1.05, 0]).pon(caja, 0xff4d5e, [0, 1.06, 0.48], { esc: [0.3, 0.1, 0.03] }).pon(caja, 0xff4d5e, [0, 1.06, 0.48], { esc: [0.1, 0.3, 0.03] });
     pon(n.geo(), std({ roughness: 0.3 }), [0.58, y + 0.67, 0.02], 0.155, g).rotation.set(-0.05, -0.3, 0);
+  },
+  async aleman(g) { // dos casas con entramado, la gata sentada en la plaza y las bolas der, die y das
+    const RB = (x, y, z, r) => new RoundedBoxGeometry(x, y, z, 3, r).toNonIndexed(), y = SUELO, b = new Bloque(), vi = 0x5a3a30, techo = new THREE.ExtrudeGeometry(new THREE.Shape([[-0.42, 0], [0.42, 0], [0, 0.46]].map((p) => new THREE.Vector2(...p))), { depth: 0.55, bevelEnabled: false });
+    for (const [x, z, ry, k, te] of [[-0.62, -0.62, 0.3, 0xffdca6, 0xe2574c], [0.62, -0.62, -0.3, 0xffc6d8, 0x3f6be0]]) {
+      const m = new THREE.Matrix4().makeRotationY(ry).setPosition(x, y, z), o = (q = {}) => ({ ...q, dentro: m }); b.pon(caja, k, [0, 0.45, -0.28], o({ esc: [0.84, 0.9, 0.55] })).pon(techo, k, [0, 0.9, -0.555], o()); for (const q of [-1, 1]) b.pon(RB(0.72, 0.05, 0.68, 0.02), te, [q * 0.235, 1.135, -0.28], o({ rot: [0, 0, -q * 0.83] })).pon(caja, vi, [q * 0.4, 0.45, 0.01], o({ esc: [0.04, 0.9, 0.03] })).pon(caja, vi, [q * 0.27, 0.72, 0.01], o({ esc: [0.035, 0.4, 0.03], rot: [0, 0, -q * 0.5] })).pon(caja, 0xffffff, [q * 0.13, 0.73, 0.012], o({ esc: [0.19, 0.22, 0.03] })).pon(caja, 0xffdf86, [q * 0.13, 0.73, 0.02], o({ esc: [0.15, 0.18, 0.03] }));
+      for (const h of [0.55, 0.9]) b.pon(caja, vi, [0, h, 0.01], o({ esc: [0.84, 0.04, 0.035] })); b.pon(caja, vi, [0, 1.1, 0.01], o({ esc: [0.035, 0.36, 0.03] })).pon(RB(0.22, 0.44, 0.04, 0.02), te, [-0.18, 0.22, 0.015], o()).pon(caja, 0xffffff, [0.18, 0.3, 0.012], o({ esc: [0.28, 0.26, 0.03] })).pon(caja, 0xffdf86, [0.18, 0.3, 0.02], o({ esc: [0.24, 0.22, 0.03] })); for (let i = 0; i < 4; i++) b.pon(e8, [0xff5a7a, 0xffc93d][i % 2], [0.075 + i * 0.07, 0.16, 0.05], o({ esc: 0.04 })); }
+    for (let i = 0; i < 40; i++) { const a = i * 2.4, r = 0.24 * Math.sqrt(i); b.pon(cil(0.09, 0.09, 0.012, 9), [0xf0d3c4, 0xd9b0a0, 0xf7dfd2][i % 3], [Math.cos(a) * r, y + 0.006, Math.sin(a) * r * 0.75 + 0.45]); } pon(b.geo(), std({ roughness: 0.65 }), [0, 0, 0], 1, g);
+    pon(hacerGata(), std({ roughness: 0.6 }), [0, y, 0.22], 0.72, g);
+    [['der', '#2f7df0', -0.62, 0.5], ['die', '#ee3f5c', 0, 0.95], ['das', '#1f9d5b', 0.62, 0.5]].forEach(([t, k, x, z]) => { const m = pon(new THREE.SphereGeometry(0.2, 32, 20), new THREE.MeshStandardMaterial({ roughness: 0.3, map: lienzo(1024, 512, (c) => { c.fillStyle = k; c.fillRect(0, 0, 1024, 512); c.fillStyle = '#fff'; c.font = `800 190px ${LETRA}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, 512, 246); }) }), [x, y + 0.2, z], 1, g); m.rotation.y = -PI / 2; });
   }
 };
 
