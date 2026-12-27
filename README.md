@@ -21,7 +21,7 @@ La portada solo dice «Bienvenido al universo Turel» y tiene un botón, «Acced
 - `src/entrada/mundo.js`: el cielo, el camino y las burbujas. Para añadir un juego, ponlo en `JUEGOS` y crea su escena.
 - `src/entrada/main.js`: caminar, señalar, tocar, entrar y volver.
 - `src/entrada/puente.js`: pasa la sesión de VR de la galería al juego y al revés, sin salir de VR. Cada juego se abre en un marco con su propia página. Si un juego no consigue dibujar así, se abre su página.
-- `src/vuelta.js`: la burbuja «Volver a la galería» que cada juego enseña a tu izquierda.
+- `src/vuelta.js`: la burbuja «Volver a la galería» que cada juego enseña a tu izquierda. Se toca con cualquier parte de la mano, o se señala y se mantiene el gatillo.
 - `modelado/burbujas.js` y `burbujas.cjs`: montan las escenas con piezas de los juegos y crean `public/galeria/*.bin`.
 
 ## La persecución (`/persecucion/`)

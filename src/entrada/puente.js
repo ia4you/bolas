@@ -42,5 +42,6 @@ export async function abrir(url, { suelta }) {
 }
 export async function volver(renderer, bucle) {
   if (quien !== 'juego' || !sesion) return false; const s = sesion;
+  try { marco.contentWindow.requestAnimationFrame = () => 0; } catch (e) { console.warn(e); } // el juego que se va no debe seguir dibujando en su página
   despedir('juego'); quien = 'galeria'; renderer.setAnimationLoop(bucle); await renderer.xr.setSession(s); presentar(); setTimeout(cerrarMarco, 250); return true;
 }

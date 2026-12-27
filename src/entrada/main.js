@@ -75,7 +75,14 @@ async function entrar(j, m) {
     Puente.cerrar(); location.href = j.url;
   }
 }
-window.galeria = { async volver() { pausarSonido(false); sentido = -1; abre = 1; if (await Puente.volver(renderer, bucle)) { suena.vuelve(); decir('¿A qué jugamos ahora?', 5); } } };
+let pintados = 0;
+window.galeria = { async volver() {
+  pausarSonido(false); sentido = -1; abre = 1; const casa = () => { Puente.cerrar(); location.href = '/'; }; pintados = 0;
+  try { if (!await Puente.volver(renderer, bucle)) return; } catch (e) { console.warn(e); casa(); return; }
+  suena.vuelve(); decir('¿A qué jugamos ahora?', 5);
+  // si la galería no consigue volver a dibujar, se sale a la portada en vez de quedarse a oscuras
+  const mira = (veces) => setTimeout(() => { const x = xr.getSession(); if (pintados > 2 || !x) return; if (x.visibilityState !== 'visible') mira(veces); else if (veces) mira(veces - 1); else casa(); }, 1500); mira(3);
+} };
 function moverEntrada(dt) {
   if (abierto) { abre = corta(abre + sentido * dt / (quieto ? 0.2 : 0.95), 0, 1); if (sentido < 0 && abre <= 0) abierto = null; }
   const ve = !!abierto && sentido > 0 && abre > 0.75; cargando.malla.visible = ve; if (ve) { cargando.malla.position.copy(cabeza).addScaledVector(frente, 1.9).add(v1.set(0, 0.1, 0)); cargando.malla.lookAt(cabeza); }
@@ -92,7 +99,7 @@ function bucle(now, cuadro) {
   const dt = corta((now - ultimo) / 1000 || 0.016, 0.001, 0.05); ultimo = now;
   if (xr.isPresenting && cuadro) { const pose = cuadro.getViewerPose(xr.getReferenceSpace()); if (!pose) return; const { position: p, orientation: o } = pose.transform; if (colocar && !--colocar) calibrar(p, o); yo.updateMatrixWorld(true); yo.localToWorld(cabeza.copy(p)); lento += ((dt > 0.0175 && dt < 0.05 ? 1 : 0) - lento) * Math.min(1, dt / 2.5); if (lento > 0.5) xr.setFoveation(1); }
   else { if (document.hidden) return; const a = quieto ? 0 : t * 0.12; camara.position.set(0.2 * Math.sin(a), 1.75, 1.6); camara.lookAt(0.3 + 0.5 * Math.sin(a * 0.7), camara.aspect < 1 ? 1.1 : 1.45, -9); camara.updateMatrixWorld(); if (!abierto) camara.getWorldPosition(cabeza); else camara.getWorldPosition(cabeza); }
-  paso(dt); renderer.render(escena, camara);
+  paso(dt); renderer.render(escena, camara); if (xr.isPresenting) pintados++;
 }
 function medir() { if (xr.isPresenting || Puente.enJuego()) return; renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75)); renderer.setSize(innerWidth, innerHeight); camara.aspect = innerWidth / innerHeight; camara.fov = camara.aspect < 1 ? 86 : 66; camara.updateProjectionMatrix(); } addEventListener('resize', medir); medir();
 
