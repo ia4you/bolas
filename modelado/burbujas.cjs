@@ -8,7 +8,7 @@ const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' }
 const s = http.createServer((q, r) => { const f = path.join(W, q.url === '/' ? 'index.html' : q.url.split('?')[0]); if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(8124);
 (async () => {
   const { MeshoptSimplifier: S } = await import('meshoptimizer'); await S.ready; const b = await require('playwright').chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }); fs.mkdirSync(RAIZ + '/public/galeria', { recursive: true });
-  for (const k of process.argv.length > 3 ? process.argv.slice(3) : ['mezcla', 'persecucion', 'fitness', 'turel', 'ruleta', 'taller', 'consulta', 'aleman']) {
+  for (const k of process.argv.length > 3 ? process.argv.slice(3) : ['mezcla', 'persecucion', 'fitness', 'turel', 'ruleta', 'taller', 'consulta', 'aleman', 'mir']) {
     const p = await b.newPage(); p.setDefaultTimeout(200000); p.on('pageerror', (e) => console.log('ERR', e.stack)); await p.goto('http://localhost:8124/'); await p.waitForFunction(() => window.listo); const d = await p.evaluate((q) => hornear(q), k); await p.close();
     const ab = (x) => { const u = Buffer.from(x, 'base64'); return u.buffer.slice(u.byteOffset, u.byteOffset + u.length); }, P = new Float32Array(ab(d.P)), N = new Float32Array(ab(d.N)), C = new Float32Array(ab(d.C)), I = new Uint32Array(ab(d.I)), n = P.length / 3;
     // juntar los puntos iguales

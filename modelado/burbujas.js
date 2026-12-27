@@ -1,4 +1,4 @@
-// Las ocho escenas que van dentro de las burbujas de la galería. Se montan con las piezas de cada juego y se «hornean»:
+// Las escenas que van dentro de las burbujas de la galería. Se montan con las piezas de cada juego y se «hornean»:
 // una sola malla por burbuja, con el color en los puntos. Se usa con: node modelado/burbujas.cjs (deja public/galeria/*.bin)
 import '@fontsource/bricolage-grotesque/700.css'; import '@fontsource/bricolage-grotesque/800.css'; import '@fontsource/instrument-sans/600.css';
 import * as THREE from 'three';
@@ -14,6 +14,7 @@ import * as BT from '../src/turel/base.js';
 import * as N from '../src/turel/naves.js';
 import { cristal } from '../src/cristal.js';
 import { hacerGata } from '../src/aleman/sitios.js';
+import { masa, organo, TORSO } from '../src/consulta/formas.js';
 THREE.ColorManagement.enabled = false;
 await Promise.all([`800 40px ${LETRA}`, `700 40px ${LETRA}`, '600 40px "Instrument Sans"'].map((q) => document.fonts.load(q)));
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), PI = Math.PI;
@@ -34,7 +35,8 @@ const JUEGOS = {
   ruleta: { suelo: 0x6b2a3e },
   taller: { suelo: 0xc98a58 },
   consulta: { suelo: 0xe0b27a },
-  aleman: { suelo: 0xe6c0ae }
+  aleman: { suelo: 0xe6c0ae },
+  mir: { suelo: 0x33406e }
 };
 const abeto = (b, x, z, h, y = SUELO) => { b.pon(cil(0.03, 0.045, 0.3, 7), 0x6a4630, [x, y + 0.12, z]); for (let k = 0; k < 4; k++) b.pon(cono, [0x1f6a50, 0x27795a, 0x318a64, 0x3f9c70][k], [x, y + h * (0.3 + k * 0.2), z], { esc: [h * (0.27 - k * 0.05), h * 0.34, h * (0.27 - k * 0.05)], rot: [0, k, 0] }); };
 const seta = (b, x, z, h, c) => b.pon(cil(0.02, 0.03, h, 8), 0xfff3e0, [x, SUELO + h / 2, z]).pon(new THREE.SphereGeometry(1, 16, 8, 0, 7, 0, PI / 2), c, [x, SUELO + h * 0.85, z], { esc: [h * 0.55, h * 0.45, h * 0.55] });
@@ -120,6 +122,13 @@ const HACER = {
     for (let i = 0; i < 40; i++) { const a = i * 2.4, r = 0.24 * Math.sqrt(i); b.pon(cil(0.09, 0.09, 0.012, 9), [0xf0d3c4, 0xd9b0a0, 0xf7dfd2][i % 3], [Math.cos(a) * r, y + 0.006, Math.sin(a) * r * 0.75 + 0.45]); } pon(b.geo(), std({ roughness: 0.65 }), [0, 0, 0], 1, g);
     pon(hacerGata(), std({ roughness: 0.6 }), [0, y, 0.22], 0.72, g);
     [['der', '#2f7df0', -0.62, 0.5], ['die', '#ee3f5c', 0, 0.95], ['das', '#1f9d5b', 0.62, 0.5]].forEach(([t, k, x, z]) => { const m = pon(new THREE.SphereGeometry(0.2, 32, 20), new THREE.MeshStandardMaterial({ roughness: 0.3, map: lienzo(1024, 512, (c) => { c.fillStyle = k; c.fillRect(0, 0, 1024, 512); c.fillStyle = '#fff'; c.font = `800 190px ${LETRA}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, 512, 246); }) }), [x, y + 0.2, z], 1, g); m.rotation.y = -PI / 2; });
+  },
+  async mir(g) { // el cuerpo de las estadísticas, con los órganos de colores, y las cuatro respuestas del test
+    const y = SUELO, b = new Bloque(), S = 0x35c07f, A = 0xf2b02e, X = 0xe8533a, c = new THREE.Group(); b.pon(cil(0.62, 0.7, 0.12, 64), 0xf0c35e, [0, y + 0.06, 0]).pon(cil(0.56, 0.56, 0.03, 64), 0xffffff, [0, y + 0.13, 0]); pon(b.geo(), std(), [0, 0, 0], 1, g);
+    c.position.set(0, y + 1.25, 0); c.scale.setScalar(0.0198); g.add(c); // de cristal no se puede hornear: detrás de los órganos va media silueta
+    pon(masa({ ...TORSO, f: (p) => Math.max(TORSO.f(p), p[2] + 3) }), new THREE.MeshStandardMaterial({ color: 0xa9dcf2, roughness: 0.4 }), [0, 0, 0], 1, c);
+    for (const [id, k] of [['gehirn', S], ['luftroehre', A], ['lunge', A], ['herz', S], ['leber', X], ['magen', X], ['darm', X], ['nieren', A]]) { const o = organo(id); o.g.position.copy(o.centro); o.g.children[0].children[0].material = new THREE.MeshStandardMaterial({ color: k, roughness: 0.32 }); c.add(o.g); }
+    [['A', '#2d3038', -0.92, -0.45, 0.55], ['B', '#2d3038', -0.5, -0.56, 1.02], ['C', '#f0c35e', 0.5, -0.56, 1.02], ['D', '#2d3038', 0.92, -0.45, 0.55]].forEach(([t, k, x, h, z]) => { const m = pon(new THREE.SphereGeometry(0.2, 32, 20), new THREE.MeshStandardMaterial({ roughness: 0.3, map: lienzo(1024, 512, (q) => { q.fillStyle = k; q.fillRect(0, 0, 1024, 512); q.fillStyle = t === 'C' ? '#16181d' : '#fff'; q.font = `800 250px ${LETRA}`; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(t, 512, 262); }) }), [x, h, z], 1, g); m.rotation.y = -PI / 2; });
   }
 };
 
