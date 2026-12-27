@@ -71,14 +71,6 @@ Se crean hasta seis personajes cogiendo pelos, ropa y bolas de color, y con un p
 - `src/taller/main.js`: tu gente y su vida en el salón, manos, paneles y botones sin gafas. `sonido.js`: sonidos y voz inventada.
 - `modelado/taller.py`: crea las piezas de `public/taller/`. Para añadir un pelo o una prenda, ponlo en `PIEZAS` y en la lista de `sala.js`.
 
-## El MIR (`/mir/`)
-
-Demo con preguntas reales del examen MIR (convocatorias de 2021 a 2024): cada pregunta es un paciente con su imagen en una pantalla de luz, y las estadísticas son un cuerpo de cristal con los órganos del color de los aciertos. Los resultados se guardan solo en el navegador (`localStorage`, clave `mir`); no está conectada con la web del MIR (repo `ia4you/mir`), de donde salen las preguntas y las imágenes.
-
-- `src/mir/preguntas.js`: las preguntas, sus opciones (la correcta, la primera), la explicación y lo que dice cada paciente. Las respuestas están comprobadas con la plantilla oficial. Las imágenes están en `public/mir/`.
-- `src/mir/cuerpo.js`: el cuerpo de las estadísticas, sus colores y por dónde se toca cada órgano.
-- `src/mir/main.js`: el test, lo guardado, los paneles, las manos y la página sin gafas. La sala y los pacientes son los de La consulta (`sala.js`, `formas.js`, `posturas.js`).
-
 ## El pueblo alemán (`/aleman/`)
 
 Alemán general, con cuatro juegos en una plaza: La casa (lanzas der, die o das a cada objeto), El café (coges lo que quieres pedir, eliges el artículo y pagas), La gata (la pones donde te dicen y luego eliges den o dem) y Las bolas (juntas palabras para formar frases). El contenido sale de la web de alemán (repo `ia4you/aleman`). Las estrellas, los días jugados y lo que falta por repasar se guardan en el navegador (`localStorage`, clave `aleman`).
@@ -96,7 +88,7 @@ Alemán médico, con cuatro juegos: La consulta (escuchas a un paciente, le preg
 - `src/consulta/casos.js`: los pacientes, sus preguntas, sus respuestas y la frase del informe. Todo el texto en alemán y español está aquí.
 - `src/consulta/palabras.js`: las palabras y frases de los otros tres juegos.
 - `src/consulta/mesa.js`: las reglas de los otros tres juegos y cómo se cogen y se sueltan las piezas. `formas.js`: los órganos y los instrumentos.
-- `src/consulta/sala.js`: la sala, la camilla y la bola enfermera. `posturas.js`: cómo se sientan los pacientes.
+- `src/consulta/sala.js`: la sala, la camilla y la bola enfermera.
 - `src/consulta/main.js`: el juego, el paciente, los paneles, las manos y los botones sin gafas.
 - `modelado/voces.py`: crea las voces de `public/consulta/voces/` (una normal y otra lenta, `-l`, por frase). Si cambias una frase de `casos.js` o `palabras.js`, hay que crear otra vez su voz. Usa Supertonic 3 con sherpa-onnx 1.13.8.
 
