@@ -32,17 +32,17 @@ export const curva = (z) => 1.25 * Math.sin(-z * 0.23), ANCHO = 1.15, FIN = -32.
   const t = lienzo(512, 512, (c) => { c.fillStyle = '#ffd6bf'; c.fillRect(0, 0, 512, 512); for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? '#f9c9b4' : '#ffe0cb'; c.beginPath(); c.roundRect(58, i * 64 + 3, 396, 58, 14); c.fill(); } [['#ff6f5e', 0], ['#ffc93d', 1], ['#35c9bd', 2]].forEach(([k, i]) => { c.fillStyle = k; c.fillRect(i * 17, 0, 17, 512); c.fillRect(512 - (i + 1) * 17, 0, 17, 512); }); }); t.wrapT = THREE.RepeatWrapping;
   pon(g, new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide }), [0, 0, 0], suelo); pon(g, new THREE.MeshBasicMaterial({ color: 0xa87ba6, side: THREE.DoubleSide }), [0, -0.09, 0], suelo); }
 
-// ---------- Los juegos ----------
+// ---------- Los juegos ---------- En el orden del camino: el más nuevo va el primero, que es el que se ve al entrar
 export const R = 1.75;
 export const JUEGOS = [
-  { id: 'mezcla', url: '/mezcla/', n: 'Mezcla Oculta', s: 'Descubre el color escondido', c: 0x5fd3a4, z: -4.6, l: -1, cielo: ['#0f3b3a', '#2f8a72', '#bfe8b0'] },
-  { id: 'persecucion', url: '/persecucion/', n: 'La persecución', s: 'Atrapa a las bolas malas', c: 0x4f8dff, z: -7.2, l: 1, cielo: ['#0d2140', '#27607a', '#8fd0c4'] },
-  { id: 'fitness', url: '/fitness/', n: 'A golpe de bola', s: 'Ejercicio con música', c: 0xff6f5e, z: -11.4, l: -1, cielo: ['#8a4a8c', '#ff8f7a', '#ffd9a0'] },
-  { id: 'turel', url: '/turel/', n: 'Universo Turel', s: 'Naves y pincel de luz', c: 0xa27bff, z: -14.2, l: 1, cielo: ['#070a22', '#2b1d62', '#7a3a90'] },
-  { id: 'ruleta', url: '/ruleta/', n: 'La ruleta', s: 'Elige número y a girar', c: 0xffc93d, z: -18.4, l: -1, cielo: ['#3a2136', '#7d3f5c', '#c4705c'] },
-  { id: 'taller', url: '/taller/', n: 'El taller', s: 'Crea tu personaje', c: 0xff7eb6, z: -21.4, l: 1, cielo: ['#7cc4ee', '#c4e8f6', '#fff3da'] },
-  { id: 'consulta', url: '/consulta/', n: 'La consulta', s: 'Aprende alemán médico', c: 0x2fd0bd, z: -25.6, l: -1, cielo: ['#2c8f8c', '#8fdccb', '#e6f8ee'] },
-  { id: 'aleman', url: '/aleman/', n: 'El pueblo alemán', s: 'Aprende alemán jugando', c: 0xffa14d, z: -28.6, l: 1, cielo: ['#4a30c8', '#d77fc4', '#ffe0b0'] }
+  { id: 'aleman', url: '/aleman/', n: 'El pueblo alemán', s: 'Aprende alemán jugando', c: 0xffa14d, z: -4.6, l: -1, cielo: ['#4a30c8', '#d77fc4', '#ffe0b0'] },
+  { id: 'mezcla', url: '/mezcla/', n: 'Mezcla Oculta', s: 'Descubre el color escondido', c: 0x5fd3a4, z: -7.2, l: 1, cielo: ['#0f3b3a', '#2f8a72', '#bfe8b0'] },
+  { id: 'persecucion', url: '/persecucion/', n: 'La persecución', s: 'Atrapa a las bolas malas', c: 0x4f8dff, z: -11.4, l: -1, cielo: ['#0d2140', '#27607a', '#8fd0c4'] },
+  { id: 'fitness', url: '/fitness/', n: 'A golpe de bola', s: 'Ejercicio con música', c: 0xff6f5e, z: -14.2, l: 1, cielo: ['#8a4a8c', '#ff8f7a', '#ffd9a0'] },
+  { id: 'turel', url: '/turel/', n: 'Universo Turel', s: 'Naves y pincel de luz', c: 0xa27bff, z: -18.4, l: -1, cielo: ['#070a22', '#2b1d62', '#7a3a90'] },
+  { id: 'ruleta', url: '/ruleta/', n: 'La ruleta', s: 'Elige número y a girar', c: 0xffc93d, z: -21.4, l: 1, cielo: ['#3a2136', '#7d3f5c', '#c4705c'] },
+  { id: 'taller', url: '/taller/', n: 'El taller', s: 'Crea tu personaje', c: 0xff7eb6, z: -25.6, l: -1, cielo: ['#7cc4ee', '#c4e8f6', '#fff3da'] },
+  { id: 'consulta', url: '/consulta/', n: 'La consulta', s: 'Aprende alemán médico', c: 0x2fd0bd, z: -28.6, l: 1, cielo: ['#2c8f8c', '#8fdccb', '#e6f8ee'] }
 ];
 const pompaM = (c) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { c: { value: new THREE.Color(c) }, b: { value: 0 } },
   vertexShader: 'varying vec3 n; varying vec3 v; void main(){ vec4 w = modelMatrix*vec4(position,1.); n = mat3(modelMatrix)*normal; v = cameraPosition-w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }',
