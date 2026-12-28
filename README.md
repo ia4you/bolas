@@ -74,7 +74,7 @@ Se crean hasta seis personajes cogiendo pelos, ropa y bolas de color, y con un p
 
 ## Turel Box (`/boxeo/`)
 
-Un torneo de boxeo contra Rufo, Greta, Lula y Sombra, con combates de tres asaltos. Los golpes dejan pintura (cuanta más, más cansado está el rival), esquivar pone todo a cámara lenta con dianas, y si te tumban el mundo se queda gris y hay que atrapar los colores antes de que cuenten diez. Se juega sin mover los pies. Hasta dónde has llegado se guarda en el navegador (`localStorage`, clave `boxeo`).
+Un torneo de boxeo contra Rufo, Greta, Lula y Sombra, con combates de tres asaltos. El rival pega cuando quiere, sin avisar y también mientras le pegas, y no se queda quieto. Los golpes dejan pintura (cuanta más, más cansado está el rival), esquivar pone de vez en cuando todo a cámara lenta con dianas, y si te tumban el mundo se queda gris y hay que atrapar los colores antes de que cuenten diez. Se juega sin mover los pies. Hasta dónde has llegado se guarda en el navegador (`localStorage`, clave `boxeo`).
 
 - `src/boxeo/reglas.js`: los rivales, sus combinaciones y sus frases, y los niveles. Aquí se ajusta la dificultad.
 - `src/boxeo/rival.js`: el cuerpo del rival, su guardia, sus golpes y la pintura que lleva encima.

@@ -7,7 +7,6 @@ export const son = {
   guardia: ya((t, d, f) => { tono(d, 130, 60, t, 0.1, 0.35 + 0.2 * f, 'triangle'); soplo(d, t, 0.06, 0.35, 'bandpass', 600, 300); }),
   pintura: ya((t, d, f) => { soplo(d, t + 0.02, 0.18 + 0.12 * f, 0.3 + 0.25 * f, 'bandpass', 1900, 500, 1.4); tono(d, 420, 160, t + 0.03, 0.12, 0.12, 'sine'); }),
   viento: ya((t, d, f) => soplo(d, t, 0.2, 0.2 + 0.25 * f, 'bandpass', 500, 1600, 1.2)),
-  carga: ya((t, d) => { tono(d, 160, 520, t, 0.7, 0.16, 'sawtooth', 1200); }),
   teDan: ya((t, d, f) => { tono(d, 110, 38, t, 0.3, 0.9); soplo(d, t, 0.14, 0.6 * f + 0.3, 'lowpass', 1300, 200); }),
   lento: ya((t, d) => { tono(d, 880, 220, t, 0.45, 0.2, 'triangle'); soplo(d, t, 0.5, 0.18, 'lowpass', 2400, 200); }),
   color: ya((t, d, n) => { const f = 523 * 2 ** ([0, 2, 4, 7, 9, 12, 14][n % 7] / 12); tono(d, f, f, t, 0.35, 0.22, 'triangle'); tono(d, f * 2, f * 2, t + 0.05, 0.3, 0.09); }),
