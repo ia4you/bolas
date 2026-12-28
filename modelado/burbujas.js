@@ -1,4 +1,4 @@
-// Las ocho escenas que van dentro de las burbujas de la galería. Se montan con las piezas de cada juego y se «hornean»:
+// Las escenas que van dentro de las burbujas de la galería. Se montan con las piezas de cada juego y se «hornean»:
 // una sola malla por burbuja, con el color en los puntos. Se usa con: node modelado/burbujas.cjs (deja public/galeria/*.bin)
 import '@fontsource/bricolage-grotesque/700.css'; import '@fontsource/bricolage-grotesque/800.css'; import '@fontsource/instrument-sans/600.css';
 import * as THREE from 'three';
@@ -13,6 +13,7 @@ import { todos } from '../src/ruleta/jugadores.js';
 import * as BT from '../src/turel/base.js';
 import * as N from '../src/turel/naves.js';
 import { cristal } from '../src/cristal.js';
+import { guanteG } from '../src/boxeo/rival.js';
 import { hacerGata } from '../src/aleman/sitios.js';
 THREE.ColorManagement.enabled = false;
 await Promise.all([`800 40px ${LETRA}`, `700 40px ${LETRA}`, '600 40px "Instrument Sans"'].map((q) => document.fonts.load(q)));
@@ -34,7 +35,8 @@ const JUEGOS = {
   ruleta: { suelo: 0x6b2a3e },
   taller: { suelo: 0xc98a58 },
   consulta: { suelo: 0xe0b27a },
-  aleman: { suelo: 0xe6c0ae }
+  aleman: { suelo: 0xe6c0ae },
+  boxeo: { suelo: 0x3a2f7a }
 };
 const abeto = (b, x, z, h, y = SUELO) => { b.pon(cil(0.03, 0.045, 0.3, 7), 0x6a4630, [x, y + 0.12, z]); for (let k = 0; k < 4; k++) b.pon(cono, [0x1f6a50, 0x27795a, 0x318a64, 0x3f9c70][k], [x, y + h * (0.3 + k * 0.2), z], { esc: [h * (0.27 - k * 0.05), h * 0.34, h * (0.27 - k * 0.05)], rot: [0, k, 0] }); };
 const seta = (b, x, z, h, c) => b.pon(cil(0.02, 0.03, h, 8), 0xfff3e0, [x, SUELO + h / 2, z]).pon(new THREE.SphereGeometry(1, 16, 8, 0, 7, 0, PI / 2), c, [x, SUELO + h * 0.85, z], { esc: [h * 0.55, h * 0.45, h * 0.55] });
@@ -120,6 +122,17 @@ const HACER = {
     for (let i = 0; i < 40; i++) { const a = i * 2.4, r = 0.24 * Math.sqrt(i); b.pon(cil(0.09, 0.09, 0.012, 9), [0xf0d3c4, 0xd9b0a0, 0xf7dfd2][i % 3], [Math.cos(a) * r, y + 0.006, Math.sin(a) * r * 0.75 + 0.45]); } pon(b.geo(), std({ roughness: 0.65 }), [0, 0, 0], 1, g);
     pon(hacerGata(), std({ roughness: 0.6 }), [0, y, 0.22], 0.72, g);
     [['der', '#2f7df0', -0.62, 0.5], ['die', '#ee3f5c', 0, 0.95], ['das', '#1f9d5b', 0.62, 0.5]].forEach(([t, k, x, z]) => { const m = pon(new THREE.SphereGeometry(0.2, 32, 20), new THREE.MeshStandardMaterial({ roughness: 0.3, map: lienzo(1024, 512, (c) => { c.fillStyle = k; c.fillRect(0, 0, 1024, 512); c.fillStyle = '#fff'; c.font = `800 190px ${LETRA}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, 512, 246); }) }), [x, y + 0.2, z], 1, g); m.rotation.y = -PI / 2; });
+  },
+  async boxeo(g) { // un ring pequeño, el campeón con sus guantes y el público detrás
+    const b = new Bloque(), y = SUELO, L = 0.86, Z = -0.05, Cs = [0xff6f5e, 0xfff6ea, 0x35c9bd]; b.pon(caja, 0x5b3fc4, [0, y + 0.07, Z], { esc: [L * 2 + 0.2, 0.14, L * 2 + 0.2] }).pon(caja, 0xefe6f5, [0, y + 0.145, Z], { esc: [L * 2 + 0.1, 0.02, L * 2 + 0.1] }).pon(cil(0.42, 0.42, 0.01, 48), 0x5b3fc4, [0, y + 0.158, Z]).pon(new THREE.TorusGeometry(0.42, 0.012, 6, 64), 0xffc93d, [0, y + 0.162, Z], { rot: [PI / 2, 0, 0] });
+    for (const x of [-1, 1]) for (const z of [-1, 1]) { const h = z > 0 ? 0.42 : 0.72; b.pon(cil(0.025, 0.025, h, 12), 0xd8dcec, [x * L, y + 0.15 + h / 2, Z + z * L]).pon(e8, 0xffc93d, [x * L, y + 0.17 + h, Z + z * L], { esc: 0.045 }); }
+    [0.26, 0.45, 0.64].forEach((h, i) => { b.pon(cil(0.013, 0.013, L * 2, 8), Cs[i], [0, y + 0.15 + h, Z - L], { rot: [0, 0, PI / 2] }); for (const s of [-1, 1]) b.pon(cil(0.013, 0.013, L * 2, 8), Cs[i], [s * L, y + 0.15 + h * 0.8, Z], { rot: [PI / 2, 0, 0] }); });
+    for (const [x, z, r, c] of [[-0.55, 0.5, 0.1, 0xff6f5e], [0.55, 0.35, 0.12, 0x35c9bd], [0.3, 0.68, 0.07, 0xffc93d]]) for (let k = 0; k < 6; k++) b.pon(cil(r * (k ? 0.4 : 0.8), r * (k ? 0.4 : 0.8), 0.008, 16), c, [x + (k ? Math.cos(k * 1.26) * r * 0.85 : 0), y + 0.16, z + (k ? Math.sin(k * 1.26) * r * 0.85 : 0)]);
+    pon(b.geo(), std({ roughness: 0.5 }), [0, 0, 0], 1, g);
+    const pu = new Bloque(); for (let f = 0; f < 3; f++) for (let i = 0; i < 7; i++) { const a = -PI * 0.36 + (i + f % 2 * 0.5) / 6.5 * PI * 0.72, r = 1.32 - f * 0.06, p = [Math.sin(a) * r, 0.02 + f * 0.27, -Math.cos(a) * r], c = [0xb9aee0, 0xd6b8e6, 0xa7b6ea][(i + f) % 3]; pu.pon(E, c, p, { esc: 0.12 }); for (const s of [-1, 1]) pu.pon(e8, 0x14181d, [p[0] + s * 0.04, p[1] + 0.02, p[2] + 0.115], { esc: 0.017 }); pu.pon(cono, Cs[(i * 2 + f) % 3], [p[0], p[1] + 0.17, p[2]], { esc: [0.05, 0.13, 0.05] }); } pon(pu.geo(), std(), [0, 0, 0], 1, g);
+    Per.POSTURAS.guardia = () => ({ brazos: [{ p: V(-10, -13, 17), dedos: V(0.1, 0.9, 0.45), palma: V(1, 0, 0), cierra: 1, fuera: 0.8 }, { p: V(11, -19, 14), dedos: V(-0.1, 0.9, 0.45), palma: V(-1, 0, 0), cierra: 1, fuera: 0.8 }], pecho: V(0.08, 0.15, 0), cabeza: V(), animo: 0.7 });
+    const p = await personaje(g, [0, y + 0.15, 0.1], 1.4, -0.15, { pelo: 'revuelto', ropa: 'camiseta', pose: 'guardia', t: 3, mira: null, col: { piel: 0xf0c09a, pelo: 0xe08a3c, tela: 0x3f8cff, tela2: 0xffffff, pantalon: 0x27489a, zapato: 0xffffff, iris: 0x3f7a4a } }); p.raiz.updateMatrixWorld(true);
+    ['I', 'D'].forEach((l, i) => { const w = g.worldToLocal(p.H['mano' + l].getWorldPosition(V())), m = pon(guanteG(i ? 0x35c9bd : 0xff6f5e, i ? -1 : 1), std({ roughness: 0.27 }), [w.x, w.y + 0.03, w.z + 0.02], 1.15, g); m.rotation.set(1.1, 0, 0); });
   }
 };
 

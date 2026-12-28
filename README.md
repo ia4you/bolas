@@ -72,6 +72,15 @@ Se crean hasta seis personajes cogiendo pelos, ropa y bolas de color, y con un p
 - `src/taller/main.js`: tu gente y su vida en el salón, manos, paneles y botones sin gafas. `sonido.js`: sonidos y voz inventada.
 - `modelado/taller.py`: crea las piezas de `public/taller/`. Para añadir un pelo o una prenda, ponlo en `PIEZAS` y en la lista de `sala.js`.
 
+## Turel Box (`/boxeo/`)
+
+Un torneo de boxeo contra Rufo, Greta, Lula y Sombra, con combates de tres asaltos. Los golpes dejan pintura (cuanta más, más cansado está el rival), esquivar pone todo a cámara lenta con dianas, y si te tumban el mundo se queda gris y hay que atrapar los colores antes de que cuenten diez. Se juega sin mover los pies. Hasta dónde has llegado se guarda en el navegador (`localStorage`, clave `boxeo`).
+
+- `src/boxeo/reglas.js`: los rivales, sus combinaciones y sus frases, y los niveles. Aquí se ajusta la dificultad.
+- `src/boxeo/rival.js`: el cuerpo del rival, su guardia, sus golpes y la pintura que lleva encima.
+- `src/boxeo/ring.js`: el pabellón, el público y el marcador. `sonido.js`: golpes, público y música (las canciones CC0 de `public/fitness/musica/`).
+- `src/boxeo/main.js`: el combate, tus golpes y esquivas, la caída, el menú, las manos y la pantalla sin gafas.
+
 ## El pueblo alemán (`/aleman/`)
 
 Alemán general, con cuatro juegos en una plaza: La casa (lanzas der, die o das a cada objeto), El café (coges lo que quieres pedir, eliges el artículo y pagas), La gata (la pones donde te dicen y luego eliges den o dem) y Las bolas (juntas palabras para formar frases). El contenido sale de la web de alemán (repo `ia4you/aleman`). Las estrellas, los días jugados y lo que falta por repasar se guardan en el navegador (`localStorage`, clave `aleman`).

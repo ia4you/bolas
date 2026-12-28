@@ -1,0 +1,7 @@
+#portada{background:linear-gradient(#120d3000 12%,#120d30ec 62%)}body{background:#120d30}
+fieldset{border:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}legend{font-weight:600;margin-bottom:6px}
+[data-op]{padding:12px 18px;font-size:17px}[data-op][aria-pressed=true]{background:#ffc93d;color:#1b1440}[data-op]:disabled{opacity:.4;cursor:default}
+button.si{background:#ff6f5e;color:#1b1020}.ajustes{display:flex;flex-wrap:wrap;gap:14px 28px}
+.nota{color:#cfc6ee;font-size:15px}
+#mover{position:fixed;left:50%;transform:translateX(-50%);bottom:max(18px,env(safe-area-inset-bottom));display:flex;gap:8px}#mover button{background:#ffc93d;color:#1b1440;padding:18px 16px;font-size:18px;touch-action:none;user-select:none;-webkit-user-select:none}
+#pausa{position:fixed;right:16px;top:max(14px,env(safe-area-inset-top));padding:12px 18px;font-size:16px;background:#120d30b0}

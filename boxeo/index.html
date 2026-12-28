@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<base href="/">
+<title>Turel Box</title>
+<link rel="stylesheet" href="boxeo.css">
+</head>
+<body>
+<div id="escena"></div>
+<main id="portada">
+  <h1>Turel Box</h1>
+  <p>Un torneo de boxeo contra la pandilla. Tus golpes son de pintura: cuanta más lleva el rival, más cansado está. Esquiva y todo irá a cámara lenta. Si te pegan, el mundo pierde el color. Todo sin mover los pies.</p>
+  <div class="ajustes">
+    <fieldset><legend>Rival</legend><button data-op="rival:0">Rufo</button><button data-op="rival:1">Greta</button><button data-op="rival:2">Lula</button><button data-op="rival:3">Sombra</button></fieldset>
+    <fieldset><legend>Dificultad</legend><button data-op="nivel:suave">Suave</button><button data-op="nivel:media">Media</button><button data-op="nivel:fuerte">Fuerte</button></fieldset>
+    <fieldset><legend>Postura</legend><button data-op="postura:pie">De pie</button><button data-op="postura:sentado">Sentado</button></fieldset>
+  </div>
+  <div class="fila"><button class="si" id="gafas" hidden>Entrar con las gafas</button><button id="aqui">Jugar aquí</button></div>
+  <p class="nota">Deja sitio para estirar los brazos hacia todos los lados y ajusta bien las correas de los mandos. Para si te mareas o te duele algo.</p>
+  <p id="sin" hidden>Está hecho para las gafas: abre esta página en su navegador. Aquí puedes jugar tocando al rival en la pantalla.</p>
+  <p id="record"></p>
+</main>
+<div id="mandos"><button id="salir">Salir</button><button id="pausa">Pausa</button><div id="mover"><button id="izq" aria-label="Inclinarse a la izquierda">←</button><button id="abajo">Agacharse</button><button id="cubre">Cubrirse</button><button id="der" aria-label="Inclinarse a la derecha">→</button></div></div>
+<section id="final" aria-live="polite" hidden><h2></h2><p></p><button class="si"></button></section>
+<script type="module" src="boxeo.js"></script>
+</body>
+</html>
