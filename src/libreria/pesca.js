@@ -7,7 +7,7 @@ import { AGUA, alto } from './terreno.js';
 import { SOL } from './naturaleza.js';
 const LARGO = 1.75, suave = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
 // nombre, largo, alto y grueso del cuerpo (en partes del largo), lomo, costado, vientre, manchas, aletas
-const PECES = [
+export const PECES = [
   { n: 'Una trucha', L: 0.4, a: 0.115, g: 0.062, lomo: 0x5b5a34, lado: 0xb39a5c, tripa: 0xe9dcb8, manchas: 'motas', aleta: 0x9a7c48 },
   { n: 'Una perca', L: 0.33, a: 0.15, g: 0.066, lomo: 0x3f4a2c, lado: 0x9a9a52, tripa: 0xeae4c8, manchas: 'rayas', aleta: 0xc65a30 },
   { n: 'Una carpa', L: 0.46, a: 0.155, g: 0.085, lomo: 0x5a4826, lado: 0xb08a44, tripa: 0xe6cf98, manchas: 'escamas', aleta: 0x86602f },
@@ -23,7 +23,7 @@ function piel(p) { // u: de la boca a la cola; v: del lomo al vientre
   g.strokeStyle = 'rgba(30,22,12,.45)'; g.lineWidth = 4; g.beginPath(); g.moveTo(228, 30); g.quadraticCurveTo(268, 130, 218, 226); g.stroke(); g.lineWidth = 3; g.beginPath(); g.moveTo(0, 150); g.lineTo(92, 158); g.stroke(); g.strokeStyle = 'rgba(30,22,12,.25)'; g.lineWidth = 2; g.beginPath(); g.moveTo(250, 112); g.lineTo(1000, 122); g.stroke();
   const o = (r, k) => { g.fillStyle = k; g.beginPath(); g.ellipse(112, 96, r, r * 0.92, 0, 0, 7); g.fill(); }; o(24, 'rgba(40,32,18,.5)'); o(21, '#d9b860'); o(12, '#0d0c0b'); g.fillStyle = '#fff'; g.beginPath(); g.arc(106, 89, 4, 0, 7); g.fill(); const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
 }
-function pez(p) { // la boca está en el origen y el cuerpo sigue hacia +x
+export function pez(p) { // la boca está en el origen y el cuerpo sigue hacia +x
   const g = new THREE.Group(), N = 34, M = 16, P = [], U = [], ix = [], perfil = (t) => (t < 0.3 ? Math.sin(t / 0.3 * PI / 2) ** 0.62 : 1 - 0.8 * suave((t - 0.3) / 0.62)) * (t > 0.97 ? 0.9 : 1); for (let i = 0; i <= N; i++) { const t = i / N, h = p.a * p.L * perfil(t) * 0.98 + 0.002, w = p.g * p.L * perfil(t) * (1 - 0.35 * t) * 1.5 + 0.0015; for (let j = 0; j <= M; j++) { const a = j / M * 2 * PI; P.push(t * p.L * 0.86, Math.cos(a) * h, Math.sin(a) * w); U.push(t, 1 - (j <= M / 2 ? j / (M / 2) : 2 - j / (M / 2))); if (i < N && j < M) { const k = i * (M + 1) + j; ix.push(k, k + 1, k + M + 1, k + 1, k + M + 2, k + M + 1); } } }
   const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); G.setIndex(ix); G.computeVertexNormals(); const tela = piel(p), cuerpo = new THREE.Mesh(G, new THREE.MeshPhongMaterial({ map: tela, emissive: 0xffffff, emissiveMap: tela, emissiveIntensity: 0.32, specular: 0x6a6a62, shininess: 46 }));
   // aletas: láminas con radios

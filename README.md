@@ -90,7 +90,9 @@ Un sitio tranquilo: una cabaña junto a un lago y, dentro, 24 libros con una pre
 - `src/libreria/pesca.js`: la caña de la barca (coger, lanzar, esperar, sacar el pez y soltarlo) y los cuatro peces. Sin puntos ni prisas.
 - `src/libreria/terreno.js`: la forma del lago y de las lomas, los caminos y por dónde se puede andar. `naturaleza.js`: cielo, suelo, agua, árboles, hierba y helechos. Los árboles de cerca son mallas y los de lejos una foto del mismo árbol; si las gafas van justas, se ponen menos mallas.
 - `src/libreria/fuera.js`: la cabaña, el muelle, la barca y los carteles. `sala.js`: la librería por dentro. `horno.js` calcula la luz una vez al cargar y la deja pintada en los vértices.
-- `modelado/libreria/`: cómo se hacen los archivos de `public/libreria/`. Primero `texturas.py`, luego `arboles.cjs`, `muebles.cjs` y, después de `npm run build`, `ventana.cjs` (lo que se ve por la ventana). Si cambia el campo, repite el último.
+- `src/libreria/casa.js`: el resto de la casa (salón, cocina y dormitorio), con las mismas medidas que la biblioteca. `tele.js`: los canales. `piano.js`: se toca con los dedos o señalando, y sabe tocar solo. `cocina.js`: del pez a la sartén y al plato.
+- `src/libreria/huerto.js`: sembrar, regar, crecer y recoger. `verduras.js`: los cinco cultivos (`crece`: segundos hasta estar listos; `da`: frutos por mata) y lo que se guarda en el navegador (peces, cesta y huerto, en `libreria-casa-1`). Los libros que se abren no se guardan.
+- `modelado/libreria/`: cómo se hacen los archivos de `public/libreria/`. Primero `texturas.py`, luego `arboles.cjs`, `muebles.cjs` y, después de `npm run build`, `ventana.cjs` y `ventana.cjs jardin` (lo que se ve por las ventanas del lago y del huerto). Si cambia el campo, repite estos dos.
 - Créditos: cielo, suelos, maderas y muebles, de Poly Haven y ambientCG (CC0), tomados de los paquetes de npm `aframe-enviropacks` y `fitout-assets`. Árboles, hojas y cortezas, de `@dgreenheck/ez-tree` (MIT, © Daniel Greenheck).
 
 ## El pueblo alemán (`/aleman/`)

@@ -18,7 +18,7 @@ export class Luces {
   }
 }
 // Piezas con veta: cada pieza guarda de qué está hecha y hacia dónde va la fibra (a lo largo de su lado más largo)
-export const VETA = { haya: 0, madera: 1, piedra: 2, tela: 3, piel: 4, corteza: 5 }, ESCALA = [1, 1.1, 0.9, 0.5, 0.55, 0.8];
+export const VETA = { haya: 0, madera: 1, piedra: 2, tela: 3, piel: 4, corteza: 5, liso: 6 }, ESCALA = [1, 1.1, 0.9, 0.5, 0.55, 0.8, 1]; // liso: pintado o esmaltado, sin veta
 export class Pieza extends Bloque {
   constructor(que = 'madera') { super(); this.que = que; this.az = azar(311); }
   de(que) { this.que = que; return this; }
@@ -29,7 +29,7 @@ export class Pieza extends Bloque {
   }
 }
 export const vetaU = { veta: { value: null }, fuerza: { value: 0 } }; // la foto de las vetas llega después (main.js)
-export const texturado = new THREE.ShaderMaterial({ vertexColors: true, uniforms: vetaU, vertexShader: 'attribute vec3 tx; varying vec3 c,q; void main(){ c=color; q=tx; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'uniform sampler2DArray veta; uniform float fuerza; varying vec3 c,q; void main(){ vec3 t=fuerza>0.?texture(veta,vec3(q.xy,floor(q.z+.5))).rgb*2.:vec3(1.); gl_FragColor=vec4(c*t,1.); }' });
+export const texturado = new THREE.ShaderMaterial({ vertexColors: true, uniforms: vetaU, vertexShader: 'attribute vec3 tx; varying vec3 c,q; void main(){ c=color; q=tx; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'uniform sampler2DArray veta; uniform float fuerza; varying vec3 c,q; void main(){ vec3 t=fuerza>0.&&q.z<5.5?texture(veta,vec3(q.xy,floor(q.z+.5))).rgb*2.:vec3(1.); gl_FragColor=vec4(c*t,1.); }' });
 // Lo que se ve por la ventana es una foto redonda hecha desde fuera (modelado/libreria/ventana.cjs). El agua se mueve un poco.
 // ojo: desde dónde se hizo la foto; giro: cuánto está girado el sitio; abre: más de 1 para que por la ventana se vea más lago; ve: de 0 (negro) a 1, para que aparezca al cargar
 export const paisajeM = (u, ojo) => new THREE.ShaderMaterial({ side: THREE.DoubleSide, depthWrite: false, fog: false, uniforms: { ...u, foto: { value: null }, ojo: { value: V(...ojo) }, giro: { value: 0 }, abre: { value: 1 }, ve: { value: 0 } },
