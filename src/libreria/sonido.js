@@ -7,6 +7,10 @@ export const son = {
   coge: ya((t, d) => { soplo(d, t, 0.3, 0.12, 'bandpass', 700, 1800, 1.1); tono(d, 196, 262, t, 0.3, 0.07, 'triangle'); }),
   abre: ya((t, d) => { soplo(d, t, 0.45, 0.16, 'bandpass', 2600, 900, 0.8); [60, 64, 67, 71, 74, 79].forEach((m, i) => { tono(d, hz(m), hz(m), t + 0.15 + i * 0.13, 2.2, 0.05, 'triangle', 2400); tono(d, hz(m + 12), hz(m + 12), t + 0.18 + i * 0.13, 1.5, 0.018); }); }),
   deja: ya((t, d) => { soplo(d, t, 0.25, 0.12, 'bandpass', 1500, 600, 0.9); tono(d, 120, 70, t + 0.9, 0.18, 0.2, 'triangle'); }),
+  lanza: ya((t, d) => { soplo(d, t, 0.32, 0.1, 'bandpass', 900, 2600, 1.2); for (let i = 0; i < 9; i++) soplo(d, t + 0.1 + i * 0.07, 0.012, 0.035, 'bandpass', 3200, 2600, 3); }),
+  carrete: ya((t, d) => { for (let i = 0; i < 15; i++) soplo(d, t + i * 0.055, 0.012, 0.045, 'bandpass', 3400, 2700, 3); }),
+  salpica: ya((t, d, f) => { soplo(d, t, 0.12 + 0.4 * f, 0.08 + 0.2 * f, 'lowpass', 2600, 500); tono(d, 300 + 200 * (1 - f), 900, t + 0.02, 0.08, 0.05 + 0.05 * f); if (f > 0.3) for (let i = 0; i < 5; i++) tono(d, 500 + Math.random() * 700, 1300, t + 0.15 + Math.random() * 0.45, 0.05, 0.02); }),
+  pica: ya((t, d) => { tono(d, 260, 620, t, 0.12, 0.13); [76, 81].forEach((m, i) => tono(d, hz(m), hz(m), t + 0.08 + i * 0.12, 0.7, 0.04, 'triangle')); }),
   madera: ya((t, d) => { tono(d, 130, 80, t, 0.16, 0.22, 'triangle'); soplo(d, t + 0.05, 0.3, 0.07, 'lowpass', 700, 300); tono(d, 105, 70, t + 0.35, 0.18, 0.15, 'triangle'); }),
   pisa: ya((t, d, q) => { const r = Math.random(); if (q === 'tabla') { tono(d, 120 + r * 25, 75, t, 0.1, 0.13, 'triangle'); soplo(d, t, 0.06, 0.03, 'lowpass', 900, 400); } else for (let i = 0; i < (q === 'hojas' ? 4 : 2); i++) soplo(d, t + i * 0.035 + r * 0.02, 0.05 + r * 0.03, q === 'hojas' ? 0.05 : 0.028, 'bandpass', (q === 'hojas' ? 2600 : 1500) + Math.random() * 1500, 1100, 0.9); }),
   puerta: ya((t, d) => { tono(d, 90, 60, t, 0.25, 0.3, 'triangle'); soplo(d, t, 0.6, 0.12, 'lowpass', 900, 300); [72, 76, 79].forEach((m, i) => tono(d, hz(m), hz(m), t + 0.25 + i * 0.16, 1.4, 0.04)); })

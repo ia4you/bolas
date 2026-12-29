@@ -87,6 +87,7 @@ Un sitio tranquilo: una cabaña junto a un lago y, dentro, 24 libros con una pre
 
 - `src/libreria/textos.js`: las preguntas y los mensajes, por estantes. El mensaje que nombra el 024 (teléfono de ayuda en España) debe conservarlo.
 - `src/libreria/main.js`: el hilo, andar, la barca, las manos, las gafas y la página sin gafas. `libro.js`: los lomos, el libro que tienes en la mano y el mensaje. `sonido.js`: los sonidos.
+- `src/libreria/pesca.js`: la caña de la barca (coger, lanzar, esperar, sacar el pez y soltarlo) y los cuatro peces. Sin puntos ni prisas.
 - `src/libreria/terreno.js`: la forma del lago y de las lomas, los caminos y por dónde se puede andar. `naturaleza.js`: cielo, suelo, agua, árboles, hierba y helechos. Los árboles de cerca son mallas y los de lejos una foto del mismo árbol; si las gafas van justas, se ponen menos mallas.
 - `src/libreria/fuera.js`: la cabaña, el muelle, la barca y los carteles. `sala.js`: la librería por dentro. `horno.js` calcula la luz una vez al cargar y la deja pintada en los vértices.
 - `modelado/libreria/`: cómo se hacen los archivos de `public/libreria/`. Primero `texturas.py`, luego `arboles.cjs`, `muebles.cjs` y, después de `npm run build`, `ventana.cjs` (lo que se ve por la ventana). Si cambia el campo, repite el último.
