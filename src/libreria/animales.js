@@ -25,7 +25,7 @@ class Animal {
   ojea(S, P, dt, fuerza = 1) { let a = 0, h = 0; if (P) { const dx = P.x - this.x, dz = P.z - this.z, l = Math.hypot(dx, dz); a = cor(vuelta(Math.atan2(dx, dz) - this.r), -1.25, 1.25); if (Math.abs(vuelta(Math.atan2(dx, dz) - this.r)) > 2) a = 0; h = cor(-Math.atan2(P.y - this.b.d.alto * 0.85 - this.alto0, Math.max(0.35, l)), -0.75, 0.6); } this.ga = (this.ga || 0) + (a * fuerza - (this.ga || 0)) * Math.min(1, dt * 4); this.gh = (this.gh || 0) + (h * fuerza - (this.gh || 0)) * Math.min(1, dt * 4); S.cuy = (S.cuy || 0) + this.ga * 0.8; S.cay = (S.cay || 0) + this.ga * 0.2; S.cue = (S.cue || 0) + this.gh * 0.45; S.cab = (S.cab || 0) + this.gh * 0.55; }
   dibuja(dt, t, S = {}) {
     const b = this.b, H = b.alt; if ((this.gv || 0) > 0.05 && Math.abs(this.v) < 0.1 * H) b.anda(0.5 * H * this.gv, dt, S); else b.anda(this.v, dt, S); this.gv = Math.max(0, (this.gv || 0) - dt * 5); S.y = (S.y || 0) + 0.004 * H * Math.sin(t * 2.2 + b.d.v); S.pec = (S.pec || 0) + 0.012 * Math.sin(t * 2.2 + b.d.v); S.ore = (S.ore || 0) + (Math.sin(t * 0.83 + b.d.v) > 0.985 ? 0.25 : 0);
-    this.parp -= dt; const pa = this.parp < 0 ? Math.sin(cor(-this.parp / 0.16, 0, 1) * PI) : 0; if (this.parp < -0.16) this.parp = al(1.5, 6); b.cierra.value += (Math.max(this.ojos, pa) - b.cierra.value) * Math.min(1, dt * 22);
+    this.parp -= dt; const pa = this.parp < 0 ? Math.sin(cor(-this.parp / 0.16, 0, 1) * PI) : 0; if (this.parp < -0.16) this.parp = al(1.5, 6); b.cierra.value += (Math.max(this.ojos, pa, this.o.parpado || 0) - b.cierra.value) * Math.min(1, dt * 22);
     b.hacia(this.po[this.est] || this.po.pie, dt, this.k); b.aplica(S); this.alto0 = this.suelo(this.x, this.z) + this.y; b.g.position.set(this.x, this.alto0, this.z); let tl = 0; if (this.fuera) { const l = b.cz * 1.1, a = this.suelo(this.x + Math.sin(this.r) * l, this.z + Math.cos(this.r) * l), c = this.suelo(this.x - Math.sin(this.r) * l, this.z - Math.cos(this.r) * l); tl = -Math.atan2(a - c, 2 * l); } this.ry += (tl - this.ry) * Math.min(1, dt * 6); b.g.rotation.set(this.ry, this.r, 0);
   }
   // cuánto le tocas: manos en las medidas de su sitio, con lo que se han movido
@@ -35,7 +35,7 @@ class Animal {
 // ---------- Roy ----------
 const TONTERIAS = ['panza', 'juego', 'gira', 'pata', 'sacude', 'salta', 'lame'], DURA = { panza: 6, juego: 3.4, gira: 2.6, pata: 4, sacude: 1.5, salta: 2.2, lame: 3 };
 class Roy extends Animal {
-  constructor() { super('roy', ROY, { pelo: 0.022, capas: 3, fino: 430, gira: 4.5, tacto: [['cabeza', 'cuello', 0.16], ['cuello', 'cadera', 0.19]] }); this.migas = []; this.quieto = 0; this.gana = 0; this.cola = []; this.sj = 0; this.meta = V(); }
+  constructor() { super('roy', ROY, { pelo: 0.012, capas: 3, fino: 620, parpado: 0.2, gira: 4.5, tacto: [['cabeza', 'cuello', 0.16], ['cuello', 'cadera', 0.19]] }); this.migas = []; this.quieto = 0; this.gana = 0; this.cola = []; this.sj = 0; this.meta = V(); }
   tonto(q) { if (!q) { if (!this.cola.length) this.cola = [...TONTERIAS].sort(() => Math.random() - 0.5); q = this.cola.pop(); } this.que = q; this.qt = 0; this.gana = 0; this.r0 = this.r; if (q === 'juego') { son.ladra(2); this.sj = 1.4; } if (q === 'sacude') son.sacude(); if (q === 'panza' || q === 'pata') son.gime(); }
   llama() { this.viene = 6; this.pide = true; son.ladra(1); }
   acaricia(yo) { if (this.enBarca) { this.mimo = 1.6; this.gana += 0.5; son.jadea(); return; } if (Math.hypot(yo.x - this.x, yo.z - this.z) > 1.75) this.llama(); else { this.mimo = 1.3; this.gana += 0.6; if (this.gana > 1 && !this.que) this.tonto(); } }
@@ -67,12 +67,12 @@ class Roy extends Animal {
       if (this.est !== 'duerme') this.ojea(S, this.hm > 0.35 && mano ? mano.p : falta && this.v > 1.4 ? null : yo, dt); else this.ojea(S, null, dt); }
     if (jad) this.jade = 2.2; if ((this.jade = (this.jade || 0) - dt) > 0 && this.est !== 'duerme') S.boca = (S.boca || 0) + 0.16 + 0.05 * Math.sin(t * 17); S.colY = (S.colY || 0) + rabo * Math.sin(t * vr); this.dibuja(dt, t, S);
   }
-  dibujaBarca(dt, t, S) { const b = this.b; this.parp -= dt; const pa = this.parp < 0 ? 1 : 0; if (this.parp < -0.14) this.parp = al(1.5, 6); b.cierra.value += (Math.max(this.ojos, pa) - b.cierra.value) * Math.min(1, dt * 22); S.pec = 0.015 * Math.sin(t * 2.4); b.hacia(ROY[this.est], dt, 3); b.aplica(S); b.g.position.set(...this.enBarca); b.g.rotation.set(0, PI + 0.35, 0); }
+  dibujaBarca(dt, t, S) { const b = this.b; this.parp -= dt; const pa = this.parp < 0 ? 1 : 0; if (this.parp < -0.14) this.parp = al(1.5, 6); b.cierra.value += (Math.max(this.ojos, pa, this.o.parpado || 0) - b.cierra.value) * Math.min(1, dt * 22); S.pec = 0.015 * Math.sin(t * 2.4); b.hacia(ROY[this.est], dt, 3); b.aplica(S); b.g.position.set(...this.enBarca); b.g.rotation.set(0, PI + 0.35, 0); }
 }
 // ---------- El gato ----------
 const DENTRO = [{ x: -0.95, z: 5.62, y: 0.5, r: PI, sube: [-0.3, 5.3], est: 'duerme', n: 'sofa' }, { x: -5.62, z: 5.1, y: 0.62, r: 1.2, sube: [-4.9, 4.9], est: 'duerme', n: 'cama' }, { x: -0.9, z: 0.75, r: 2.7, est: 'pan' }, { x: 0.9, z: 4.7, r: 2.6, est: 'sienta' }, { x: 4.3, z: 4.5, r: 1.0, est: 'lava' }, { x: 1.2, z: 6.6, r: 3.6, est: 'panza' }, { x: -4.6, z: 7.0, r: 2.2, est: 'pan' }], FUERA = [{ x: -3.0, z: 6.5, r: 1.6, est: 'pan' }, { x: -6.2, z: 6.45, r: 1.2, est: 'panza' }, { x: 0.3, z: 5.2, r: 0.6, est: 'sienta' }, { x: 1.6, z: 8.2, r: 0.5, est: 'lava' }, { x: -7.6, z: 6.5, r: 1.6, est: 'duerme' }, { x: 2.5, z: 5.4, r: -0.6, est: 'pan' }];
 class Gato extends Animal {
-  constructor() { super('gato', GATO, { pelo: 0.015, capas: 3, fino: 1000, gira: 5, tacto: [['cabeza', 'cuello', 0.11], ['cuello', 'cadera', 0.12]] }); this.sig = 3; this.gana = 0; this.sp = FUERA[2]; }
+  constructor() { super('gato', GATO, { pelo: 0.012, capas: 3, fino: 1000, gira: 5, tacto: [['cabeza', 'cuello', 0.11], ['cuello', 'cadera', 0.12]] }); this.sig = 3; this.gana = 0; this.b.g.scale.setScalar(1.12); this.sp = FUERA[2]; }
   acaricia(yo) { const l = Math.hypot(yo.x - this.x, yo.z - this.z); if (l > 1.6 || this.y > 0.2) { son.maulla(); if (this.y < 0.2) { this.ven = 9; this.sig = 12; } else this.mimo = 1.5; } else { this.mimo = 1.8; this.gana += 0.7; son.ronronea(); } }
   mover(dt, t, c) {
     const S = {}, { yo } = c, vale = this.fuera ? sePisa : sePisaD, l = Math.hypot(yo.x - this.x, yo.z - this.z); this.mimo = Math.max(0, this.mimo - dt); this.ven = Math.max(0, (this.ven || 0) - dt); this.ojos = 0; this.k = 5; let rabo = 0.22, vr = 1.6; const m = c.manos.length ? this.toque(c.manos) : null;
