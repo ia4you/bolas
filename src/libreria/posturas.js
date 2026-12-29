@@ -2,12 +2,12 @@
 const cuatro = (d, t) => { const o = {}; for (const i of [0, 1]) for (const k in d) o['p' + i + k] = d[k]; for (const i of [2, 3]) for (const k in t) o['p' + i + k] = t[k]; return o; };
 export const ROY = {
   pie: { col: 0.25 }, atento: { col: 0.9, colR: 0.25, cue: -0.12, cab: 0.1 },
-  sienta: { y: -0.315, z: 0.02, pel: -0.72, lom: 0.12, pec: 0.12, cue: 0.2, cab: 0.28, col: 1.35, colR: 0.12, ...cuatro({ z: -0.06 }, { z: 0.1, y: 0.005, x: 0.045, a: 1.15, o: 0 }) },
+  sienta: { y: -0.315, z: 0.02, pel: -0.66, lom: 0.14, pec: 0.16, cue: 0.34, cab: 0.06, col: 1.35, colR: 0.12, ...cuatro({ z: -0.06 }, { z: 0.1, y: 0.005, x: 0.045, a: 1.15, o: 0 }) },
   tumba: { y: -0.405, pel: 0.04, lom: 0.02, pec: -0.06, cue: 0, cab: 0.1, col: 1.15, colR: 0.05, ...cuatro({ z: 0.17, y: 0.01, a: -1.25 }, { z: 0.2, y: 0.005, x: 0.06, a: 1.2 }) },
   duerme: { y: -0.42, pel: 0.04, pec: 0.02, cue: 0.75, cab: -0.42, cuy: 0.25, col: 1.2, ore: -0.35, colY: 0.3, ...cuatro({ z: 0.19, y: 0.01, a: -1.25 }, { z: 0.2, y: 0.005, x: 0.06, a: 1.2 }) },
   juego: { y: 0.0, z: -0.05, pel: 0.42, lom: 0.12, pec: -0.06, cue: -0.55, cab: -0.1, col: 1.5, colR: 0.2, boca: 0.28, ...cuatro({ z: 0.17, y: 0.01, a: -1.2 }, { z: 0.02 }) },
   panza: { gi: 3.0, cue: 0.62, cab: -0.55, caz: 0.25, col: 0.5, boca: 0.3, ore: -0.3, ...cuatro({ y: 0.24, z: 0.04, a: 1.9 }, { y: 0.2, z: -0.02, x: 0.05, a: 0.9 }) },
-  pata: { y: -0.315, z: 0.02, pel: -0.72, lom: 0.12, pec: 0.12, cue: 0.12, cab: 0.2, caz: 0.22, col: 1.35, colR: 0.12, boca: 0.2, ...cuatro({ z: -0.06 }, { z: 0.1, y: 0.005, x: 0.045, a: 1.15 }), p1y: 0.33, p1z: 0.2, p1a: -0.7 },
+  pata: { y: -0.315, z: 0.02, pel: -0.66, lom: 0.14, pec: 0.16, cue: 0.28, cab: 0.04, caz: 0.22, col: 1.35, colR: 0.12, boca: 0.2, ...cuatro({ z: -0.06 }, { z: 0.1, y: 0.005, x: 0.045, a: 1.15 }), p1y: 0.33, p1z: 0.2, p1a: -0.7 },
   lame: { cue: 0.3, cab: -0.2, boca: 0.25, col: 0.8, colR: 0.2 }, come: { cue: 1.0, cab: 0.35, col: 0.5, colR: 0.1 }, bebe: { cue: 1.05, cab: 0.2 } };
 export const GATO = {
   pie: { col: 0.9, colR: 0.25 }, contento: { col: 1.35, colR: 0.12, cab: -0.05 },

@@ -35,7 +35,7 @@ class Animal {
 // ---------- Roy ----------
 const TONTERIAS = ['panza', 'juego', 'gira', 'pata', 'sacude', 'salta', 'lame'], DURA = { panza: 6, juego: 3.4, gira: 2.6, pata: 4, sacude: 1.5, salta: 2.2, lame: 3 };
 class Roy extends Animal {
-  constructor() { super('roy', ROY, { pelo: 0.012, capas: 3, fino: 620, parpado: 0.2, gira: 4.5, tacto: [['cabeza', 'cuello', 0.16], ['cuello', 'cadera', 0.19]] }); this.migas = []; this.quieto = 0; this.gana = 0; this.cola = []; this.sj = 0; this.meta = V(); }
+  constructor() { super('roy', ROY, { pelo: 0.012, capas: 3, fino: 620, parpado: 0.2, tonos: 0.3, gira: 4.5, tacto: [['cabeza', 'cuello', 0.16], ['cuello', 'cadera', 0.19]] }); this.migas = []; this.quieto = 0; this.gana = 0; this.cola = []; this.sj = 0; this.meta = V(); }
   tonto(q) { if (!q) { if (!this.cola.length) this.cola = [...TONTERIAS].sort(() => Math.random() - 0.5); q = this.cola.pop(); } this.que = q; this.qt = 0; this.gana = 0; this.r0 = this.r; if (q === 'juego') { son.ladra(2); this.sj = 1.4; } if (q === 'sacude') son.sacude(); if (q === 'panza' || q === 'pata') son.gime(); }
   llama() { this.viene = 6; this.pide = true; son.ladra(1); }
   acaricia(yo) { if (this.enBarca) { this.mimo = 1.6; this.gana += 0.5; son.jadea(); return; } if (Math.hypot(yo.x - this.x, yo.z - this.z) > 1.75) this.llama(); else { this.mimo = 1.3; this.gana += 0.6; if (this.gana > 1 && !this.que) this.tonto(); } }
