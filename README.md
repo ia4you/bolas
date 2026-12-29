@@ -83,7 +83,7 @@ Un torneo de boxeo contra Rufo, Greta, Lula y Sombra, con combates de tres asalt
 
 ## La librería del lago (`/libreria/`)
 
-Un sitio tranquilo: una cabaña junto a un lago y, dentro, 24 libros con una pregunta en la tapa. Al coger uno se abre solo y sale un mensaje de apoyo. No hay puntos, no se guarda nada y no usa ningún servicio de fuera. No sale en la galería: se entra por su dirección.
+Un sitio tranquilo: una cabaña junto a un lago y, dentro, 24 libros con una pregunta en la tapa. Al coger uno se abre solo y sale un mensaje de apoyo. No hay puntos, no se guarda nada y no usa ningún servicio de fuera.
 
 - `src/libreria/textos.js`: las preguntas y los mensajes, por estantes. El mensaje que nombra el 024 (teléfono de ayuda en España) debe conservarlo.
 - `src/libreria/main.js`: el hilo, las manos, las gafas y la página sin gafas. `libro.js`: las tapas, el libro que tienes en la mano y el mensaje. `sonido.js`: los sonidos.

@@ -109,7 +109,7 @@ async function ponerGafas(solo) {
   if (pidiendo || xr.isPresenting) return; pidiendo = true; try {
     const s = await navigator.xr.requestSession('immersive-vr', { requiredFeatures: ['local-floor'], optionalFeatures: ['hand-tracking'] }); arrancar();
     Puente.adoptar(s, { fin: () => { abierto = null; abre = 0; nuevoSitio = true; yo.position.set(0, 0, 0); yo.rotation.set(0, 0, 0); modelos.forEach((m) => { m.raiz.visible = false; }); mandos.forEach((m) => { m.fuente = null; m.raya.visible = false; }); aro.visible = false; sobre = null; document.body.classList.remove('dentro'); renderer.setAnimationLoop(bucle); setTimeout(medir, 100); } });
-    colocar = 12; nuevoSitio = true; document.body.classList.add('dentro'); await xr.setSession(s); decir('¡Hola! A tu izquierda, lo nuevo: Turel Box. Señala un juego y aprieta, o camina con la palanca', 14);
+    colocar = 12; nuevoSitio = true; document.body.classList.add('dentro'); await xr.setSession(s); decir('¡Hola! A tu izquierda, lo nuevo: La librería del lago. Señala un juego y aprieta, o camina con la palanca', 14);
   } catch (e) { if (!solo) { console.warn(e); nota.textContent = 'No he podido entrar en las gafas. Prueba otra vez.'; } } pidiendo = false;
 }
 xr.addEventListener('sessionstart', () => { xr.getReferenceSpace().addEventListener('reset', () => { colocar = 5; }); xr.getSession().addEventListener('visibilitychange', () => pausarSonido(xr.getSession()?.visibilityState === 'hidden')); });

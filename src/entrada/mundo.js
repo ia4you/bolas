@@ -26,7 +26,7 @@ const nubes = (() => {
 
 // ---------- El camino ----------
 export const suelo = new THREE.Group(); escena.add(suelo); // camino y charcos: se esconden cuando una burbuja te rodea
-export const curva = (z) => 1.25 * Math.sin(-z * 0.23), ANCHO = 1.15, FIN = -36.9, PRINCIPIO = 2.2;
+export const curva = (z) => 1.25 * Math.sin(-z * 0.23), ANCHO = 1.15, FIN = -39.9, PRINCIPIO = 2.2;
 { const n = 120, p = [], u = [], q = [], z0 = PRINCIPIO + 1.2, z1 = FIN - 1.2; for (let i = 0; i <= n; i++) { const z = z0 + (z1 - z0) * i / n, k = (curva(z - 0.1) - curva(z + 0.1)) / 0.2, l = Math.hypot(1, k), an = ANCHO * Math.min(1, Math.sqrt(Math.max(0.02, Math.min(z0 - z, z - z1) / 1.2))); for (const s of [-1, 1]) { p.push(curva(z) + s * an / l, 0, z + s * an * k / l); u.push((s + 1) / 2, i / n * 12); } if (i < n) { const a = i * 2; q.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setIndex(q);
   const t = lienzo(512, 512, (c) => { c.fillStyle = '#ffd6bf'; c.fillRect(0, 0, 512, 512); for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? '#f9c9b4' : '#ffe0cb'; c.beginPath(); c.roundRect(58, i * 64 + 3, 396, 58, 14); c.fill(); } [['#ff6f5e', 0], ['#ffc93d', 1], ['#35c9bd', 2]].forEach(([k, i]) => { c.fillStyle = k; c.fillRect(i * 17, 0, 17, 512); c.fillRect(512 - (i + 1) * 17, 0, 17, 512); }); }); t.wrapT = THREE.RepeatWrapping;
@@ -35,15 +35,16 @@ export const curva = (z) => 1.25 * Math.sin(-z * 0.23), ANCHO = 1.15, FIN = -36.
 // ---------- Los juegos ---------- En el orden del camino: el más nuevo va el primero, que es el que se ve al entrar
 export const R = 1.75;
 export const JUEGOS = [
-  { id: 'boxeo', url: '/boxeo/', n: 'Turel Box', s: 'Un torneo de boxeo', c: 0xff4d6d, z: -4.6, l: -1, cielo: ['#17113f', '#4a2f9a', '#c98ae0'] },
-  { id: 'aleman', url: '/aleman/', n: 'El pueblo alemán', s: 'Aprende alemán jugando', c: 0xffa14d, z: -7.2, l: 1, cielo: ['#4a30c8', '#d77fc4', '#ffe0b0'] },
-  { id: 'mezcla', url: '/mezcla/', n: 'Mezcla Oculta', s: 'Descubre el color escondido', c: 0x5fd3a4, z: -11.4, l: -1, cielo: ['#0f3b3a', '#2f8a72', '#bfe8b0'] },
-  { id: 'persecucion', url: '/persecucion/', n: 'La persecución', s: 'Atrapa a las bolas malas', c: 0x4f8dff, z: -14.2, l: 1, cielo: ['#0d2140', '#27607a', '#8fd0c4'] },
-  { id: 'fitness', url: '/fitness/', n: 'A golpe de bola', s: 'Ejercicio con música', c: 0xff6f5e, z: -18.4, l: -1, cielo: ['#8a4a8c', '#ff8f7a', '#ffd9a0'] },
-  { id: 'turel', url: '/turel/', n: 'Universo Turel', s: 'Naves y pincel de luz', c: 0xa27bff, z: -21.4, l: 1, cielo: ['#070a22', '#2b1d62', '#7a3a90'] },
-  { id: 'ruleta', url: '/ruleta/', n: 'La ruleta', s: 'Elige número y a girar', c: 0xffc93d, z: -25.6, l: -1, cielo: ['#3a2136', '#7d3f5c', '#c4705c'] },
-  { id: 'taller', url: '/taller/', n: 'El taller', s: 'Crea tu personaje', c: 0xff7eb6, z: -28.6, l: 1, cielo: ['#7cc4ee', '#c4e8f6', '#fff3da'] },
-  { id: 'consulta', url: '/consulta/', n: 'La consulta', s: 'Aprende alemán médico', c: 0x2fd0bd, z: -32.8, l: -1, cielo: ['#2c8f8c', '#8fdccb', '#e6f8ee'] }
+  { id: 'libreria', url: '/libreria/', n: 'La librería del lago', s: 'Un refugio con libros', c: 0xf2b36b, z: -4.6, l: -1, cielo: ['#1c2350', '#6a4f8c', '#f0a878'] },
+  { id: 'boxeo', url: '/boxeo/', n: 'Turel Box', s: 'Un torneo de boxeo', c: 0xff4d6d, z: -7.2, l: 1, cielo: ['#17113f', '#4a2f9a', '#c98ae0'] },
+  { id: 'aleman', url: '/aleman/', n: 'El pueblo alemán', s: 'Aprende alemán jugando', c: 0xffa14d, z: -11.4, l: -1, cielo: ['#4a30c8', '#d77fc4', '#ffe0b0'] },
+  { id: 'mezcla', url: '/mezcla/', n: 'Mezcla Oculta', s: 'Descubre el color escondido', c: 0x5fd3a4, z: -14.2, l: 1, cielo: ['#0f3b3a', '#2f8a72', '#bfe8b0'] },
+  { id: 'persecucion', url: '/persecucion/', n: 'La persecución', s: 'Atrapa a las bolas malas', c: 0x4f8dff, z: -18.4, l: -1, cielo: ['#0d2140', '#27607a', '#8fd0c4'] },
+  { id: 'fitness', url: '/fitness/', n: 'A golpe de bola', s: 'Ejercicio con música', c: 0xff6f5e, z: -21.4, l: 1, cielo: ['#8a4a8c', '#ff8f7a', '#ffd9a0'] },
+  { id: 'turel', url: '/turel/', n: 'Universo Turel', s: 'Naves y pincel de luz', c: 0xa27bff, z: -25.6, l: -1, cielo: ['#070a22', '#2b1d62', '#7a3a90'] },
+  { id: 'ruleta', url: '/ruleta/', n: 'La ruleta', s: 'Elige número y a girar', c: 0xffc93d, z: -28.6, l: 1, cielo: ['#3a2136', '#7d3f5c', '#c4705c'] },
+  { id: 'taller', url: '/taller/', n: 'El taller', s: 'Crea tu personaje', c: 0xff7eb6, z: -32.8, l: -1, cielo: ['#7cc4ee', '#c4e8f6', '#fff3da'] },
+  { id: 'consulta', url: '/consulta/', n: 'La consulta', s: 'Aprende alemán médico', c: 0x2fd0bd, z: -35.8, l: 1, cielo: ['#2c8f8c', '#8fdccb', '#e6f8ee'] }
 ];
 const pompaM = (c) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { c: { value: new THREE.Color(c) }, b: { value: 0 } },
   vertexShader: 'varying vec3 n; varying vec3 v; void main(){ vec4 w = modelMatrix*vec4(position,1.); n = mat3(modelMatrix)*normal; v = cameraPosition-w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }',
@@ -57,7 +58,7 @@ for (const j of JUEGOS) {
   j.cielo = pon(F, new THREE.MeshBasicMaterial({ side: THREE.BackSide, map: lienzo(16, 256, (c, w, h) => { const d = c.createLinearGradient(0, 0, 0, h); d.addColorStop(0.1, j.cielo[0]); d.addColorStop(0.45, j.cielo[1]); d.addColorStop(0.68, j.cielo[2]); c.fillStyle = d; c.fillRect(0, 0, w, h); }) }), [0, 0, 0], j.g);
   j.dentro = new THREE.Group(); j.g.add(j.dentro); j.pompa = pon(E, pompaM(j.c), [0, 0, 0], j.g); j.pompa.renderOrder = 8; j.pompa.userData.juego = j;
   j.charco = pon(charcoG, new THREE.MeshBasicMaterial({ map: charcoT, color: j.c, transparent: true, depthWrite: false, opacity: 0.92 }), [x - j.l * 0.35, -0.02, j.z], suelo); j.charco.rotation.y = j.z; j.charco.renderOrder = -1;
-  const r = rotulo(1000, 300, 2.1); j.pintar = () => r.escribir(document.fonts.check(`800 40px ${LETRA}`) + '', (c, w, h) => { c.fillStyle = 'rgba(20,18,46,.92)'; c.beginPath(); c.roundRect(6, 6, w - 12, h - 12, 70); c.fill(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff'; c.font = `800 118px ${LETRA}`; c.fillText(j.n, w / 2, 118); c.fillStyle = '#' + new THREE.Color(j.c).lerp(new THREE.Color(0xffffff), 0.45).getHexString(); c.font = '600 58px "Instrument Sans", sans-serif'; c.fillText(j.s, w / 2, 224); });
+  const r = rotulo(1000, 300, 2.1); j.pintar = () => r.escribir(document.fonts.check(`800 40px ${LETRA}`) + '', (c, w, h) => { c.fillStyle = 'rgba(20,18,46,.92)'; c.beginPath(); c.roundRect(6, 6, w - 12, h - 12, 70); c.fill(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff'; c.font = `800 118px ${LETRA}`; const an = c.measureText(j.n).width; if (an > w - 110) c.font = `800 ${Math.floor(118 * (w - 110) / an)}px ${LETRA}`; c.fillText(j.n, w / 2, 118); c.fillStyle = '#' + new THREE.Color(j.c).lerp(new THREE.Color(0xffffff), 0.45).getHexString(); c.font = '600 58px "Instrument Sans", sans-serif'; c.fillText(j.s, w / 2, 224); });
   r.malla.position.set(0, -1.36, 1.42); r.malla.rotation.x = -0.18; r.malla.renderOrder = 12; j.g.add(r.malla); j.cartel = r.malla;
 }
 Promise.all(['800 40px "Bricolage Grotesque"', '700 40px "Bricolage Grotesque"', '600 40px "Instrument Sans"'].map((q) => document.fonts.load(q))).finally(() => JUEGOS.forEach((j) => j.pintar()));

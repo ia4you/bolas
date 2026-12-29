@@ -14,6 +14,7 @@ import * as BT from '../src/turel/base.js';
 import * as N from '../src/turel/naves.js';
 import { cristal } from '../src/cristal.js';
 import { guanteG } from '../src/boxeo/rival.js';
+import { ESTANTES } from '../src/libreria/textos.js';
 import { hacerGata } from '../src/aleman/sitios.js';
 THREE.ColorManagement.enabled = false;
 await Promise.all([`800 40px ${LETRA}`, `700 40px ${LETRA}`, '600 40px "Instrument Sans"'].map((q) => document.fonts.load(q)));
@@ -36,7 +37,8 @@ const JUEGOS = {
   taller: { suelo: 0xc98a58 },
   consulta: { suelo: 0xe0b27a },
   aleman: { suelo: 0xe6c0ae },
-  boxeo: { suelo: 0x3a2f7a }
+  boxeo: { suelo: 0x3a2f7a },
+  libreria: { suelo: 0x7a4a30 }
 };
 const abeto = (b, x, z, h, y = SUELO) => { b.pon(cil(0.03, 0.045, 0.3, 7), 0x6a4630, [x, y + 0.12, z]); for (let k = 0; k < 4; k++) b.pon(cono, [0x1f6a50, 0x27795a, 0x318a64, 0x3f9c70][k], [x, y + h * (0.3 + k * 0.2), z], { esc: [h * (0.27 - k * 0.05), h * 0.34, h * (0.27 - k * 0.05)], rot: [0, k, 0] }); };
 const seta = (b, x, z, h, c) => b.pon(cil(0.02, 0.03, h, 8), 0xfff3e0, [x, SUELO + h / 2, z]).pon(new THREE.SphereGeometry(1, 16, 8, 0, 7, 0, PI / 2), c, [x, SUELO + h * 0.85, z], { esc: [h * 0.55, h * 0.45, h * 0.55] });
@@ -133,6 +135,21 @@ const HACER = {
     Per.POSTURAS.guardia = () => ({ brazos: [{ p: V(-10, -13, 17), dedos: V(0.1, 0.9, 0.45), palma: V(1, 0, 0), cierra: 1, fuera: 0.8 }, { p: V(11, -19, 14), dedos: V(-0.1, 0.9, 0.45), palma: V(-1, 0, 0), cierra: 1, fuera: 0.8 }], pecho: V(0.08, 0.15, 0), cabeza: V(), animo: 0.7 });
     const p = await personaje(g, [0, y + 0.15, 0.1], 1.4, -0.15, { pelo: 'revuelto', ropa: 'camiseta', pose: 'guardia', t: 3, mira: null, col: { piel: 0xf0c09a, pelo: 0xe08a3c, tela: 0x3f8cff, tela2: 0xffffff, pantalon: 0x27489a, zapato: 0xffffff, iris: 0x3f7a4a } }); p.raiz.updateMatrixWorld(true);
     ['I', 'D'].forEach((l, i) => { const w = g.worldToLocal(p.H['mano' + l].getWorldPosition(V())), m = pon(guanteG(i ? 0x35c9bd : 0xff6f5e, i ? -1 : 1), std({ roughness: 0.27 }), [w.x, w.y + 0.03, w.z + 0.02], 1.15, g); m.rotation.set(1.1, 0, 0); });
+  },
+  async libreria(g) { // tres estanterías llenas, el sillón con su lámpara y un libro abierto en el aire
+    const RB = (x, y, z, r) => new RoundedBoxGeometry(x, y, z, 3, r).toNonIndexed(), y = SUELO, b = new Bloque(), ma = 0x8a5533, os = 0x4a2b1c, Cs = ESTANTES.map((e) => e.c);
+    for (const [x, z, ry] of [[-0.98, -0.62, 0.72], [0, -1.02, 0], [0.98, -0.62, -0.72]]) {
+      const alto = x ? 1.5 : 1.85, W = 0.92, o = (q = {}) => ({ ...q, dentro: new THREE.Matrix4().makeRotationY(ry).setPosition(x, y, z) }); b.pon(caja, os, [0, alto / 2, -0.12], o({ esc: [W, alto, 0.03] }));
+      for (const s of [-1, 1]) b.pon(caja, ma, [s * W / 2, alto / 2, 0], o({ esc: [0.045, alto, 0.27] })); const n = x ? 4 : 5, paso = (alto - 0.08) / n; for (let f = 0; f <= n; f++) b.pon(caja, ma, [0, 0.04 + f * paso, 0], o({ esc: [W + (f === n ? 0.1 : 0), 0.04, f === n ? 0.32 : 0.27] }));
+      for (let f = 0; f < n; f++) for (let q = -W / 2 + 0.05; q < W / 2 - 0.09;) { const an = az(0.05, 0.085), h = paso * az(0.62, 0.84), c = new THREE.Color(Cs[Math.floor(az() * Cs.length)]).multiplyScalar(az(0.8, 1.1)); b.pon(caja, c, [q + an / 2, 0.06 + f * paso + h / 2, 0.02], o({ esc: [an - 0.008, h, 0.17] })).pon(caja, 0xffe0a0, [q + an / 2, 0.06 + f * paso + h * 0.78, 0.106], o({ esc: [an - 0.008, 0.014, 0.004] })); q += an; }
+    }
+    b.pon(cil(0.95, 0.95, 0.012, 56), 0xb5524a, [0, y + 0.006, 0.35]).pon(cil(0.82, 0.82, 0.014, 56), 0xf0d2a4, [0, y + 0.008, 0.35]).pon(cil(0.74, 0.74, 0.016, 56), 0x3f6f78, [0, y + 0.01, 0.35]);
+    { const o = (q = {}) => ({ ...q, dentro: new THREE.Matrix4().makeRotationY(0.55).setPosition(-0.62, y, 0.28) }), t = 0x2f8f86, t2 = 0x3fa89d; b.pon(RB(0.62, 0.2, 0.56, 0.06), t, [0, 0.2, 0], o()).pon(RB(0.42, 0.12, 0.46, 0.05), t2, [0, 0.33, 0.04], o()).pon(RB(0.6, 0.62, 0.16, 0.07), t, [0, 0.52, -0.24], o({ rot: [-0.12, 0, 0] })); for (const s of [-1, 1]) b.pon(RB(0.13, 0.34, 0.54, 0.06), t, [s * 0.27, 0.34, 0.02], o()).pon(cil(0.02, 0.015, 0.11, 8), os, [s * 0.23, 0.05, 0.2], o()); b.pon(RB(0.28, 0.2, 0.1, 0.045), 0xffc36b, [0.04, 0.48, -0.08], o({ rot: [-0.3, 0, 0.15] })); }
+    b.pon(cil(0.13, 0.15, 0.03, 24), os, [0.72, y + 0.015, 0.2]).pon(cil(0.014, 0.014, 1.0, 8), 0xc89a58, [0.72, y + 0.5, 0.2]).pon(cil(0.1, 0.19, 0.22, 28), 0xffe3a6, [0.72, y + 1.07, 0.2]);
+    pon(b.geo(), std({ roughness: 0.7 }), [0, 0, 0], 1, g);
+    const l = new Bloque(), o = (q = {}) => ({ ...q, dentro: new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(0.75, 0, 0)).setPosition(0.1, y + 0.66, 0.72) }); for (const s of [-1, 1]) { l.pon(RB(0.33, 0.03, 0.44, 0.012), 0xe2574c, [s * 0.16, 0.03, 0], o({ rot: [0, 0, s * 0.2] })).pon(RB(0.3, 0.04, 0.4, 0.015), 0xfff6e2, [s * 0.15, 0.06, 0], o({ rot: [0, 0, s * 0.2] })); for (let i = 0; i < 6; i++) l.pon(caja, 0xb79a7c, [s * 0.15, 0.083, -0.13 + i * 0.05], o({ esc: [i === 5 ? 0.13 : 0.22, 0.004, 0.012], rot: [0, 0, s * 0.2] })); }
+    for (let i = 0; i < 16; i++) { const a = i * 2.4, r = 0.1 + i * 0.016; l.pon(e8, [0xfff0b8, 0xffd36e, 0xffffff][i % 3], [0.1 + Math.cos(a) * r, y + 0.82 + i * 0.045, 0.6 + Math.sin(a) * r * 0.6], { esc: 0.026 - i * 0.0009 }); }
+    pon(l.geo(), std({ roughness: 0.6 }), [0, 0, 0], 1, g);
   }
 };
 
