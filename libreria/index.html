@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<base href="/">
+<title>La librería del lago</title>
+<link rel="stylesheet" href="libreria.css">
+</head>
+<body>
+<div id="escena"></div>
+<main id="portada">
+  <h1>La librería del lago</h1>
+  <p>Un sitio tranquilo con preguntas sobre la vida. Coge el libro que te llame, y al abrirse te dirá algo. No hay prisa ni nada que ganar, y no se guarda qué libros abres.</p>
+  <div class="fila"><button class="si" id="gafas" hidden>Entrar con las gafas</button><button id="aqui">Entrar aquí</button></div>
+  <p id="sin" hidden>Está hecha para las gafas: abre esta página en su navegador. Aquí también puedes entrar y tocar los libros.</p>
+</main>
+<div id="mandos"><button id="salir">Salir</button><p id="ayuda"></p></div>
+<section id="mensaje" aria-live="polite" hidden><h2></h2><p></p><button class="si">Dejar el libro</button></section>
+<script type="module" src="libreria.js"></script>
+</body>
+</html>

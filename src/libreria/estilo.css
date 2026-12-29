@@ -1,0 +1,7 @@
+/* Encima de los estilos comunes (persecucion/estilo.css) */
+body{background:#2a2350}#portada{background:linear-gradient(#1d163c00 26%,#1d163cee 70%)}#portada h1{color:#fff6e8}button.si{background:#ffc47a;color:#3a2030}
+#salir{background:#1d163cc0;z-index:3}
+#mensaje{position:fixed;left:50%;top:max(70px,calc(env(safe-area-inset-top) + 66px));transform:translateX(-50%);width:min(600px,calc(100vw - 28px));max-height:52vh;overflow:auto;background:#24141cf0;border-radius:26px;padding:24px 26px;display:grid;gap:14px;text-align:center;justify-items:center;animation:sale 1s both}
+#mensaje h2{font-size:clamp(22px,5.6vw,30px);line-height:1.15;color:#ffcf8c;letter-spacing:-.01em}#mensaje p{font-size:clamp(19px,4.8vw,24px);line-height:1.45;text-wrap:pretty}#mensaje a{color:#ffcf8c;font-weight:600}
+#ayuda{position:fixed;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translateX(-50%);background:#1d163cc0;border-radius:99px;padding:11px 20px;font-size:16px;text-align:center;width:max-content;max-width:calc(100vw - 32px);pointer-events:none}
+@keyframes sale{from{opacity:0;transform:translate(-50%,14px)}}@media (prefers-reduced-motion:reduce){#mensaje{animation:none}}

@@ -81,6 +81,15 @@ Un torneo de boxeo contra Rufo, Greta, Lula y Sombra, con combates de tres asalt
 - `src/boxeo/ring.js`: el pabellón, el público y el marcador. `sonido.js`: golpes, público y música (las canciones CC0 de `public/fitness/musica/`).
 - `src/boxeo/main.js`: el combate, tus golpes y esquivas, la caída, el menú, las manos y la pantalla sin gafas.
 
+## La librería del lago (`/libreria/`)
+
+Un sitio tranquilo: una cabaña junto a un lago y, dentro, 24 libros con una pregunta en la tapa. Al coger uno se abre solo y sale un mensaje de apoyo. No hay puntos, no se guarda nada y no usa ningún servicio de fuera. No sale en la galería: se entra por su dirección.
+
+- `src/libreria/textos.js`: las preguntas y los mensajes, por estantes. El mensaje que nombra el 024 (teléfono de ayuda en España) debe conservarlo.
+- `src/libreria/main.js`: el hilo, las manos, las gafas y la página sin gafas. `libro.js`: las tapas, el libro que tienes en la mano y el mensaje. `sonido.js`: los sonidos.
+- `src/libreria/fuera.js` y `sala.js`: la cabaña y la sala. `horno.js` calcula la luz una vez al cargar y la deja pintada en los vértices, para que las gafas vayan ligeras.
+- El cielo, las montañas y el lago son dos fotos redondas (`public/libreria/`) que hace `node modelado/libreria/fotos.cjs`, junto con la lista de pinos cercanos (`src/libreria/pinos.json`).
+
 ## El pueblo alemán (`/aleman/`)
 
 Alemán general, con cuatro juegos en una plaza: La casa (lanzas der, die o das a cada objeto), El café (coges lo que quieres pedir, eliges el artículo y pagas), La gata (la pones donde te dicen y luego eliges den o dem) y Las bolas (juntas palabras para formar frases). El contenido sale de la web de alemán (repo `ia4you/aleman`). Las estrellas, los días jugados y lo que falta por repasar se guardan en el navegador (`localStorage`, clave `aleman`).
