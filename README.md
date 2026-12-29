@@ -83,12 +83,14 @@ Un torneo de boxeo contra Rufo, Greta, Lula y Sombra, con combates de tres asalt
 
 ## La librería del lago (`/libreria/`)
 
-Un sitio tranquilo: una cabaña junto a un lago y, dentro, 24 libros con una pregunta en la tapa. Al coger uno se abre solo y sale un mensaje de apoyo. No hay puntos, no se guarda nada y no usa ningún servicio de fuera.
+Un sitio tranquilo: una cabaña junto a un lago y, dentro, 24 libros con una pregunta en el lomo. Al coger uno se abre en la mano y sale un mensaje de apoyo. Fuera se puede pasear por el bosque y subir a una barca que va sola al centro del lago. No hay puntos, no se guarda nada y no usa ningún servicio de fuera.
 
 - `src/libreria/textos.js`: las preguntas y los mensajes, por estantes. El mensaje que nombra el 024 (teléfono de ayuda en España) debe conservarlo.
-- `src/libreria/main.js`: el hilo, las manos, las gafas y la página sin gafas. `libro.js`: las tapas, el libro que tienes en la mano y el mensaje. `sonido.js`: los sonidos.
-- `src/libreria/fuera.js` y `sala.js`: la cabaña y la sala. `horno.js` calcula la luz una vez al cargar y la deja pintada en los vértices, para que las gafas vayan ligeras.
-- El cielo, las montañas y el lago son dos fotos redondas (`public/libreria/`) que hace `node modelado/libreria/fotos.cjs`, junto con la lista de pinos cercanos (`src/libreria/pinos.json`).
+- `src/libreria/main.js`: el hilo, andar, la barca, las manos, las gafas y la página sin gafas. `libro.js`: los lomos, el libro que tienes en la mano y el mensaje. `sonido.js`: los sonidos.
+- `src/libreria/terreno.js`: la forma del lago y de las lomas, los caminos y por dónde se puede andar. `naturaleza.js`: cielo, suelo, agua, árboles, hierba y helechos. Los árboles de cerca son mallas y los de lejos una foto del mismo árbol; si las gafas van justas, se ponen menos mallas.
+- `src/libreria/fuera.js`: la cabaña, el muelle, la barca y los carteles. `sala.js`: la librería por dentro. `horno.js` calcula la luz una vez al cargar y la deja pintada en los vértices.
+- `modelado/libreria/`: cómo se hacen los archivos de `public/libreria/`. Primero `texturas.py`, luego `arboles.cjs`, `muebles.cjs` y, después de `npm run build`, `ventana.cjs` (lo que se ve por la ventana). Si cambia el campo, repite el último.
+- Créditos: cielo, suelos, maderas y muebles, de Poly Haven y ambientCG (CC0), tomados de los paquetes de npm `aframe-enviropacks` y `fitout-assets`. Árboles, hojas y cortezas, de `@dgreenheck/ez-tree` (MIT, © Daniel Greenheck).
 
 ## El pueblo alemán (`/aleman/`)
 
