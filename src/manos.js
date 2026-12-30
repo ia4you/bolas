@@ -16,9 +16,9 @@ const POSTURAS = {
 const X = new THREE.Vector3(1, 0, 0), qF = new THREE.Quaternion(), v = new THREE.Vector3();
 
 export class Mano {
-  constructor(lado) {
+  constructor(lado, { piel } = {}) { // piel: color carne en vez de un color por mano
     this.raiz = new THREE.Group(); this.raiz.visible = false;
-    this.lado = lado; this.flex = POSTURAS.relajada.map((d) => d.slice()); this.huesos = null;
+    this.lado = lado; this.piel = piel; this.flex = POSTURAS.relajada.map((d) => d.slice()); this.huesos = null;
     this.punta = new THREE.Vector3(); // yema del índice, en el mundo
     new GLTFLoader().loadAsync(`mano-${lado}.glb`).then((g) => this.montar(g.scene)).catch((e) => console.warn('Sin modelo de mano', e));
   }
@@ -26,6 +26,7 @@ export class Mano {
     const malla = s.getObjectByProperty('type', 'SkinnedMesh');
     malla.frustumCulled = false;
     malla.material = new THREE.MeshStandardMaterial({ color: this.lado === 'left' ? 0xe0795a : 0x46b3a6, roughness: 0.55 });
+    if (this.piel) this.carne(malla);
     const h = this.huesos = {};
     s.traverse((o) => { if (/wrist|finger|thumb/.test(o.name)) h[o.name] = o; });
     // Postura original de cada hueso respecto al anterior, empezando por la muñeca
@@ -37,6 +38,15 @@ export class Mano {
     this.cadenas = [...DEDOS.map((d) => TRAMOS.map((t) => `${d}-${t}`)), PULGAR];
     this.cadenas.forEach(cadena);
     this.raiz.add(...s.children);
+  }
+  // Piel: yemas y nudillos algo más rosados, muñeca un poco más tostada, y un borde cálido donde pasa la luz
+  carne(malla) {
+    const g = malla.geometry, L = malla.skeleton.bones.map((b) => b.name), si = g.attributes.skinIndex, sw = g.attributes.skinWeight, c = new Float32Array(si.count * 3), base = new THREE.Color(this.piel), rosa = new THREE.Color(0xe08a72), tosta = new THREE.Color(0xc98f68), q = new THREE.Color();
+    const tono = (n) => (/tip/.test(n) ? 0.6 : /distal/.test(n) ? 0.42 : /intermediate/.test(n) ? 0.2 : /proximal/.test(n) ? 0.14 : 0);
+    for (let i = 0; i < si.count; i++) { let r = 0, m = 0; for (let k = 0; k < 4; k++) { const n = L[si.getComponent(i, k)] || '', w = sw.getComponent(i, k); r += w * tono(n); if (n === 'wrist') m += w; } q.copy(base).lerp(rosa, r).lerp(tosta, m * 0.35).toArray(c, i * 3); }
+    g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+    malla.material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.68 });
+    malla.material.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * vec3(.34, .12, .07) * pow(1. - abs(dot(normal, normalize(vViewPosition))), 2.2);\n#include <opaque_fragment>'); };
   }
   // Mandos: la muñeca se coloca y los dedos van hacia la postura pedida
   postura(nombre, muneca, giro, dt) {

@@ -1,7 +1,9 @@
 // Sonidos de la librería, fabricados al momento: acordes muy lentos, el agua y los grillos fuera, el fuego dentro.
 import { audio, tono, soplo, arrancar, pausar } from '../fitness/musica.js';
 export { arrancar, pausar };
-const hz = (m) => 440 * 2 ** ((m - 69) / 12), ya = (f) => (...x) => { const s = audio(); if (s) f(s.t, s.salida, ...x); };
+const hz = (m) => 440 * 2 ** ((m - 69) / 12), ya = (f) => { const g = (...x) => { const s = audio(); if (s) f(s.t, s.salida, ...x); }; g.f = f; return g; };
+// el mismo sonido, pero más lejos y por un lado (de -1, izquierda, a 1, derecha)
+export const sonEn = (n, fuerza, lado, ...x) => { const s = audio(); if (!s || fuerza < 0.02) return; const C = s.base.context, g = C.createGain(); g.gain.value = fuerza; let u = g; if (C.createStereoPanner) { u = C.createStereoPanner(); u.pan.value = lado; g.connect(u); } u.connect(s.salida); son[n].f(s.t, g, ...x); setTimeout(() => u.disconnect(), 5000); };
 export const son = {
   roza: ya((t, d) => tono(d, 1240, 1240, t, 0.09, 0.03)),
   coge: ya((t, d) => { soplo(d, t, 0.3, 0.12, 'bandpass', 700, 1800, 1.1); tono(d, 196, 262, t, 0.3, 0.07, 'triangle'); }),
@@ -25,6 +27,14 @@ export const son = {
   ronronea: ya((t, d) => { for (let i = 0; i < 26; i++) soplo(d, t + i * 0.042, 0.03, i < 14 ? 0.085 : 0.06, 'lowpass', i < 14 ? 240 : 190, 90, 1); }),
   resopla: ya((t, d) => { for (let i = 0; i < 9; i++) soplo(d, t + i * 0.045, 0.045, 0.12 * (1 - i / 12), 'lowpass', 700, 260, 1); }),
   relincha: ya((t, d) => { for (let i = 0; i < 9; i++) { const f = 1050 - i * 70; tono(d, f, f * 0.86, t + i * 0.085, 0.1, 0.045, 'sawtooth', 2200); } soplo(d, t + 0.7, 0.35, 0.07, 'lowpass', 900, 300); }),
+  bala: ya((t, d) => { const f = 300 + Math.random() * 45; for (let i = 0; i < 11; i++) { const q = t + i * 0.062, v = Math.sin((i + 0.8) / 11.6 * Math.PI); tono(d, f * (1.04 - i * 0.012), f * (0.99 - i * 0.012), q, 0.075, 0.05 * v * (i % 2 ? 0.7 : 1), 'sawtooth', 1150); tono(d, f * 2.02, f * 1.98, q, 0.07, 0.014 * v, 'triangle', 1700); } }),
+  corderito: ya((t, d) => { const f = 540 + Math.random() * 60; for (let i = 0; i < 8; i++) { const q = t + i * 0.055, v = Math.sin((i + 0.8) / 8.6 * Math.PI); tono(d, f * (1.05 - i * 0.012), f * (1 - i * 0.012), q, 0.066, 0.036 * v * (i % 2 ? 0.7 : 1), 'sawtooth', 1700); } }),
+  cacarea: ya((t, d) => { let q = t; for (let i = 0, n = 2 + Math.floor(Math.random() * 4); i < n; i++) { const f = 380 + Math.random() * 90, u = i === n - 1 && Math.random() < 0.4; tono(d, f, f * (u ? 1.45 : 0.8), q, u ? 0.26 : 0.075, 0.05, 'sawtooth', 1250); soplo(d, q, 0.05, 0.03, 'bandpass', 1000, 700, 1.4); q += 0.16 + Math.random() * 0.14; } }),
+  grazna: ya((t, d) => { for (const [k, f] of [[0, 250], [0.3, 215]]) { tono(d, f, f * 0.86, t + k, 0.2, 0.045, 'sawtooth', 700); tono(d, f * 2, f * 1.8, t + k, 0.16, 0.015, 'triangle', 1100); } soplo(d, t, 0.45, 0.03, 'bandpass', 900, 500, 1.2); }),
+  // cada pajarillo tiene su canto: el petirrojo hace arabescos; el herrerillo, notas claras y un trino
+  trino: ya((t, d, i = 0) => { let q = t; if (i % 2) { const f = 4300 + i * 160; for (let k = 0; k < 2 + Math.floor(Math.random() * 2); k++) { tono(d, f, f * 0.97, q, 0.13, 0.035); q += 0.17; } for (let k = 0; k < 9; k++) { tono(d, f * 0.76, f * 0.7, q, 0.045, 0.028); q += 0.055; } } else { for (let k = 0, n = 6 + Math.floor(Math.random() * 6); k < n; k++) { const f = 2300 + Math.random() * 2100 + i * 90, L = 0.05 + Math.random() * 0.12; tono(d, f, f * (0.75 + Math.random() * 0.5), q, L, 0.033); q += L + 0.02 + (Math.random() < 0.25 ? 0.12 : 0.01); } } }),
+  lanzaPalo: ya((t, d) => { soplo(d, t, 0.34, 0.12, 'bandpass', 500, 1500, 1.1); }),
+  cae: ya((t, d, f = 1) => { tono(d, 210, 120, t, 0.07, 0.12 * f, 'triangle'); soplo(d, t, 0.09, 0.06 * f, 'bandpass', 1700, 900, 1); }),
   // la ballena: notas largas y graves que suben y bajan, con un eco lejano
   ballena: ya((t, d, k = 1) => { let q = t; const f0 = 150 + Math.random() * 70; for (let i = 0, n = 2 + Math.floor(Math.random() * 2); i < n; i++) { const a = f0 * (0.8 + Math.random() * 0.7), b = a * (0.6 + Math.random() * 1.1), L = 1.1 + Math.random() * 1.1; for (const [e, v] of [[0, 1], [0.45, 0.35], [0.9, 0.14]]) { tono(d, a, b, q + e, L, 0.075 * v * k, 'sine'); tono(d, a * 2.01, b * 2.01, q + e, L * 0.8, 0.02 * v * k, 'triangle', 1400); } q += L * 0.8 + 0.15; } }),
   // cada planeta, una nota de campana
