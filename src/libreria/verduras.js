@@ -1,6 +1,7 @@
 // Lo que da el huerto: la forma de cada verdura (también se usa en la cocina) y el pequeño almacén de la casa, que se guarda en este navegador.
 import * as THREE from 'three';
-import { Bloque } from '../persecucion/piezas.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { Bloque, LETRA } from '../persecucion/piezas.js';
 import { V, PI, C, azar, cil, tono } from './comun.js';
 export const CULTIVOS = [
   { id: 'zanahoria', n: 'Zanahorias', uno: 'Una zanahoria', color: 0xe8802c, crece: 100, da: 1 }, { id: 'tomate', n: 'Tomates', uno: 'Un tomate', color: 0xd23c28, crece: 150, da: 3 }, { id: 'lechuga', n: 'Lechugas', uno: 'Una lechuga', color: 0x78b048, crece: 80, da: 1 }, { id: 'calabaza', n: 'Calabazas', uno: 'Una calabaza', color: 0xe08a28, crece: 200, da: 1 }, { id: 'fresa', n: 'Fresas', uno: 'Una fresa', color: 0xd8283c, crece: 120, da: 4 }];
@@ -22,4 +23,11 @@ export const verdura = (id, e = 1) => { const m = new THREE.Mesh(geoVerdura(id),
 const LLAVE = 'libreria-casa-1'; let leido = null; try { leido = JSON.parse(localStorage.getItem(LLAVE)); } catch { /* sin memoria: se empieza de cero */ }
 export const casaG = { peces: Array.isArray(leido?.peces) ? leido.peces.filter((x) => x >= 0 && x < 4).slice(0, 12) : [], cesta: Object.fromEntries(CULTIVOS.map((c) => [c.id, Math.max(0, Math.min(99, +leido?.cesta?.[c.id] || 0))])), huerto: Array.isArray(leido?.huerto) ? leido.huerto : null };
 export const guardar = () => { try { localStorage.setItem(LLAVE, JSON.stringify(casaG)); } catch { /* da igual */ } };
-void V;
+// Lo recogido, amontonado en una cesta o un cuenco de radio R (se ve lleno, aunque haya más), y su lista para el cartel
+const CABEN = { calabaza: 2, lechuga: 3, tomate: 7, fresa: 9, zanahoria: 5 };
+export function monton(R) {
+  const L = [], M = new THREE.Matrix4(), q = new THREE.Quaternion(), az = azar(77); let k = 0; for (const id of Object.keys(CABEN)) { const e = R / 0.27 * { calabaza: 0.95, lechuga: 0.75, zanahoria: 1.1, tomate: 1.15, fresa: 1.5 }[id]; for (let i = 0; i < Math.min(CABEN[id], casaG.cesta[id]); i++, k++) { const a = k * 2.4 + 0.6, r = R * Math.min(0.7, 0.19 * Math.sqrt(k + (casaG.cesta.calabaza || casaG.cesta.lechuga ? 1 : 0))), y = Math.floor(k / 9) * R * 0.2 + (1 - r / R) * R * 0.25; q.setFromEuler(new THREE.Euler(id === 'zanahoria' ? 1.25 : az(-0.25, 0.25), a, 0, 'YXZ')); L.push(geoVerdura(id).clone().applyMatrix4(M.compose(V(Math.cos(a) * r - (id === 'zanahoria' ? Math.sin(a) * 0.08 * e : 0), y, Math.sin(a) * r - (id === 'zanahoria' ? Math.cos(a) * 0.08 * e : 0)), q, V(e, e, e)))); } } return L.length ? mergeGeometries(L) : null;
+}
+export const cuentaCesta = () => CULTIVOS.map((c) => casaG.cesta[c.id]).join();
+// El cartel: título y cuánto hay de cada cosa
+export function listaCesta(r, titulo, pie, vacio) { const l = CULTIVOS.filter((c) => casaG.cesta[c.id] > 0).map((c) => `${casaG.cesta[c.id]} ${(casaG.cesta[c.id] === 1 ? c.n.replace(/s$/, '') : c.n).toLowerCase()}`), f = l.length ? [] : [vacio]; for (let i = 0; i < l.length; i += 2) f.push(l.slice(i, i + 2).join(', ')); r.escribir(f.join() + document.fonts.check(`700 40px ${LETRA}`), (c, W, H) => { const n = f.length + 1 + (pie && l.length ? 1 : 0), h = 60 + n * 82, y0 = H - h - 4; c.fillStyle = 'rgba(30,26,24,.86)'; c.beginPath(); c.roundRect(6, y0, W - 12, h, 56); c.fill(); c.textAlign = 'center'; c.textBaseline = 'middle'; const p = (t, i, col, g) => { let k = 66; do { c.font = `${g} ${k}px ${LETRA}`; k -= 3; } while (c.measureText(t).width > W - 70); c.fillStyle = col; c.fillText(t, W / 2, y0 + 72 + i * 82); }; p(titulo, 0, '#ffd27a', 800); f.forEach((t, i) => p(t, i + 1, '#fff4e0', 700)); if (pie && l.length) p(pie, n - 1, '#cfe3c4', 600); }); }

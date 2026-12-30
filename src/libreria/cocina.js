@@ -4,7 +4,7 @@ import { rotulo, LETRA } from '../persecucion/piezas.js';
 import { hornear } from './horno.js';
 import { V, PI, C, azar, cil, caja, Pieza, texturado, tono } from './comun.js';
 import { pez, PECES } from './pesca.js';
-import { CULTIVOS, verdura, casaG, guardar } from './verduras.js';
+import { CULTIVOS, verdura, casaG, guardar, monton, listaCesta, verdeM } from './verduras.js';
 import { son } from './sonido.js';
 const suave = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); }, DORA = 11, QUEMA = 26, CRUDO = C(0xffffff), DORADO = C(0xd99a4e), NEGRO = C(0x2e2019);
 export function crearCocina(g, { fuego, tabla, cesta, plato }, luces, amb, u, luzC) {
@@ -20,11 +20,11 @@ export function crearCocina(g, { fuego, tabla, cesta, plato }, luces, amb, u, lu
   const enTabla = []; let enCesta = new THREE.Group(), fase = 'vacia', s = 0, cocer = [0, 0], cara = 0, P0 = null, verd = [], muerdos = 0, tic = 0; g.add(enCesta); const de = V(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), TAM = 0.56;
   const echado = (p, x, y, z, ry, e) => { p.g.rotation.set(PI / 2, 0, 0); p.g.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), ry)); p.g.scale.setScalar(e); const L = p.L * 0.5 * e; p.g.position.set(x - Math.cos(ry) * L, y + p.g_ * e, z + Math.sin(ry) * L); };
   const ponTabla = () => { enTabla.splice(0).forEach((p) => g.remove(p.g)); casaG.peces.slice(0, 3).forEach((i, k) => { const p = hazPez(i); p.g_ = p.g0 = p.L * PECES[i].g * 0.75; g.add(p.g); echado(p, tabla[0], tabla[1], tabla[2] + (k - Math.min(2, casaG.peces.length - 1) / 2) * 0.1, 0.12, 0.7); enTabla.push(p); }); };
-  const ponCesta = () => { enCesta.clear(); let k = 0; for (const c of CULTIVOS) for (let i = 0; i < Math.min(3, casaG.cesta[c.id]); i++, k++) { const m = verdura(c.id, c.id === 'calabaza' ? 0.6 : 1), a = k * 2.4, r = k ? Math.min(0.09, 0.03 * Math.sqrt(k)) : 0; m.position.set(cesta[0] + Math.cos(a) * r, cesta[1] + 0.01 + Math.floor(k / 5) * 0.045, cesta[2] + Math.sin(a) * r); m.rotation.set(c.id === 'zanahoria' ? 1.1 : 0.2, a, 0); m.userData.id = c.id; enCesta.add(m); } };
+  const lista = rotulo(760, 480, 0.44); lista.malla.position.set(cesta[0] + 0.02, cesta[1] + 0.36, cesta[2] - 0.2); lista.malla.renderOrder = 6; g.add(lista.malla); const ponCesta = () => { enCesta.children.forEach((m) => m.geometry.dispose()); enCesta.clear(); const x = monton(0.155); if (x) { const m = new THREE.Mesh(x, verdeM); m.position.set(cesta[0], cesta[1] + 0.035, cesta[2]); enCesta.add(m); } listaCesta(lista, 'De tu huerto', '', 'Vacío: recoge en el huerto'); };
   const inicio = () => di(P0 ? dice : casaG.peces.length ? 'Señala un pez para echarlo a la sartén' : 'Pesca en el lago y trae aquí los peces'), limpia = () => { if (P0) g.remove(P0.g); P0 = null; verd.splice(0).forEach((m) => g.remove(m)); };
   const box = (p, a, h) => new THREE.Box3(V(p[0] - a[0], p[1] - 0.03, p[2] - a[1]), V(p[0] + a[0], p[1] + h, p[2] + a[1])), cajas = [['pez', box(tabla, [0.27, 0.18], 0.16)], ['sarten', box([F.x, FONDO, F.z], [0.19, 0.19], 0.2)], ['cesta', box(cesta, [0.2, 0.2], 0.24)], ['plato', box(plato, [0.18, 0.18], 0.16)]], ro = new THREE.Ray(), inv = new THREE.Matrix4(), hit = V();
   const E = {
-    get fase() { return fase; }, get dice() { return dice; }, get cocer() { return cocer; }, get plato() { return P0; }, avisa: null, pintar() { const t = dice; dice = ''; di(t); },
+    get fase() { return fase; }, get dice() { return dice; }, get cocer() { return cocer; }, get plato() { return P0; }, avisa: null, pintar() { const t = dice; dice = ''; di(t); ponCesta(); },
     llega() { ponTabla(); ponCesta(); inicio(); }, traer(l) { casaG.peces.push(...l); casaG.peces.splice(12); guardar(); },
     apunta(rayo) { ro.copy(rayo).applyMatrix4(inv.copy(g.matrixWorld).invert()); let m = null; for (const [que, c] of cajas) if (ro.intersectBox(c, hit)) { const d = hit.distanceTo(ro.origin); if (d > 3.2 || (que === 'pez' && !enTabla.length) || (que === 'cesta' && !enCesta.children.length) || (que === 'plato' && fase !== 'plato') || (que === 'sarten' && !['cocina', 'hecha'].includes(fase))) continue; if (!m || d < m.d) m = { que: 'cocina', accion: que, d }; } return m; },
     usa(q) {
