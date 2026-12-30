@@ -17,7 +17,8 @@ function tapado(p, q, cajas) {
   for (const b of cajas) { let a = 0.001, z = 0.999, si = true; for (let k = 0; k < 3; k++) { const d = q[k] - p[k]; if (Math.abs(d) < 1e-6) { if (p[k] < b[k] || p[k] > b[k + 3]) { si = false; break; } continue; } let u = (b[k] - p[k]) / d, v = (b[k + 3] - p[k]) / d; if (u > v) [u, v] = [v, u]; if (u > a) a = u; if (v < z) z = v; if (a > z) { si = false; break; } } if (si) return true; } return false;
 }
 // geo: posición, normal y color (de la paleta). Cambia el color por el que se ve ya iluminado
-export function hornear(geo, { luces, cielo, suelo, ambiente = 1, cajas = null, ao = null, niebla = null }) {
+export function hornear(geo, { luces, cielo, suelo, ambiente = 1, cajas = null, ao = null, niebla = null, id = null }) {
+  if (id) { geo.userData.id = id; geo.userData.crudo = { color: geo.attributes.color, normal: geo.attributes.normal }; globalThis.CAPTURA?.push({ id, p: geo.attributes.position.array.slice(), n: geo.attributes.normal.array.slice(), c: geo.attributes.color.array.slice(), uv: geo.attributes.uv?.array.slice(), ix: geo.index?.array.slice() }); } // luz.js le pone después la luz calculada
   const P = geo.attributes.position.array, N = geo.attributes.normal.array, C = geo.attributes.color.array, n = P.length / 3, sale = new Uint8Array(n * 3), S = new THREE.Color(cielo), T = new THREE.Color(suelo), s = [aLineal(S.r), aLineal(S.g), aLineal(S.b)], t = [aLineal(T.r), aLineal(T.g), aLineal(T.b)], o = [0, 0, 0], p = [0, 0, 0], q = [0, 0, 0];
   for (let i = 0; i < n; i++) {
     const j = i * 3, x = P[j], y = P[j + 1], z = P[j + 2], nx = N[j], ny = N[j + 1], nz = N[j + 2], m = 0.5 + 0.5 * ny, A = ao ? ao(x, y, z, nx, ny, nz) : 1; let r = (t[0] + (s[0] - t[0]) * m) * ambiente * A, g = (t[1] + (s[1] - t[1]) * m) * ambiente * A, b = (t[2] + (s[2] - t[2]) * m) * ambiente * A;
