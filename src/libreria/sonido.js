@@ -27,6 +27,8 @@ export const son = {
   relincha: ya((t, d) => { for (let i = 0; i < 9; i++) { const f = 1050 - i * 70; tono(d, f, f * 0.86, t + i * 0.085, 0.1, 0.045, 'sawtooth', 2200); } soplo(d, t + 0.7, 0.35, 0.07, 'lowpass', 900, 300); }),
   // la ballena: notas largas y graves que suben y bajan, con un eco lejano
   ballena: ya((t, d, k = 1) => { let q = t; const f0 = 150 + Math.random() * 70; for (let i = 0, n = 2 + Math.floor(Math.random() * 2); i < n; i++) { const a = f0 * (0.8 + Math.random() * 0.7), b = a * (0.6 + Math.random() * 1.1), L = 1.1 + Math.random() * 1.1; for (const [e, v] of [[0, 1], [0.45, 0.35], [0.9, 0.14]]) { tono(d, a, b, q + e, L, 0.075 * v * k, 'sine'); tono(d, a * 2.01, b * 2.01, q + e, L * 0.8, 0.02 * v * k, 'triangle', 1400); } q += L * 0.8 + 0.15; } }),
+  // cada planeta, una nota de campana
+  planeta: ya((t, d, i = 0) => { const m = [60, 67, 64, 55, 69, 72, 76, 62][i % 8]; [[1, 0.09, 3], [2.01, 0.035, 2], [3.02, 0.016, 1.3]].forEach(([k, v, L]) => tono(d, hz(m) * k, hz(m) * k, t, L, v, 'sine')); tono(d, hz(m + 7), hz(m + 7), t + 0.18, 2.4, 0.03, 'sine'); }),
   escamas: ya((t, d) => { for (let i = 0; i < 6; i++) soplo(d, t + i * 0.045 + Math.random() * 0.02, 0.03, 0.05, 'highpass', 3800, 5200, 0.8); }),
   glup: ya((t, d) => { const f = 420 + Math.random() * 260; tono(d, f, f * 2.1, t, 0.06, 0.035); }),
   burbuja: ya((t, d) => { for (let i = 0, n = 1 + Math.floor(Math.random() * 3); i < n; i++) { const f = 330 + Math.random() * 380; tono(d, f, f * 1.7, t + i * 0.09 + Math.random() * 0.04, 0.05, 0.012); } }),
