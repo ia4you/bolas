@@ -1,0 +1,4 @@
+cuerdas.bin: grabaciones de un piano de cola Yamaha C5, «Salamander Grand Piano V3», de Alexander Holm.
+Licencia Creative Commons Attribution 3.0 (https://creativecommons.org/licenses/by/3.0/).
+Origen: https://archive.org/details/SalamanderGrandPianoV3 (paquete de npm @audio-samples/piano-mp3-velocity8).
+Cambios: una sola intensidad, en mono, notas recortadas y con final suave, todas en un archivo.
