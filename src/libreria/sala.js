@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { Bloque, rotulo, LETRA } from '../persecucion/piezas.js';
 import { hornear, luz, pintado } from './horno.js';
+import { crearVentana } from './ventanas.js';
 import { V, PI, C, azar, cil, caja, bola, bolita, tono, Luces, paisajeM, Pieza, texturado } from './comun.js';
 import { mergeVertices, mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { crearLuz } from './luz.js';
@@ -38,8 +39,8 @@ export function crearSala(u, muebles) {
   });
   for (const s of [-1, 1]) b.pon(new THREE.BoxGeometry(0.32, 2.95, 0.32, 1, 8, 1), 0x6a5340, [s * (X - 0.16), 1.47, ZF + 0.16]);
   // ---------- Ventana con asiento ----------
-  const vy = 1.72, vw = 1.36, vh = 1.52, f = 0xe5d6bd, foto = paisajeM(u, [1.1, 1.7, -7]); { const m = pon(new THREE.PlaneGeometry(vw, vh), foto); m.position.set(0, vy, ZF - 0.05); foto.uniforms.abre.value = 1.75; }
-  for (const s of [-1, 1]) { tabla(s * vw / 2, vy, ZF + 0.04, 0.09, vh + 0.09, 0.2, f, 1, 5); tabla(0, vy + s * vh / 2, ZF + 0.05, vw + 0.09, 0.09, 0.24, f, 5); } for (const x of [-0.23, 0.23]) b.pon(caja, f, [x, vy, ZF], { esc: [0.028, vh, 0.04] }); b.pon(caja, f, [0, vy + 0.26, ZF], { esc: [vw, 0.028, 0.04] });
+  const vy = 1.69, vw = 1.36, vh = 1.46, f = 0xe5d6bd, foto = paisajeM(u, [1.1, 1.7, -7]); const vidriera = pon(new THREE.PlaneGeometry(vw, vh), foto); vidriera.position.set(0, vy, ZF - 0.05); foto.uniforms.abre.value = 1.75;
+  for (const s of [-1, 1]) { tabla(s * vw / 2, vy, ZF + 0.04, 0.09, vh + 0.09, 0.2, f, 1, 5); tabla(0, vy + s * vh / 2, ZF + 0.05, vw + 0.09, 0.09, 0.24, f, 5); }
   tabla(0, 0.24, ZF + 0.3, 1.54, 0.48, 0.56, MADERA, 8, 3, 2); b.de('tela').pon(new RoundedBoxGeometry(1.5, 0.11, 0.54, 4, 0.045), 0xcdbb9c, [0, 0.535, ZF + 0.3]).de('madera');
   // ---------- Detrás de ti: chimenea, puerta y sillón ----------
   const hx = -1.4, hz = ZD, canto = () => { const G = new THREE.IcosahedronGeometry(1, 3), p = G.attributes.position, s = az(0, 50); for (let i = 0; i < p.count; i++) { const v = V().fromBufferAttribute(p, i), m = Math.max(Math.abs(v.x), Math.abs(v.y), Math.abs(v.z)) ** 0.62, f = (1 / m) * (0.8 + 0.3 * fbm(v.x * 1.5 + s, v.y * 1.5 + v.z * 1.7 + s, 3)); p.setXYZ(i, v.x * f, v.y * f, v.z * f); } G.deleteAttribute('normal'); G.deleteAttribute('uv'); const q = mergeVertices(G); q.computeVertexNormals(); return q; }, cantos = [0, 1, 2, 3, 4].map(canto), P = (x, y, z, w, h, d) => b.pon(cantos[Math.floor(az(0, 5))], tono([0x8a847c, 0x767068, 0x98907f, 0x66625c][Math.floor(az(0, 4))], az(0.85, 1.1)), [x, y, z], { esc: [w, h, d], rot: [0, az(-0.2, 0.2), az(-0.1, 0.1)] });
@@ -60,5 +61,6 @@ export function crearSala(u, muebles) {
   const fu = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.75), new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, vertexShader: 'varying vec2 v; void main(){ v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
     fragmentShader: `uniform float t; varying vec2 v; float H(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); } float N(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(H(i),H(i+vec2(1,0)),f.x),mix(H(i+vec2(0,1)),H(i+vec2(1,1)),f.x),f.y); }
     void main(){ float n=N(vec2(v.x*5.,v.y*3.5-t*1.9))*.65+N(vec2(v.x*11.,v.y*7.-t*3.1))*.35,x=abs(v.x-.5+(n-.5)*.22*v.y)*2.,a=smoothstep(0.,.55,1.15-x*1.35-v.y*1.25+(n-.5)*.9)*smoothstep(0.,.07,v.y); vec3 c=mix(vec3(.85,.16,.03),vec3(1.,.82,.42),smoothstep(.25,1.,a*(1.2-v.y))); gl_FragColor=vec4(c*a,1.); }` })); fu.position.set(hx, 0.5, hz - 0.3); fu.rotation.y = PI; fu.renderOrder = 5; g.add(fu);
-  return { g, foto, huecos, pintar: () => g.userData.rotulos.forEach((r) => r.pintar()) };
+  const ventana = crearVentana(g, { M: new THREE.Matrix4().setPosition(0, vy, ZF), w: vw, h: vh, ry: 0, foto: vidriera, cuarto: 'biblio', arriba: true, id: 'biblio/ventana', con: luzB.con, amb, luces });
+  return { g, foto, huecos, ventana, pintar: () => g.userData.rotulos.forEach((r) => r.pintar()) };
 }

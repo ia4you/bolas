@@ -36,6 +36,9 @@ for id, k, ix in P:
     if NOM == 'biblio' and id == 'cosas': e[(p[:, 2] > 2.44) & (nn[:, 2] > .7)] = [.6, .42, .27]  # el marco de la puerta, por el lado del salón
     if id == 'nevera':  # se calcula cerrada: por dentro, la luz que tiene al abrirse
         q = p[:, 0] > 6.803; e[q] = np.array([.8, .78, .72]) * (.62 + .38 * np.abs(nn[q][:, :1])) * (1 + .15 * nn[q][:, 1:2])
+    if id == 'cosas' or id.startswith('ventana'):  # se calcula con las ventanas cerradas: los cantos que tapan las hojas quedarían negros al abrirlas
+        q = np.abs(c - [.898, .839, .741]).max(1) < .02
+        if q.any(): m = np.percentile(e[q], 75, axis=0); n0 = q & (e.mean(1) < .4 * m.mean()); e[n0] = m * .55; print('cantos de ventana', n0.sum(), 'de', q.sum())
     if id == 'muebles':  # las pantallas de las lámparas dejan pasar la luz
         for x, z in C.get('pantallas', []): e[(np.hypot(p[:, 0] - x, p[:, 2] - z) < .4) & (p[:, 1] > 1.7)] = [1.15, .9, .66]; e[(np.hypot(p[:, 0] - x, p[:, 2] - z) < .4) & (p[:, 1] > 1.7) & (nn[:, 1] < -.6)] = [4, 3.3, 2.5]
     alb = np.clip(c, 0, None) ** 2.2; b = (revela(alb * e) * 255 + .5).astype('u1').tobytes(); cab.append([id, o, len(b)]); blo.append(b); o += len(b)
