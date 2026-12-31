@@ -43,7 +43,7 @@ function leerManos(dt) {
   modelos.forEach((m) => { m.raiz.visible = false; }); aro.visible = false; let nuevo = null, mx = 0, my = 0, gx = 0;
   for (const m of mandos) {
     m.raya.visible = false; const i = ladoDe[m.fuente?.handedness]; if (i === undefined) continue; const mo = modelos[i];
-    if (m.fuente.hand) { const J = m.dedos.joints; if (!m.dedos.visible || !J.wrist) continue; mo.raiz.visible = true; mo.seguir(J); } else { if (!m.agarre.visible) continue; mo.raiz.visible = true; q1.copy(m.ctrl.quaternion); mo.postura('senyala', v1.set(0, 0.01, 0.06).applyQuaternion(q1).add(m.agarre.position), q1, dt); const e = m.fuente.gamepad?.axes || [], x = e[2] || 0, y = e[3] || 0; if (Math.abs(y) > 0.15) my += y; if (i && Math.abs(x) > Math.abs(y)) gx = x; else if (!i && Math.abs(x) > 0.15) mx += x; }
+    if (m.fuente.hand) { const J = m.dedos.joints; if (!m.dedos.visible || !J.wrist) continue; mo.raiz.visible = true; mo.seguir(J); } else { if (!m.agarre.visible) continue; mo.raiz.visible = true; q1.copy(m.ctrl.quaternion); mo.postura('senyala', v1.set(0, 0.01, 0.06).applyQuaternion(q1).add(m.agarre.position), q1, dt); const e = m.fuente.gamepad?.axes || [], x = e[2] || 0, y = e[3] || 0; if (Math.abs(y) > 0.35) my += y; if (i && Math.abs(x) > Math.abs(y)) gx = x; else if (!i && Math.abs(x) > 0.35) mx += x; }
     if (abierto) continue;
     // tocar una burbuja con el dedo
     yo.localToWorld(v2.copy(mo.punta)); const toca = mo.huesos && JUEGOS.find((j) => v2.distanceTo(j.g.position) < R * j.g.scale.x + 0.02); if (toca && m.fuera) { nuevo = toca; entrar(toca, m); continue; } m.fuera = !toca;
