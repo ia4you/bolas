@@ -5,6 +5,8 @@ import { Bicho } from './bicho.js';
 import { piso } from './terreno.js';
 export const cor = THREE.MathUtils.clamp, vuelta = (a) => Math.atan2(Math.sin(a), Math.cos(a)), al = (a, b) => a + Math.random() * (b - a), elige = (l) => l[Math.floor(Math.random() * l.length)], p1 = V(), p2 = V(), p3 = V();
 // Lo común: estar en un sitio (x, z), mirar hacia r y andar girando
+// ¿ir hasta (x, z) pasaría pegado a ti?
+export const cruza = (a, x, z, tu, r = 2.2) => { const dx = x - a.x, dz = z - a.z, k = ((tu.x - a.x) * dx + (tu.z - a.z) * dz) / (dx * dx + dz * dz || 1); return k > 0.03 && Math.hypot(a.x + dx * Math.min(1, k) - tu.x, a.z + dz * Math.min(1, k) - tu.z) < r; };
 export class Animal {
   constructor(n, po, o = {}) { this.b = new Bicho(n, o); this.po = po; this.o = o; Object.assign(this, { x: 0, z: 0, y: 0, r: 0, v: 0, est: 'pie', t: 0, fuera: true, ry: 0, S: {}, mimo: 0, ojos: 0, mira: null, parp: al(1, 5), bri: 0, k: 6 }); this.b.g.rotation.order = 'YXZ'; const s = new THREE.Sphere(V(0, this.b.d.alto * 0.5, 0), this.b.d.alto * 1.25); this.b.mallas.forEach((m) => { m.boundingSphere = s; m.frustumCulled = true; }); }
   pon(x, z, r = this.r) { this.x = x; this.z = z; this.r = r; this.v = 0; this.y = 0; this.camino = null; }
@@ -22,11 +24,12 @@ export class Animal {
   }
   // cuánto le tocas: manos en las medidas de su sitio, con lo que se han movido
   toque(manos, r) { let q = null; this.b.g.updateWorldMatrix(true, false); for (const m of manos) { if (!m.on) continue; for (const [A, B, e] of this.o.tacto) { this.b.h[A].getWorldPosition(p1); this.b.h[B].getWorldPosition(p2); const ab = p2.sub(p1), k = cor(p3.copy(m.w).sub(p1).dot(ab) / ab.lengthSq(), 0, 1); if (p3.copy(p1).addScaledVector(ab, k).distanceTo(m.w) < e + (r || 0)) q = m; } } return q; }
-  caja(rayo) { this.b.g.updateWorldMatrix(true, false); const h = this.b.h; p1.copy(h.pecho.getWorldPosition(p1)).lerp(h.cadera.getWorldPosition(p2), 0.4); const e = this.o.radio || this.b.alt * 0.62, a = rayo.distanceToPoint(p1), c = rayo.distanceToPoint(h.cabeza.getWorldPosition(p2)); if (a > e && c > e * 0.55) return null; return Math.max(0.05, rayo.origin.distanceTo(a < e ? p1 : p2) - e * 0.6); }
+  caja(rayo) { this.b.g.updateWorldMatrix(true, false); const h = this.b.h; p1.copy(h.pecho.getWorldPosition(p1)).lerp(h.cadera.getWorldPosition(p2), 0.4); const e = (this.o.radio || this.b.alt * 0.62) + 0.012 * rayo.origin.distanceTo(p1), a = rayo.distanceToPoint(p1), c = rayo.distanceToPoint(h.cabeza.getWorldPosition(p2)); if (a > e && c > e * 0.55) return null; return Math.max(0.05, rayo.origin.distanceTo(a < e ? p1 : p2) - e * 0.6); }
 }
 // Los que viven por su cuenta alrededor de un sitio (casa)
 export class Silvestre extends Animal {
   constructor(n, po, o, casa) { super(n, po, o); this.casa = casa; this.pon(casa[0], casa[1], al(0, 6)); this.g = null; this.sig = al(2, 9); this.que = 'come'; }
-  // un punto cerca de su sitio, lejos de los troncos y del agua
-  busca(vale, lejosDe) { for (let i = 0; i < 24; i++) { const a = al(0, 6.28), d = al(0.5, this.o.anda), x = this.casa[0] + Math.sin(a) * d, z = this.casa[1] + Math.cos(a) * d; if (vale(x, z) && (!lejosDe || Math.hypot(x - lejosDe.x, z - lejosDe.z) > Math.hypot(this.x - lejosDe.x, this.z - lejosDe.z) + 0.6)) return [x, z]; } return null; }
+  // cita: le has llamado tú. Nadie se acerca si no; al acabar la visita vuelve a su sitio
+  // un punto cerca de su sitio, lejos de los troncos y del agua, y que no caiga encima de ti (tu)
+  busca(vale, lejosDe, tu) { for (let i = 0; i < 24; i++) { const a = al(0, 6.28), d = al(0.5, this.o.anda), x = this.casa[0] + Math.sin(a) * d, z = this.casa[1] + Math.cos(a) * d; if (vale(x, z) && !(tu && i < 24 && (Math.hypot(x - tu.x, z - tu.z) < 3 || cruza(this, x, z, tu))) && (!lejosDe || Math.hypot(x - lejosDe.x, z - lejosDe.z) > Math.hypot(this.x - lejosDe.x, this.z - lejosDe.z) + 0.6)) return [x, z]; } return null; }
 }
