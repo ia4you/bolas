@@ -242,7 +242,7 @@ export const TEMAS = {
   charla: ['casa', 'lago', 'roy', 'musica', 'charla_1', 'charla_2', 'charla_3', 'charla_4', 'charla_5', 'charla_6', 'charla_7', 'charla_8', 'charla_9', 'charla_10', 'charla_11', 'charla_12', 'charla_13', 'charla_14', 'charla_15', 'charla_16', 'charla_17', 'charla_18', 'charla_19', 'charla_20', 'charla_21', 'charla_22', 'charla_23', 'charla_24', 'charla_25', 'charla_26', 'charla_27', 'charla_28', 'charla_29', 'charla_30', 'charla_31', 'charla_32', 'charla_33', 'charla_34'],
   noche: ['tardeya', 'noche_1', 'noche_2', 'noche_3', 'noche_4'],
   manana: ['manana_1', 'manana_2', 'manana_3'],
-  sofa: ['sofa3', 'sofa_1', 'sofa_2', 'sofa_3', 'sofa_4', 'sofa_5', 'sofa_6', 'sofa_7', 'sofa_8', 'sofa_9'],
+  sofa: ['sofa3', 'sofa_1', 'sofa_2', 'sofa_3', 'sofa_4', 'sofa_5', 'sofa_6', 'sofa_7'],
   cocina: ['cocina_1', 'cocina_2', 'cocina_3', 'cocina_4'],
   biblio: ['biblio_1', 'biblio_2', 'biblio_3', 'biblio_4'],
   mimo: ['mimo1', 'mimo2', 'mimo3', 'mimo_1', 'mimo_2', 'mimo_3', 'mimo_4', 'mimo_5', 'mimo_6', 'mimo_7', 'mimo_8', 'mimo_9'],
@@ -259,6 +259,7 @@ export const TEMAS = {
   mejilla: ['mejilla_1', 'mejilla_2', 'mejilla_3', 'mejilla_4'],
   hombro: ['hombro_1', 'hombro_2', 'hombro_3', 'hombro_4'],
   tumba: ['tumba_1', 'tumba_2', 'tumba_3', 'tumba_4', 'tumba_5', 'tumba_6', 'tumba_7'],
+  apoyo: ['sofa_8', 'sofa_9'],
 };
 // los días de «Mal», debajo de la frase
 export const AYUDA = 'Si se te hace muy cuesta arriba, el 024 es gratis y atiende a cualquier hora.';

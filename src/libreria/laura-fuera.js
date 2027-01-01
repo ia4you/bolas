@@ -1,7 +1,8 @@
 // Laura fuera de casa: pasea a tu lado, se sienta contigo en el banco y sube a la barca. Las medidas son las del campo, o las de la barca cuando va en ella.
 import { PI } from './comun.js';
-import { piso, sePisa, BANCO_LAGO } from './terreno.js';
+import { piso, sePisa as sePisaT, alCamino, tierra, BANCO_LAGO } from './terreno.js';
 const cor = (x, a, b) => Math.min(b, Math.max(a, x)), LB = 0.15, der = [Math.cos(LB), -Math.sin(LB)], ante = [-Math.sin(LB), -Math.cos(LB)];
+const sePisa = (x, z) => sePisaT(x, z) || ((alCamino(x, z) < 2 || Math.hypot(x - 0.5, z - 8.5) < 6.8) && tierra(x, z) > 2 && !(x < -0.5 && z > -4.2 && z < 9.6)); // ella puede ir por la orilla del camino, para no cambiarse de lado
 const BANCO = { tipo: 'banco', x: BANCO_LAGO[0] + der[0] * 0.54 + ante[0] * 0.02, z: BANCO_LAGO[1] + der[1] * 0.54 + ante[1] * 0.02, r: PI + LB, pega: true }; BANCO.desde = [BANCO.x + ante[0] * 0.45, BANCO.z + ante[1] * 0.45];
 export const EN_BARCA = { tipo: 'barca', x: -0.4, z: 0.44, r: PI - 0.06, desde: [-0.4, 0] };
 export function crearFuera() {
@@ -20,7 +21,7 @@ export function crearFuera() {
       if (l > 14) { const m = F.migas[Math.max(0, F.migas.length - 6)]; A.pon(m[0], m[1], Math.atan2(ojo.x - m[0], ojo.z - m[1])); F.y = null; return; } // te has ido muy lejos de golpe
       const gl = Math.hypot(F.gx, F.gz) || 1, fx = F.gx / gl, fz = F.gz / gl; // hacia dónde miras, sin los tirones de la cabeza
       if (F.parado > 0.35) { const veo = ((A.x - ojo.x) * fx + (A.z - ojo.z) * fz) / (l || 1); F.nove = veo < 0.6 || l > 1.75 || l < 0.42 || !sePisa(A.x, A.z) ? F.nove + dt : 0; if (A.modo === 'anda') { if (A.meta?.seguido) ve(false); } else if (F.nove > (c.mano ? 0.8 : 1.6)) { F.nove = 0; ve(false); } return; }
-      F.nove = 0; if (v > 0.25) ve(true); function ve(anda) { let dx = F.vx / (v || 1), dz = F.vz / (v || 1); if (!anda || dx * fx + dz * fz < 0.3) { dx = fx; dz = fz; } else { const h = Math.hypot(dx + fx, dz + fz); dx = (dx + fx) / h; dz = (dz + fz) / h; } const s = (A.x - ojo.x) * -dz + (A.z - ojo.z) * dx; if (Math.abs(s) > 0.35) F.lado = Math.sign(s); let m = null; for (const [q, at] of [[F.lado * 0.46, 0.68], [-F.lado * 0.46, 0.68], [F.lado * 0.8, 0.1], [-F.lado * 0.8, 0.1], [0, -1.05]]) { const x = ojo.x - dz * q + dx * at, z = ojo.z + dx * q + dz * at; if (sePisa(x, z)) { m = [x, z]; break; } } m ||= F.migas[Math.max(0, F.migas.length - 3)];
+      F.nove = 0; if (v > 0.25) ve(true); function ve(anda) { let dx = F.vx / (v || 1), dz = F.vz / (v || 1); if (!anda || dx * fx + dz * fz < 0.3) { dx = fx; dz = fz; } else { const h = Math.hypot(dx + fx, dz + fz); dx = (dx + fx) / h; dz = (dz + fz) / h; } F.lado = c.prefiere || 1; let m = null; for (const [q, at] of [[F.lado * 0.46, 0.68], [-F.lado * 0.46, 0.68], [F.lado * 0.8, 0.1], [-F.lado * 0.8, 0.1], [0, -1.05]]) { const x = ojo.x - dz * q + dx * at, z = ojo.z + dx * q + dz * at; if (sePisa(x, z)) { m = [x, z]; break; } } m ||= F.migas[Math.max(0, F.migas.length - 3)];
         const d = Math.hypot(m[0] - A.x, m[1] - A.z), rapido = cor(v + (d - 0.15) * 1.1, 0.55, 2.7); if (A.modo === 'anda' && A.meta) Object.assign(A.meta, { x: m[0], z: m[1], rapido, seguido: anda, guia: anda ? [F.vx, F.vz] : null }); else if (d > 0.3 || anda) A.ve(m[0], m[1], { rapido, seguido: anda, guia: anda ? [F.vx, F.vz] : null, cerca: 0.12, rodea: true }); } } };
   return F;
 }
