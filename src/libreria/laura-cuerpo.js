@@ -7,7 +7,7 @@ export const HUESOS = 20; const CAD = V(0, 0.87, 0), CIN = V(0, 1.0, -0.01), LAD
 // los brazos no están igual en todos los conjuntos: con el abrigo lleva una taza
 const juntas = { codos: [[-0.198, 1.05, -0.035], [0.198, 1.05, -0.035]], manos: [[[-0.085, 1.015, 0.146], [-0.1, 0.3, 1], [0.95, 0, 0.05]], [[0.088, 1.027, 0.187], [0.1, 0.3, 1], [-0.95, -0.02, -0.02]]] };
 const base = (d, h) => { const y = V(...d).normalize(), z = V(...h); z.addScaledVector(y, -z.dot(y)).normalize(); return new Q().setFromRotationMatrix(new M4().makeBasis(V().crossVectors(y, z), y, z)); }; // dorso de la mano y hacia dónde van los dedos
-export const BRAZOS = Object.fromEntries(Object.entries({ noche: juntas, chal: juntas, camel: { codos: [[-0.2, 1.045, -0.005], [0.196, 1.03, -0.045]], manos: [[[-0.15, 1.13, 0.2], [-0.9, 0, 0.44], [0.5, 0, 0.87]], [[0.226, 0.805, 0.035], [1, 0, 0.15], [-0.02, -1, 0.1]]] } }).map(([k, b]) => [k, { codo: b.codos.map((c) => V(...c)), mano: b.manos.map((m) => V(...m[0])), q: b.manos.map((m) => base(m[1], m[2])), dedos: b.manos.map((m) => V(...m[2]).normalize()) }]));
+export const BRAZOS = Object.fromEntries(Object.entries({ ...Object.fromEntries(['noche', 'chal', 'traje', 'gala', 'seda', 'verano', 'lana', 'invierno'].map((k) => [k, juntas])), camel: { codos: [[-0.2, 1.045, -0.005], [0.196, 1.03, -0.045]], manos: [[[-0.15, 1.13, 0.2], [-0.9, 0, 0.44], [0.5, 0, 0.87]], [[0.226, 0.805, 0.035], [1, 0, 0.15], [-0.02, -1, 0.1]]] } }).map(([k, b]) => [k, { codo: b.codos.map((c) => V(...c)), mano: b.manos.map((m) => V(...m[0])), q: b.manos.map((m) => base(m[1], m[2])), dedos: b.manos.map((m) => V(...m[2]).normalize()) }]));
 
 // Cuánto tira cada hueso de cada punto. «cod» viene en el archivo: 0 cuerpo, 1-2 manga, 3-4 mano, 5-6 pie, 7 pantalón
 export function pesos(P, cod, ropa) {
@@ -27,10 +27,12 @@ const quieta = () => [[0, [-0.1, 1, 0.2], [-0.1, 0.3, 1], [0.95, 0, 0.05]], [0, 
 export const POSES = {
   pie: { pel: [0, 0.87, 0], gp: [0, 0, 0], pec: [0, 0, 0], pie: [[-0.072, 0.08, -0.033, 0, 0], [0.072, 0.08, -0.033, 0, 0]], rod: [[0, 0, 1], [0, 0, 1]], reg: 0, man: quieta() },
   sofa: { pel: [0, 0.665, 0], gp: [-0.06, 0, 0], pec: [0.07, 0, 0], pie: [[-0.065, 0.08, 0.43, 0.12, 0], [0.06, 0.08, 0.46, 0.12, 0]], rod: [[-0.02, 1, 0.5], [0.05, 1, 0.5]], reg: 1, man: quieta() },
-  banco: { pel: [0, 0.6, 0], gp: [-0.04, 0, 0], pec: [0.05, 0, 0], pie: [[-0.065, 0.08, 0.4, 0.12, 0], [0.06, 0.08, 0.44, 0.12, 0]], rod: [[-0.02, 1, 0.5], [0.05, 1, 0.5]], reg: 1, man: quieta() },
+  banco: { pel: [0, 0.575, 0], gp: [-0.04, 0, 0], pec: [0.05, 0, 0], pie: [[-0.065, 0.08, 0.4, 0.12, 0], [0.06, 0.08, 0.44, 0.12, 0]], rod: [[-0.02, 1, 0.5], [0.05, 1, 0.5]], reg: 1, man: quieta() },
+  barca: { pel: [0, 0.4, 0], gp: [-0.03, 0, 0], pec: [0.05, 0, 0], pie: [[-0.065, 0.08, 0.42, 0.1, 0], [0.06, 0.08, 0.45, 0.1, 0]], rod: [[-0.02, 1, 0.5], [0.05, 1, 0.5]], reg: 1, man: quieta() },
   agacha: { pel: [0.02, 0.4, -0.1], gp: [0.25, 0.04, 0.03], pec: [0.3, 0, 0], pie: [[-0.07, 0.1, -0.06, 0, 0.35], [0.1, 0.09, 0.08, 0.1, 0.1]], rod: [[-0.1, 0.1, 1], [0.15, 0.1, 1]], reg: 1, man: quieta() },
-  suelo: { pel: [0, 0.135, 0], gp: [-0.05, 0.1, 0.05], pec: [0.05, -0.08, -0.06], pie: [[0.34, 0.055, 0.2, 1.5, 0.9], [0.43, 0.06, 0.26, 1.5, 0.9]], rod: [[-0.5, 0.12, 0.85], [-0.42, 0.25, 0.9]], reg: 1, man: quieta() },
+  suelo: { pel: [0, 0.135, 0], gp: [-0.05, 0.1, 0.05], pec: [0.05, -0.08, -0.06], pie: [[0.34, 0.055, 0.2, 0.51, 0.08, 1.39], [0.43, 0.06, 0.26, 0.38, 0, 1.25]], rod: [[-0.5, 0.12, 0.85], [-0.42, 0.25, 0.9]], reg: 1, man: quieta() },
 };
+for (const P of Object.values(POSES)) for (const f of P.pie) if (f.length < 6) f.push(0); // el sexto: el pie tumbado de lado
 const REGAZO = [[0.105, 0.985, 0.17], [0.1, 1, 0.12], [-0.45, -0.1, 1]]; // con el abrigo, la mano libre descansa en la falda
 export const mezcla = (a, b, t) => (Array.isArray(a) ? a.map((x, i) => mezcla(x, b[i], t)) : typeof a === 'object' ? Object.fromEntries(Object.keys(a).map((k) => [k, mezcla(a[k], b[k], t)])) : a + (b - a) * t);
 
@@ -45,7 +47,7 @@ export function crearHuesos() {
   return { H, aplica(P, ropa) {
     rB[0].setFromEuler(E.set(...P.gp, 'YXZ')); pon(H[0], CAD, rB[0], R.fromArray(P.pel)); rB[1].setFromEuler(E.set(...P.pec, 'YXZ')).premultiply(rB[0]); pon(H[1], CIN, rB[1], R.copy(CIN).applyMatrix4(H[0]));
     for (const i of [0, 1]) { const f = P.pie[i]; S.copy(cad[i]).applyMatrix4(H[0]); A.set(f[0], f[1], f[2]); doble(S, A, MUS, PIE, po.fromArray(P.rod[i]), K); ejes(d.subVectors(K, S), po, qa).multiply(eM[i]); ejes(d.subVectors(A, K), po, qb).multiply(eP[i]);
-      pon(H[4 + i], cad[i], qa, S); pon(H[2 + i], cad[i], q2.slerpQuaternions(rB[0], qa, 0.5), S); pon(H[8 + i], rod[i], qb, K); pon(H[6 + i], rod[i], q2.slerpQuaternions(qa, qb, 0.5), K); qc.setFromEuler(E.set(f[4], f[3], 0, 'YXZ')); pon(H[10 + i], tob[i], qc, A); }
+      pon(H[4 + i], cad[i], qa, S); pon(H[2 + i], cad[i], q2.slerpQuaternions(rB[0], qa, 0.5), S); pon(H[8 + i], rod[i], qb, K); pon(H[6 + i], rod[i], q2.slerpQuaternions(qa, qb, 0.5), K); qc.setFromEuler(E.set(f[4], f[3], f[5] || 0, 'YXZ')); pon(H[10 + i], tob[i], qc, A); }
     const B = BRAZOS[ropa], F = brazosDe(ropa); for (const i of [0, 1]) { const [k, p, dor, ded] = ropa === 'camel' && i && P.man[1][0] < 0.5 && P.reg ? [Math.max(P.reg, P.man[1][0]), ...REGAZO] : P.man[i], b = F[i]; S.copy(hom[i]).applyMatrix4(H[1]); if (k < 0.002) { for (const j of [12, 14, 16, 18]) H[j + i].copy(H[1]); continue; }
       W.copy(B.mano[i]).lerp(d.fromArray(p), k).applyMatrix4(H[1]); po.copy(b.polo).lerp(d.set(LADO[i] * 0.45, -0.75, -0.5), k).applyQuaternion(rB[1]); doble(S, W, b.lu, b.lf, po, C); qa.copy(ejes(d.subVectors(C, S), po, q0)).multiply(b.eu); qb.copy(ejes(d.subVectors(W, C), po, q0)).multiply(b.ef); qc.copy(base(dor, ded)).multiply(b.qi).premultiply(rB[1]); qc.slerpQuaternions(rB[1], q1.copy(qc), k);
       pon(H[12 + i], hom[i], qa, S); pon(H[16 + i], B.codo[i], qb, C); pon(H[14 + i], B.codo[i], q2.slerpQuaternions(qa, qb, 0.5), C); pon(H[18 + i], B.mano[i], qc, W); }
