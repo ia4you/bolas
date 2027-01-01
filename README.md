@@ -83,14 +83,14 @@ Un torneo de boxeo contra Rufo, Greta, Lula y Sombra, con combates de tres asalt
 
 ## La última luz del faro (`/misterio/`)
 
-Un misterio en blanco y negro, con tinta de cómic. De momento solo está la escena 1, la cocina: se busca lo que no encaja, se coge y se enseña. Las pistas se vuelven de color al descubrirlas. A Tomás, el guía, solo lo ve el detective.
+Un misterio en blanco y negro, con tinta de cómic. Hay dos escenas: la cocina (se busca lo que no encaja, se coge y se enseña) y la habitación (se registra a tu ritmo). Las pistas se vuelven de color al descubrirlas. A Tomás, el guía, solo lo ve el detective. Solo está cargada la escena que se juega.
 
 - `src/misterio/guion.js`: las frases y quién las dice. Si cambias una, hay que crear otra vez su voz con `modelado/voces.py` (juego `misterio`).
-- `src/misterio/escena.js`: lo que pasa, paso a paso, y las ayudas de Tomás. No se puede perder.
-- `src/misterio/tinta.js`: el dibujo a tinta, sin repasar la pantalla entera: rayado pegado a cada objeto, contorno con la malla engordada y líneas en los cantos.
-- `src/misterio/cocina.js`: el sitio, la ventana, las luces y lo que se coge. `remedios.js`: la cocinera (posturas, gestos, mirada y boca). `tomas.js`: el guía. `manos.js`: las manos y los agarres ya calculados. `sonido.js`: voces y tormenta.
-- `src/misterio/main.js`: andar, señalar, coger, textos, gafas y página sin gafas. Con `?prueba` deja `window.prueba`.
-- `public/misterio/escena1.bin` y `.json`: los modelos, hechos y aligerados fuera de este repositorio.
+- `src/misterio/main.js`: lo común: andar, señalar, coger, textos, gafas, elegir escena y página sin gafas. Con `?prueba` deja `window.prueba`.
+- `src/misterio/sitio1.js` y `sitio2.js`: cada escena: por dónde se anda y qué se puede usar. Lo que pasa, paso a paso, en `escena.js` y `escena2.js` (con `hilo.js`). No se puede perder.
+- `src/misterio/cocina.js` y `habitacion.js`: los sitios. `tormenta.js`: la ventana. `remedios.js`: la cocinera. `tomas.js`: el guía. `manos.js` y `brazo.js`: manos y brazos. `reflejo.js`: tú en el espejo. `sonido.js`: voces y ruidos.
+- `src/misterio/tinta.js`: el dibujo a tinta, sin repasar la pantalla entera. El espejo es un hueco por el que se ve la habitación dibujada otra vez al otro lado.
+- `public/misterio/escena1.*` y `escena2.*`: los modelos, hechos y aligerados fuera de este repositorio.
 
 ## La librería del lago (`/libreria/`)
 

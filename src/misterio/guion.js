@@ -1,4 +1,4 @@
-// El guion de la escena 1, la cocina. Cada frase: quién la dice, el texto y el gesto de la cocinera mientras se oye.
+// El guion: la escena 1 (la cocina) y la 2 (la habitación). Cada frase: quién la dice, el texto y el gesto de la cocinera mientras se oye.
 // quien: R Remedios, T Tomás (solo lo oye el detective), D el detective. La voz de cada frase está en public/misterio/voces/<clave>.mp3
 export const FRASES = {
   susto: ['R', '¡Ay! Qué susto me ha dado. Usted es el detective, ¿verdad?', 'calma'],
@@ -26,7 +26,37 @@ export const FRASES = {
   nosirve: ['T', 'Eso no nos dice nada.'],
   sopa: ['R', 'Si tiene hambre, queda sopa.', 'calma'],
   trabajo: ['R', 'Perdone, pero tengo mucho que hacer.', 'calma'],
-  todo: ['R', 'Ya se lo he contado todo.', 'pena']
+  todo: ['R', 'Ya se lo he contado todo.', 'pena'],
+  // ---------- escena 2: aquí no hay nadie más, así que el detective y Tomás hablan
+  entra: ['D', 'Varela. Según el doctor, murió durante el apagón.'],
+  odio: ['T', '¿Lo odiabas?'],
+  crei: ['D', 'Lo creí. Es peor.'],
+  mira: ['T', 'Mira bien. No todo importa.'],
+  copa1: ['D', 'Su copa de la cena.'],
+  copa2: ['T', 'Acércatela. Mírala despacio.'],
+  copa3: ['D', 'Queda un poso blanco. Medicina para dormir.'],
+  copa4: ['T', 'O para que otro esté tranquilo.'],
+  brazo: ['D', 'Todavía lleva la camisa de la cena.'],
+  manga: ['T', '¿Los muertos sangran?'],
+  reloj: ['D', 'Un despertador parado. Nadie le ha dado cuerda.'],
+  billete: ['D', 'Un billete de ida y vuelta. Pensaba volver a casa.'],
+  periodico: ['D', 'El periódico de ayer. Solo habla del temporal.'],
+  cerradura: ['D', 'Hay arañazos en la cerradura. Pueden ser viejos.'],
+  maleta: ['D', 'No llegó a deshacer la maleta.'],
+  armario: ['D', 'El armario está vacío.'],
+  espejo: ['T', 'Ahí no me busques.'],
+  once: ['T', 'Once años, y sigues sin dormir.'],
+  duermo: ['D', 'Si duermo, sueño.'],
+  bebio: ['T', '¿Qué fue lo último que bebió?'],
+  cama: ['T', 'Mira junto a la cama.'],
+  mesilla: ['T', 'La copa. Encima de la mesilla.'],
+  sigue: ['T', 'Sigue mirando. No hay prisa.'],
+  pasos: ['T', '¿Has oído? Hay alguien en el pasillo.'],
+  puerta: ['T', 'Abre la puerta.'],
+  nadie: ['D', 'No hay nadie.'],
+  habia: ['T', 'Lo había.']
 };
+const CLAVES = Object.keys(FRASES), corte = CLAVES.indexOf('entra'); export const DE = { 1: CLAVES.slice(0, corte), 2: CLAVES.slice(corte) }; // solo se traen las voces de la escena que se juega
+export const ESCENAS = { 1: { n: 'La cocina', t: 'Una noche de tormenta, un hotel junto al faro y una cocinera que dice que no ha salido.' }, 2: { n: 'La habitación', t: 'El cuarto de Varela, en silencio. Regístralo a tu ritmo: no todo lo que hay importa.' } };
 export const NOMBRE = { R: 'Remedios', T: 'Tomás', D: 'Tú' };
 export const voces = () => Object.entries(FRASES).map(([k, [q, t]]) => [k, t, { R: 'remedios', T: 'tomas', D: 'detective' }[q]]);
