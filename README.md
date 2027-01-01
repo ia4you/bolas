@@ -81,6 +81,17 @@ Un torneo de boxeo contra Rufo, Greta, Lula y Sombra, con combates de tres asalt
 - `src/boxeo/ring.js`: el pabellón, el público y el marcador. `sonido.js`: golpes, público y música (las canciones CC0 de `public/fitness/musica/`).
 - `src/boxeo/main.js`: el combate, tus golpes y esquivas, la caída, el menú, las manos y la pantalla sin gafas.
 
+## La última luz del faro (`/misterio/`)
+
+Un misterio en blanco y negro, con tinta de cómic. De momento solo está la escena 1, la cocina: se busca lo que no encaja, se coge y se enseña. Las pistas se vuelven de color al descubrirlas. A Tomás, el guía, solo lo ve el detective.
+
+- `src/misterio/guion.js`: las frases y quién las dice. Si cambias una, hay que crear otra vez su voz con `modelado/voces.py` (juego `misterio`).
+- `src/misterio/escena.js`: lo que pasa, paso a paso, y las ayudas de Tomás. No se puede perder.
+- `src/misterio/tinta.js`: el dibujo a tinta, sin repasar la pantalla entera: rayado pegado a cada objeto, contorno con la malla engordada y líneas en los cantos.
+- `src/misterio/cocina.js`: el sitio, la ventana, las luces y lo que se coge. `remedios.js`: la cocinera (posturas, gestos, mirada y boca). `tomas.js`: el guía. `manos.js`: las manos y los agarres ya calculados. `sonido.js`: voces y tormenta.
+- `src/misterio/main.js`: andar, señalar, coger, textos, gafas y página sin gafas. Con `?prueba` deja `window.prueba`.
+- `public/misterio/escena1.bin` y `.json`: los modelos, hechos y aligerados fuera de este repositorio.
+
 ## La librería del lago (`/libreria/`)
 
 Un sitio tranquilo: una cabaña junto a un lago y, dentro, 24 libros con una pregunta en el lomo. Al coger uno se abre en la mano y sale un mensaje de apoyo. Fuera se puede pasear por el bosque y subir a una barca que va sola al centro del lago. No hay puntos, no se guarda nada y no usa ningún servicio de fuera.
@@ -116,7 +127,7 @@ Alemán médico, con cuatro juegos: La consulta (escuchas a un paciente, le preg
 - `src/consulta/mesa.js`: las reglas de los otros tres juegos y cómo se cogen y se sueltan las piezas. `formas.js`: los órganos y los instrumentos.
 - `src/consulta/sala.js`: la sala, la camilla y la bola enfermera.
 - `src/consulta/main.js`: el juego, el paciente, los paneles, las manos y los botones sin gafas.
-- `modelado/voces.py`: crea las voces de `public/consulta/voces/` (una normal y otra lenta, `-l`, por frase). Si cambias una frase de `casos.js` o `palabras.js`, hay que crear otra vez su voz. Usa Supertonic 3 con sherpa-onnx 1.13.8.
+- `modelado/voces.py`: crea las voces de `public/consulta/voces/` (y las de `aleman` y `misterio`) (una normal y otra lenta, `-l`, por frase). Si cambias una frase de `casos.js` o `palabras.js`, hay que crear otra vez su voz. Usa Supertonic 3 con sherpa-onnx 1.13.8.
 
 `npm install` y `npm run build` dejan la web lista en `dist/`.
 

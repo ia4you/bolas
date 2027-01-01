@@ -1,0 +1,31 @@
+// Lo que se oye: las voces (con su sitio en la cocina), la tormenta, la lumbre, la olla y una nota grave de vez en cuando. Menos las voces, todo se fabrica al momento.
+import { audio, tono, soplo, arrancar, pausar } from '../fitness/musica.js';
+import { FRASES } from './guion.js';
+export { arrancar, pausar };
+const hz = (m) => 440 * 2 ** ((m - 69) / 12), ya = (f) => (...x) => { const s = audio(); if (s) f(s.t, s.salida, ...x); };
+export const son = {
+  roza: ya((t, d) => tono(d, 880, 880, t, 0.07, 0.02)), coge: ya((t, d) => { soplo(d, t, 0.18, 0.14, 'bandpass', 600, 1300, 1); tono(d, 150, 210, t, 0.14, 0.08, 'triangle'); }), deja: ya((t, d) => { tono(d, 130, 62, t, 0.16, 0.4, 'triangle'); soplo(d, t, 0.09, 0.2, 'lowpass', 1200, 300); }),
+  // la pista: un acorde de cuerda que se abre
+  pista: ya((t, d) => { [45, 52, 57, 60, 64, 71].forEach((m, i) => { for (const k of [1, 1.006]) tono(d, hz(m) * k, hz(m) * k, t + i * 0.09, 3.6 - i * 0.2, 0.06, 'sawtooth', 900 + i * 160); }); tono(d, hz(83), hz(83), t + 0.55, 2.4, 0.05, 'triangle'); }),
+  mentira: ya((t, d) => { [41, 47, 50].forEach((m) => tono(d, hz(m), hz(m) * 0.985, t, 2.8, 0.1, 'sawtooth', 420)); }), verdad: ya((t, d) => { [48, 55, 60, 64].forEach((m, i) => tono(d, hz(m), hz(m), t + i * 0.3, 4.5, 0.07, 'triangle', 1400)); }),
+  tomas: ya((t, d) => { tono(d, hz(76), hz(76), t, 1.6, 0.025); tono(d, hz(83), hz(83) * 1.004, t + 0.12, 1.4, 0.018); }), pisa: ya((t, d) => { soplo(d, t, 0.07, 0.13, 'lowpass', 900, 260); tono(d, 105, 64, t, 0.08, 0.12, 'triangle'); }),
+  silla: ya((t, d) => { for (let i = 0; i < 7; i++) soplo(d, t + i * 0.055, 0.06, 0.13, 'bandpass', 420 + i * 35, 360, 5); tono(d, 95, 55, t + 0.5, 0.2, 0.35, 'triangle'); soplo(d, t + 0.9, 0.5, 0.04, 'bandpass', 900, 500, 1); }),
+  trueno: ya((t, d) => { const q = t + 1.3; for (let i = 0; i < 7; i++) soplo(d, q + i * 0.28 + Math.random() * 0.15, 1.3, 0.34 / (1 + i * 0.35), 'lowpass', 210 - i * 15, 60, 0.7); tono(d, 52, 30, q, 2.4, 0.22); })
+};
+let fondo = null, chasca = 0, burbuja = 0, nota = 0;
+export function ambiente() { const s = audio(); if (!s) return; const { t, base } = s, C = base.context;
+  if (!fondo) { const n = C.sampleRate * 4, b = C.createBuffer(2, n, C.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; } const hilo = (tipo, f0, v, Q = 0.5) => { const o = C.createBufferSource(), f = C.createBiquadFilter(), g = C.createGain(); o.buffer = b; o.loop = true; f.type = tipo; f.frequency.value = f0; f.Q.value = Q; g.gain.value = 0; g.gain.setTargetAtTime(v, t, 1.5); o.connect(f).connect(g).connect(base); o.start(0, Math.random() * 3); return { f, g }; }; fondo = { lluvia: hilo('bandpass', 1500, 0.075), viento: hilo('bandpass', 260, 0.11, 1.6), goteo: hilo('highpass', 5200, 0.009) }; nota = t + 12; }
+  fondo.viento.f.frequency.setTargetAtTime(250 + 90 * Math.sin(t * 0.31) + 60 * Math.sin(t * 0.73), t, 0.5); fondo.viento.g.gain.setTargetAtTime(0.085 + 0.05 * Math.sin(t * 0.27), t, 0.8);
+  if (t > chasca) { chasca = t + 0.06 + Math.random() ** 2 * 1.1; soplo(base, t, 0.012 + Math.random() * 0.02, 0.04 + Math.random() * 0.08, 'bandpass', 1200 + Math.random() * 2600, 900, 2); }
+  if (t > burbuja) { burbuja = t + 0.09 + Math.random() * 0.3; const f = 170 + Math.random() * 190; tono(base, f, f * 1.6, t, 0.06, 0.018); }
+  if (t > nota) { nota = t + 17 + Math.random() * 12; const m = [33, 36, 31, 34][Math.floor(Math.random() * 4)]; for (const k of [1, 1.004]) { const o = C.createOscillator(), g = C.createGain(); o.frequency.value = hz(m) * k; o.type = 'triangle'; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.07, t + 3); g.gain.linearRampToValueAtTime(0, t + 9); o.connect(g).connect(base); o.start(t); o.stop(t + 9.1); } } }
+// ---------- Voces ----------
+const sonidos = {}; let voz = null; const crudo = {}; export const traerVoces = () => Object.keys(FRASES).forEach((k) => { crudo[k] ||= fetch(`misterio/voces/${k}.mp3`).then((r) => r.ok ? r.arrayBuffer() : null).catch(() => null); });
+// dice una frase; devuelve cuánto dura. Si no hay voz, dura lo que se tarda en leerla
+export async function habla(clave) { const lee = 1.3 + FRASES[clave][1].length * 0.062, s = audio(); calla(); const turno = calla.n; if (!s) return lee; try { if (!sonidos[clave]) { traerVoces(); const b = await Promise.race([crudo[clave], new Promise((r) => setTimeout(r, 2500))]); if (!b) return lee; sonidos[clave] = await s.salida.context.decodeAudioData(b.slice(0)); } } catch { return lee; }
+  if (turno !== calla.n) return 0; const C = s.salida.context, o = C.createBufferSource(), g = C.createGain(), an = C.createAnalyser(), quien = FRASES[clave][0]; o.buffer = sonidos[clave]; an.fftSize = 512; g.gain.value = quien === 'T' ? 0.85 : 1.15; o.connect(an); let pan = null;
+  if (quien === 'D') an.connect(g); else { pan = C.createPanner(); pan.panningModel = 'HRTF'; pan.refDistance = 1.4; pan.rolloffFactor = 0.6; an.connect(pan).connect(g); if (quien === 'T') { const e = C.createDelay(1), r = C.createGain(), f = C.createBiquadFilter(); e.delayTime.value = 0.17; r.gain.value = 0.36; f.type = 'lowpass'; f.frequency.value = 1700; an.connect(e).connect(f).connect(r).connect(e); r.connect(g); } } // Tomás suena con eco: está en tu cabeza
+  g.connect(s.salida); o.start(); voz = { o, an, g, pan, quien, d: new Uint8Array(512) }; const mia = voz; o.onended = () => { if (voz === mia) voz = null; setTimeout(() => g.disconnect(), 900); }; return o.buffer.duration; }
+export function calla() { calla.n = (calla.n || 0) + 1; if (voz) { try { voz.o.stop(); } catch { /* ya había acabado */ } voz = null; } }
+export const volumen = (quien) => { if (!voz || voz.quien !== quien) return 0; voz.an.getByteTimeDomainData(voz.d); let s = 0; for (const x of voz.d) s += (x - 128) ** 2; return Math.min(1, Math.sqrt(s / voz.d.length) / 128 * 4.2); };
+export const situa = (x, y, z) => { const p = voz?.pan; if (!p) return; const t = p.context.currentTime; if (p.positionX) { p.positionX.setTargetAtTime(x, t, 0.03); p.positionY.setTargetAtTime(y, t, 0.03); p.positionZ.setTargetAtTime(z, t, 0.03); } else p.setPosition(x, y, z); }; // respecto a tu cabeza

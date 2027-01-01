@@ -15,6 +15,8 @@ import * as N from '../src/turel/naves.js';
 import { cristal } from '../src/cristal.js';
 import { guanteG } from '../src/boxeo/rival.js';
 import { ESTANTES } from '../src/libreria/textos.js';
+import { traerEscena, pieza } from '../src/misterio/tinta.js';
+import { crearRemedios } from '../src/misterio/remedios.js';
 import { hacerGata } from '../src/aleman/sitios.js';
 THREE.ColorManagement.enabled = false;
 await Promise.all([`800 40px ${LETRA}`, `700 40px ${LETRA}`, '600 40px "Instrument Sans"'].map((q) => document.fonts.load(q)));
@@ -38,7 +40,8 @@ const JUEGOS = {
   consulta: { suelo: 0xe0b27a },
   aleman: { suelo: 0xe6c0ae },
   boxeo: { suelo: 0x3a2f7a },
-  libreria: { suelo: 0x7a4a30 }
+  libreria: { suelo: 0x7a4a30 },
+  misterio: { suelo: 0x2c2c2c }
 };
 const abeto = (b, x, z, h, y = SUELO) => { b.pon(cil(0.03, 0.045, 0.3, 7), 0x6a4630, [x, y + 0.12, z]); for (let k = 0; k < 4; k++) b.pon(cono, [0x1f6a50, 0x27795a, 0x318a64, 0x3f9c70][k], [x, y + h * (0.3 + k * 0.2), z], { esc: [h * (0.27 - k * 0.05), h * 0.34, h * (0.27 - k * 0.05)], rot: [0, k, 0] }); };
 const seta = (b, x, z, h, c) => b.pon(cil(0.02, 0.03, h, 8), 0xfff3e0, [x, SUELO + h / 2, z]).pon(new THREE.SphereGeometry(1, 16, 8, 0, 7, 0, PI / 2), c, [x, SUELO + h * 0.85, z], { esc: [h * 0.55, h * 0.45, h * 0.55] });
@@ -150,6 +153,15 @@ const HACER = {
     const l = new Bloque(), o = (q = {}) => ({ ...q, dentro: new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(0.75, 0, 0)).setPosition(0.1, y + 0.66, 0.72) }); for (const s of [-1, 1]) { l.pon(RB(0.33, 0.03, 0.44, 0.012), 0xe2574c, [s * 0.16, 0.03, 0], o({ rot: [0, 0, s * 0.2] })).pon(RB(0.3, 0.04, 0.4, 0.015), 0xfff6e2, [s * 0.15, 0.06, 0], o({ rot: [0, 0, s * 0.2] })); for (let i = 0; i < 6; i++) l.pon(caja, 0xb79a7c, [s * 0.15, 0.083, -0.13 + i * 0.05], o({ esc: [i === 5 ? 0.13 : 0.22, 0.004, 0.012], rot: [0, 0, s * 0.2] })); }
     for (let i = 0; i < 16; i++) { const a = i * 2.4, r = 0.1 + i * 0.016; l.pon(e8, [0xfff0b8, 0xffd36e, 0xffffff][i % 3], [0.1 + Math.cos(a) * r, y + 0.82 + i * 0.045, 0.6 + Math.sin(a) * r * 0.6], { esc: 0.026 - i * 0.0009 }); }
     pon(l.geo(), std({ roughness: 0.6 }), [0, 0, 0], 1, g);
+  },
+  async misterio(g) { // Remedios delante de la ventana del faro, el suelo de ajedrez y las botas rojas
+    await traerEscena(); const y = SUELO, b = new Bloque(), gr = (q) => new THREE.Color(q, q, q), W = (q) => Math.min(1, (q * 1.1) ** (1 / 2.2));
+    for (let i = -6; i < 6; i++) for (let k = -6; k < 6; k++) { const x = (i + 0.5) * 0.26, z = (k + 0.5) * 0.26; if (Math.hypot(x, z) < 1.42) b.pon(caja, gr((i + k) % 2 ? 0.16 : 0.74), [x, y + 0.004, z], { esc: [0.255, 0.012, 0.255] }); }
+    b.pon(caja, gr(0.36), [0, y + 1.05, -1.0], { esc: [2.3, 2.1, 0.05] }); for (let j = 0; j < 8; j++) for (let i = -5; i < 6; i++) { const x = (i + (j % 2) / 2) * 0.22; if (Math.abs(x) < 1.05) b.pon(caja, gr(0.76), [x, y + 0.06 + j * 0.11, -0.965], { esc: [0.212, 0.102, 0.02] }); }
+    const X = 0.52, Y = y + 1.42; b.pon(caja, gr(0.07), [X, Y, -0.965], { esc: [0.86, 0.84, 0.02] }).pon(caja, gr(0.3), [X, Y + 0.12, -0.958], { esc: [0.86, 0.5, 0.01] }).pon(E, gr(0.02), [X + 0.1, Y - 0.24, -0.95], { esc: [0.3, 0.13, 0.01] }).pon(cil(0.04, 0.06, 0.34, 20), gr(0.03), [X + 0.1, Y, -0.94]).pon(cil(0.046, 0.05, 0.06, 20), gr(0.9), [X + 0.1, Y + 0.05, -0.938]).pon(cil(0.053, 0.057, 0.06, 20), gr(0.9), [X + 0.1, Y - 0.08, -0.938]).pon(E, gr(1), [X + 0.1, Y + 0.21, -0.93], { esc: 0.035 }).pon(new THREE.ConeGeometry(0.06, 0.05, 20), gr(0.03), [X + 0.1, Y + 0.27, -0.94]);
+    for (const s of [-1, 1]) b.pon(new THREE.ConeGeometry(0.1, 0.34, 20), gr(0.93), [X + 0.1 + s * 0.19, Y + 0.21, -0.945], { rot: [0, 0, s * PI / 2], esc: [1, 1, 0.06] }); for (const q of [-0.44, 0, 0.44]) b.pon(caja, gr(0.55), [X + q, Y, -0.93], { esc: [q ? 0.06 : 0.025, 0.9, 0.05] }); for (const q of [-0.44, 0, 0.44]) b.pon(caja, gr(0.55), [X, Y + q, -0.93], { esc: [0.94, q ? 0.06 : 0.025, 0.05] }); pon(b.geo(), std({ roughness: 0.8 }), [0, 0, 0], 1, g);
+    const tonos = (o) => { const quita = []; o.traverse((m) => { if (!m.isMesh) return; if (m.material.isShaderMaterial) { quita.push(m); return; } const G = m.geometry, t = G.attributes.tono, u = m.material.userData.tono; if (t) { const c = new Float32Array(t.count * 3); for (let i = 0; i < t.count; i++) { const v = W(t.getX(i) ** 2 + t.getY(i) ** 2), r = t.getZ(i) > 0.5; c.set(r ? [0.86, 0.07, 0.1] : [v, v, v], i * 3); } G.setAttribute('color', new THREE.BufferAttribute(c, 3)); m.material = std(); } else m.material = new THREE.MeshStandardMaterial({ color: gr(W(u[0] + u[1])) }); }); quita.forEach((m) => m.removeFromParent()); };
+    const R0 = await crearRemedios(); R0.giro = 0.1; for (let i = 0; i < 30; i++) R0.mover(0.03, V(0.1, 1.5, 3), 0); R0.G.position.set(-0.42, y, -0.35); R0.G.scale.setScalar(1.02); g.add(R0.G); await new Promise((r) => setTimeout(r, 200)); tonos(R0.G); for (const [x, z, ry] of [[0.42, 0.42, -0.5], [0.72, 0.3, -0.25]]) { const q = pieza('bota'); q.position.set(x, y + 0.01, z); q.rotation.y = ry; q.scale.setScalar(1.35); tonos(q); g.add(q); }
   }
 };
 

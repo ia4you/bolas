@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<base href="/">
+<title>La última luz del faro</title>
+<link rel="stylesheet" href="misterio.css">
+</head>
+<body>
+<div id="escena"></div>
+<main id="portada">
+  <h1>La última luz del faro</h1>
+  <p>Escena 1, la cocina. Una noche de tormenta, un hotel junto al faro y una cocinera que dice que no ha salido. Eres el detective: mira bien, encuentra lo que no encaja y enséñaselo.</p>
+  <p class="aparte">A Tomás solo lo ves tú.</p>
+  <div class="fila"><button class="si" id="gafas" hidden>Entrar con las gafas</button><button id="aqui">Jugar aquí</button></div>
+  <p id="sin" hidden>Está hecha para las gafas: abre esta página en su navegador. Aquí también puedes jugarla tocando la pantalla.</p>
+</main>
+<div id="mandos"><button id="salir">Salir</button><p id="dice" aria-live="polite" hidden></p><p id="ayuda"></p><span id="nombre" hidden></span></div>
+<section id="fin" hidden><h2>Fin de la escena 1</h2><p>Remedios ha hablado. La noche acaba de empezar.</p><button class="si" id="otra">Jugarla otra vez</button></section>
+<script type="module" src="misterio.js"></script>
+</body>
+</html>

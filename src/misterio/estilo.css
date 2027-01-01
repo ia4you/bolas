@@ -1,0 +1,7 @@
+/* Encima de los estilos comunes (persecucion/estilo.css) */
+body{background:#0b0b0b}#portada{background:linear-gradient(#0b0b0b00 24%,#0b0b0bf0 68%)}#portada h1{color:#fff}#portada p{color:#dcdcdc}#portada .aparte{color:#ffc65c}button.si{background:#d3121c;color:#fff}
+#salir{background:#0b0b0bd0;z-index:3}
+#dice{position:fixed;left:50%;bottom:max(84px,calc(env(safe-area-inset-bottom) + 84px));transform:translateX(-50%);width:min(760px,calc(100vw - 28px));text-align:center;font:600 clamp(20px,5.2vw,30px)/1.25 "Instrument Sans",sans-serif;color:#fff;text-shadow:0 0 6px #000,0 2px 3px #000,0 0 22px #000;pointer-events:none;text-wrap:balance}#dice b{display:block;font-size:.58em;letter-spacing:.04em;color:#c4c4c4;margin-bottom:.25em}#dice.T{color:#ffc65c}#dice.T b{color:#ffc65c}#dice.D{color:#cfcfcf}
+#ayuda{position:fixed;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translateX(-50%);background:#0b0b0bd0;border-radius:99px;padding:11px 20px;font-size:16px;text-align:center;width:max-content;max-width:calc(100vw - 32px);pointer-events:none}#ayuda:empty{display:none}
+#nombre{position:fixed;transform:translate(-50%,-150%);background:#fff;color:#0b0b0b;border-radius:10px;padding:6px 12px;font:600 16px "Instrument Sans",sans-serif;pointer-events:none;white-space:nowrap}
+#fin{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);width:min(440px,calc(100vw - 32px));background:#0b0b0bf2;border:2px solid #fff;border-radius:14px;padding:26px;display:grid;gap:14px;justify-items:center;text-align:center}#fin h2{font-size:34px}
