@@ -83,11 +83,13 @@ Un torneo de boxeo contra Rufo, Greta, Lula y Sombra, con combates de tres asalt
 
 ## La última luz del faro (`/misterio/`)
 
-Un misterio en blanco y negro, con tinta de cómic. Hay dos escenas: la cocina (se busca lo que no encaja, se coge y se enseña) y la habitación (se registra a tu ritmo). Las pistas se vuelven de color al descubrirlas. A Tomás, el guía, solo lo ve el detective. Solo está cargada la escena que se juega.
+Un misterio en blanco y negro, con tinta de cómic. Hay dos escenas: la cocina (registras, preguntas, unes pistas en la libreta y decides cuándo irte; puedes equivocarte) y la habitación (se registra a tu ritmo). Las pistas se vuelven de color al descubrirlas. A Tomás, el guía, solo lo ve el detective. Solo está cargada la escena que se juega.
 
 - `src/misterio/guion.js`: las frases y quién las dice. Si cambias una, hay que crear otra vez su voz con `modelado/voces.py` (juego `misterio`).
 - `src/misterio/main.js`: lo común: andar, señalar, coger, textos, gafas, elegir escena y página sin gafas. Con `?prueba` deja `window.prueba`.
-- `src/misterio/sitio1.js` y `sitio2.js`: cada escena: por dónde se anda y qué se puede usar. Lo que pasa, paso a paso, en `escena.js` y `escena2.js` (con `hilo.js`). No se puede perder.
+- `src/misterio/sitio1.js` y `sitio2.js`: cada escena: por dónde se anda y qué se puede usar. Lo que pasa, paso a paso, en `escena.js` y `escena2.js` (con `hilo.js`). En la cocina nadie te guía: Tomás solo habla si se lo pides en la libreta o si llevas mucho rato sin descubrir nada.
+- `src/misterio/caso.js`: las pistas de la cocina, qué parejas van juntas, qué se puede deducir y cómo reacciona Remedios. También guarda si el caso está resuelto: la habitación se abre entonces.
+- `src/misterio/hoja.js`: la hoja de papel de la libreta y las preguntas. `cosas1.js`: el cajón, la alacena y lo que se coge en la cocina.
 - `src/misterio/cocina.js` y `habitacion.js`: los sitios. `tormenta.js`: la ventana. `remedios.js`: la cocinera. `tomas.js`: el guía. `manos.js` y `brazo.js`: manos y brazos. `reflejo.js`: tú en el espejo. `sonido.js`: voces y ruidos.
 - `src/misterio/tinta.js`: el dibujo a tinta, sin repasar la pantalla entera. El espejo es un hueco por el que se ve la habitación dibujada otra vez al otro lado.
 - `public/misterio/escena1.*` y `escena2.*`: los modelos, hechos y aligerados fuera de este repositorio.

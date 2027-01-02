@@ -1,6 +1,7 @@
 // Lo que pasa en la escena 2, la habitación: registrar a tu ritmo, distinguir lo que importa y oír pasos en el pasillo.
 import { son } from './sonido.js';
 import { crearHilo } from './hilo.js';
+import { resuelto } from './caso.js';
 // casa: di, ayuda, acaba, tomas, cuarto (pista(cuál, k), abre, cierra), puerta() (dónde está respecto a tu cabeza)
 export function crearEscena2(casa) {
   const { tomas: T, cuarto: K } = casa, E = { paso: 'espera', t: 0, avisos: 0, hablando: false, frase: null, fin: false, copa: false, brazo: 0, clave: false, vistas: new Set() }, H = crearHilo(casa, E), { di, seguido, corta } = H, rojo = { copa: 0, manga: 0 }; let cuenta = 0, hablado = false;
@@ -15,7 +16,7 @@ export function crearEscena2(casa) {
     async manga() { if (E.brazo !== 1 || E.clave) return; libre(); E.brazo = 2; E.clave = true; E.vistas.add('manga'); rojo.manga = 0.001; son.pista(); casa.ayuda(''); T.ven(0.15, -0.75, -0.9, 'piensa', 0.8); const si = await seguido(1.5, 'manga', 1.8); E.clave = false; if (si) { E.t = 0; if (AYUDA[E.paso]) casa.ayuda(AYUDA[E.paso]); tras(); } },
     async cogida(que) { if (que !== 'copa') return yo.mira(que); if (E.copa || E.clave || E.fin) return; libre(); va('copa'); E.vistas.add('copa'); casa.ayuda(AYUDA.copa); await seguido('copa1', 0.2, 'copa2'); },
     dejada(que) { if (que === 'copa' && E.paso === 'copa' && !E.clave) { corta(); va('busca'); casa.ayuda(AYUDA.busca); } },
-    async deCerca() { if (E.copa || E.clave || E.paso !== 'copa') return; corta(); E.copa = true; E.clave = true; rojo.copa = 0.001; son.pista(); casa.ayuda(''); const si = await seguido(1.1, 'copa3', 0.5, 'copa4', 0.6); E.clave = false; if (si) { va('sigue'); casa.ayuda(AYUDA.sigue); tras(); } },
+    async deCerca() { if (E.copa || E.clave || E.paso !== 'copa') return; corta(); E.copa = true; E.clave = true; rojo.copa = 0.001; son.pista(); casa.ayuda(''); const si = await seguido(1.1, 'copa3', 0.5, ...(resuelto(1)?.sueno ? ['sueno2', 0.5] : []) /* solo si la cocinera te lo contó */, 'copa4', 0.6); E.clave = false; if (si) { va('sigue'); casa.ayuda(AYUDA.sigue); tras(); } },
     oye() { corta(); va('pasos'); cuenta = 0; casa.ayuda(''); son.pasos(casa.puerta()); T.ven(1.42, 1.72, 0.25, 'senala', 1, true); seguido(2.9, 'pasos').then((si) => { if (si) casa.ayuda(AYUDA.pasos); }); },
     async abre() { corta(); va('abre'); casa.ayuda(''); son.abre(); K.abre(); if (!await seguido(3, 'nadie', 1.3, 'habia', 2.2)) return; va('fin'); E.fin = true; casa.acaba(); },
     pista() { if (E.hablando || E.clave) return; const k = { busca: ['bebio', 'cama', 'mesilla'][Math.min(2, E.avisos)], copa: 'copa2', sigue: 'sigue', pasos: 'puerta' }[E.paso]; if (!k) return; if (E.paso === 'busca' && E.avisos) T.ven(0.32, -1.5, 0.3, E.avisos > 1 ? 'senala' : 'calma', 1, true); E.avisos++; di(k); casa.ayuda(AYUDA[E.paso]); },

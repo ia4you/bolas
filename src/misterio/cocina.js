@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { lienzo, llano, az, ponerTormenta } from './tormenta.js';
-import { tinta, pieza, conContorno, tintaU } from './tinta.js';
+import { tinta, pieza, conContorno, tintaU, modela } from './tinta.js';
+import { crearCosas1 } from './cosas1.js';
 const PI = Math.PI, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), ZP = -2.4, XD = 2.5;
 export const MESA = { x: -0.4, z: -0.25, y: 0.785 }, FAROL = V(-0.4, 2.0, -0.3);
 export function crearCocina() {
@@ -26,9 +27,13 @@ export function crearCocina() {
   const cosa = (n, p, r, o) => { const q = pieza(n, o); q.position.set(...p); q.rotation.set(...r); q.casa = { p: q.position.clone(), q: q.quaternion.clone() }; g.add(q); return q; }, mB = tinta(), ob = { material: mB };
   const botaA = cosa('bota', [2.12, 0.013, -1.5], [0, -1.25, 0], ob), botaB = cosa('bota', [2.1, 0.013, -1.24], [0, -1.5, 0], ob), vaso = cosa('vaso', [0.16, MESA.y + 0.057, -0.2], [0, 0, 0]), rodillo = cosa('rodillo', [-0.42, MESA.y + 0.028, 0.07], [0, 0.25, PI / 2]), silla = pieza('silla'); g.add(silla);
   const ponSilla = (sentada) => { if (sentada) { silla.position.set(-0.45, 0, -0.98); silla.rotation.y = 0.12; } else { silla.position.set(-2.35, 0, -0.55); silla.rotation.y = 1.25; } }; ponSilla(false);
-  let t = 0, luz = 0, sig = 9; const c = { g, botaA, botaB, vaso, rodillo, silla, ponSilla, pista: mB.userData.pista, lamp, trueno: null,
+  const cosas = crearCosas1(g, MESA);
+  // arena y algas en la suela: solo se ven si le das la vuelta
+  for (const b of [botaA, botaB]) b.add(suela(mB));
+  let t = 0, luz = 0, sig = 9; const c = { g, botaA, botaB, vaso, rodillo, cosas, silla, ponSilla, pista: mB.userData.pista, lamp, trueno: null,
     sombra() { lamp.shadow.needsUpdate = true; },
     mover(dt) { t += dt; uV.t.value = hu.t.value = t; fuego(t); sig -= dt; if (sig < 0) { sig = 22 + Math.random() * 22; luz = 1; c.trueno?.(); } luz = Math.max(0, luz - dt * 1.1); tintaU.rayo.value = 0.3 * Math.sin(PI * luz) ** 2; } }; return c; // el relámpago sube y baja despacio, sin parpadeos
 }
 // la lumbre, detrás de la rejilla
 function conFuego(g) { const u = { t: { value: 0 } }, m = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.17), new THREE.ShaderMaterial({ uniforms: u, vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.); }', fragmentShader: 'varying vec2 u; uniform float t; void main(){ float a = .32 + .16*sin(u.x*17. + t*3.1) + .1*sin(u.x*31. - t*4.3) + .09*sin(u.x*9. - t*1.9); float k = step(u.y, a + .28), q = step(u.y, a); gl_FragColor = vec4(vec3(mix(.12, mix(.62, 1., q), k)), 1.); }' })); m.position.set(-1.55, 0.45, -1.6605); g.add(m); return (t) => { u.t.value = t; }; }
+function suela(m) { const P = [], az2 = (i, k) => ((Math.sin(i * 127.1 + k * 311.7) * 43758.5) % 1 + 1) % 1; for (let i = 0; i < 46; i++) P.push([new THREE.SphereGeometry(0.0022 + 0.002 * az2(i, 1), 5, 3).translate((az2(i, 2) - 0.5) * 0.062, -0.0018, -0.05 + az2(i, 3) * 0.19), 0.85, 0.1, 1, 1]); for (let i = 0; i < 4; i++) { const x = (az2(i, 5) - 0.5) * 0.04, z = -0.03 + i * 0.045, c = new THREE.CatmullRomCurve3([V(x - 0.03, -0.002, z), V(x - 0.008, -0.005, z + 0.014), V(x + 0.012, -0.0035, z - 0.01), V(x + 0.03, -0.005, z + 0.012)]); P.push([new THREE.TubeGeometry(c, 9, 0.0042, 5), 0.16, 0.02, 1]); } return modela(P, m); }

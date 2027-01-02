@@ -5,6 +5,9 @@ export { arrancar, pausar };
 const hz = (m) => 440 * 2 ** ((m - 69) / 12), ya = (f) => (...x) => { const s = audio(); if (s) f(s.t, s.salida, ...x); };
 export const son = {
   roza: ya((t, d) => tono(d, 880, 880, t, 0.07, 0.02)), coge: ya((t, d) => { soplo(d, t, 0.18, 0.14, 'bandpass', 600, 1300, 1); tono(d, 150, 210, t, 0.14, 0.08, 'triangle'); }), deja: ya((t, d) => { tono(d, 130, 62, t, 0.16, 0.4, 'triangle'); soplo(d, t, 0.09, 0.2, 'lowpass', 1200, 300); }),
+  // el lápiz en la libreta, y pasar una hoja
+  apunta: ya((t, d) => { [0, 0.09, 0.17, 0.3, 0.37].forEach((q, i) => soplo(d, t + q, 0.07, 0.11 + 0.03 * (i % 2), 'bandpass', 2600 + i * 240, 1700, 2.5)); tono(d, hz(64), hz(64), t + 0.42, 1.1, 0.035, 'triangle'); tono(d, hz(71), hz(71), t + 0.5, 1.3, 0.03, 'triangle'); }),
+  pasa: ya((t, d) => { soplo(d, t, 0.16, 0.12, 'bandpass', 1500, 3600, 0.8); soplo(d, t + 0.1, 0.08, 0.07, 'highpass', 3000, 2000); }), madera: ya((t, d) => { for (let i = 0; i < 6; i++) soplo(d, t + i * 0.07, 0.07, 0.09, 'bandpass', 380 + i * 30, 320, 4); tono(d, 140, 75, t + 0.48, 0.12, 0.25, 'triangle'); }),
   // la pista: un acorde de cuerda que se abre
   pista: ya((t, d) => { [45, 52, 57, 60, 64, 71].forEach((m, i) => { for (const k of [1, 1.006]) tono(d, hz(m) * k, hz(m) * k, t + i * 0.09, 3.6 - i * 0.2, 0.06, 'sawtooth', 900 + i * 160); }); tono(d, hz(83), hz(83), t + 0.55, 2.4, 0.05, 'triangle'); }),
   mentira: ya((t, d) => { [41, 47, 50].forEach((m) => tono(d, hz(m), hz(m) * 0.985, t, 2.8, 0.1, 'sawtooth', 420)); }), verdad: ya((t, d) => { [48, 55, 60, 64].forEach((m, i) => tono(d, hz(m), hz(m), t + i * 0.3, 4.5, 0.07, 'triangle', 1400)); }),

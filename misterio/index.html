@@ -14,12 +14,13 @@
   <h1>La última luz del faro</h1>
   <p>Una noche de tormenta, un hotel junto al faro y una muerte que nadie explica. Eres el detective.</p>
   <div id="escenas" role="group" aria-label="Elige la escena"><button data-n="1" aria-pressed="true">1 · La cocina</button><button data-n="2" aria-pressed="false">2 · La habitación</button></div>
+  <p id="cerrada">La habitación se abre al resolver la cocina.</p>
   <p id="cuenta"></p>
   <p class="aparte">A Tomás solo lo ves tú.</p>
   <div class="fila"><button class="si" id="gafas" hidden>Entrar con las gafas</button><button id="aqui">Jugar aquí</button></div>
   <p id="sin" hidden>Está hecha para las gafas: abre esta página en su navegador. Aquí también puedes jugarla tocando la pantalla.</p>
 </main>
-<div id="mandos"><button id="salir">Salir</button><p id="dice" aria-live="polite" hidden></p><p id="ayuda"></p><span id="nombre" hidden></span></div>
+<div id="mandos"><button id="salir">Salir</button><button id="libreta" hidden>Libreta</button><button id="girar" hidden>Darle la vuelta</button><p id="dice" aria-live="polite" hidden></p><p id="ayuda"></p><span id="nombre" hidden></span></div>
 <section id="fin" hidden><h2></h2><p></p><div class="botones"></div></section>
 <div id="titulo" hidden></div>
 <script type="module" src="misterio.js"></script>
