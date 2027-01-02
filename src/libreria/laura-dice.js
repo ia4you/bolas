@@ -261,6 +261,19 @@ export const DICE = {
   picara_15: 'Te he visto sonreír. No lo niegues, que lo tengo apuntado.',
   picara_16: 'Si me ganas a las damas, te hago tortitas. Y si pierdes, también.',
   picara_17: 'Hoy mando yo. Y mando que descanses.',
+  teva_1: 'Qué buena idea, un té para los dos.',
+  teva_2: 'Ay, sí. Un té calentito me apetece mucho.',
+  teya_1: 'Qué bien huele. ¿Nos lo tomamos en el sofá?',
+  teya_2: 'Gracias, mi vida. Vamos al sofá, que se está muy a gusto.',
+  te_1: 'Cuidado, que quema un poquito.',
+  te_2: 'Está buenísimo. Te ha salido perfecto.',
+  te_3: 'Esto es vida. Un té, el sofá y tu compañía.',
+  te_4: 'Qué calentita está la taza. Me gusta tenerla entre las manos.',
+  te_5: 'Pon lo que quieras en la tele, que contigo todo me gusta.',
+  te_6: 'Un sorbito más. Despacio, que no hay prisa.',
+  te_7: 'Tenemos que hacer esto más a menudo.',
+  tefin_1: 'Se acabó. Me ha sentado de maravilla.',
+  tefin_2: 'Qué rico estaba. Gracias por hacerlo.',
 };
 // Los temas. De cada uno va sacando frases al azar y no repite ninguna hasta haberlas dicho todas (se acuerda de una visita a otra)
 export const TEMAS = {
@@ -295,6 +308,10 @@ export const TEMAS = {
   ven: ['ven_1'],
   arropa: ['arropa_1', 'arropa_2', 'arropa_3'],
   gesto: ['gesto_1', 'gesto_2', 'gesto_3', 'gesto_4'],
+  teva: ['teva_1', 'teva_2'],
+  teya: ['teya_1', 'teya_2'],
+  te: ['te_1', 'te_2', 'te_3', 'te_4', 'te_5', 'te_6', 'te_7'],
+  tefin: ['tefin_1', 'tefin_2'],
 };
 // los días de «Mal», debajo de la frase
 export const AYUDA = 'Si se te hace muy cuesta arriba, el 024 es gratis y atiende a cualquier hora.';

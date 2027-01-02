@@ -6,7 +6,7 @@ import { V, PI, C, cil, bola, Pieza, texturado } from './comun.js';
 import { son } from './sonido.js';
 const X0 = 6.76, X1 = 7.38, Z0 = 7.62, Z1 = 8.28, Y1 = 1.2, VERDE = 0xc9d6cb;
 // donde se puede dejar: [x0, z0, x1, z1, altura]
-const MESAS = [[-2.3, 3.88, -1.4, 4.42, 0.39], [4.68, 6.63, 5.42, 7.37, 0.79]];
+export const MESAS = [[-2.3, 3.88, -1.4, 4.42, 0.39], [4.68, 6.63, 5.42, 7.37, 0.79]];
 function etiqueta() { const c = document.createElement('canvas'); c.width = 512; c.height = 160; const x = c.getContext('2d'); x.fillStyle = '#f3e3bb'; x.fillRect(0, 0, 512, 160); x.fillStyle = '#1f5f6c'; x.fillRect(0, 0, 512, 16); x.fillRect(0, 144, 512, 16); for (const o of [0, 256]) { x.fillStyle = '#d98a2b'; x.beginPath(); x.arc(o + 128, 62, 30, PI, 0); x.fill(); x.fillStyle = '#1f5f6c'; x.fillRect(o + 74, 62, 108, 7); x.fillRect(o + 90, 74, 76, 5); x.font = `800 38px ${LETRA}`; x.textAlign = 'center'; x.fillText('Del lago', o + 128, 124); } return new THREE.CanvasTexture(c); }
 export function crearNevera(g, luces, amb, todo, luzC) {
   const pon = (b, l = luces, id = null, o) => { const m = new THREE.Mesh(hornear(b.geo(), { ...amb, luces: l, id }), texturado); return id ? luzC.con(m, o) : m; }, caja = (x0, y0, z0, x1, y1, z1) => [new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0, 3, 5, 3), [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2]];

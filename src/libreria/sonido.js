@@ -46,6 +46,9 @@ export const son = {
   chapa: ya((t, d) => { tono(d, 2300, 1500, t, 0.05, 0.07, 'triangle'); soplo(d, t + 0.02, 0.4, 0.13, 'highpass', 3000, 5200, 0.7); tono(d, 3100, 3000, t + 0.45, 0.2, 0.02, 'sine'); tono(d, 3500, 3400, t + 0.56, 0.16, 0.014, 'sine'); }),
   posa: ya((t, d) => { tono(d, 1900, 1850, t, 0.16, 0.03, 'sine'); tono(d, 210, 130, t, 0.08, 0.14, 'triangle'); }),
   trago: ya((t, d) => { tono(d, 190, 330, t, 0.09, 0.12, 'sine'); tono(d, 260, 170, t + 0.1, 0.08, 0.06, 'sine'); }),
+  silba: ya((t, d) => { for (const [f, v] of [[1480, 0.02], [1866, 0.012]]) { tono(d, f * 0.8, f, t, 0.5, v, 'sine'); tono(d, f, f * 1.02, t + 0.4, 1.1, v, 'sine'); tono(d, f * 1.02, f * 0.85, t + 1.4, 0.5, v * 0.6, 'sine'); } soplo(d, t, 1.8, 0.018, 'highpass', 4200, 5200, 0.7); }), // la tetera, bajito
+  echaTe: ya((t, d, k = 0) => { soplo(d, t, 0.14, 0.035, 'bandpass', 900 + 900 * k, 1100 + 1000 * k, 1.6); tono(d, 420 + 420 * k + Math.random() * 120, 560 + 520 * k, t, 0.05, 0.014); }),
+  sorbe: ya((t, d) => { soplo(d, t, 0.32, 0.05, 'bandpass', 1500, 2700, 1.8); tono(d, 200, 300, t + 0.5, 0.08, 0.07, 'sine'); }),
   ah: ya((t, d) => { soplo(d, t + 0.35, 0.6, 0.09, 'bandpass', 1100, 650, 1.1); }),
   ventana: ya((t, d, abre) => { tono(d, abre ? 520 : 380, abre ? 760 : 300, t, 0.09, 0.05, 'triangle'); soplo(d, t + 0.05, 0.5, 0.06, 'bandpass', abre ? 700 : 1400, abre ? 1500 : 600, 1.2); if (abre) soplo(d, t + 0.3, 1.4, 0.05, 'bandpass', 900, 1500, 0.6); else tono(d, 170, 95, t + 0.62, 0.12, 0.14, 'triangle'); }),
   clic: ya((t, d) => { tono(d, 900, 700, t, 0.04, 0.06); }),

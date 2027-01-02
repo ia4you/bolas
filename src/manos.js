@@ -62,6 +62,12 @@ export class Mano {
     }));
     this.punta.copy(this.huesos['index-finger-tip'].position);
   }
+  // Una forma ya calculada (la de la mano derecha; la izquierda es su espejo): h, giro de cada hueso respecto al anterior
+  fija(h) {
+    if (!this.huesos) return; const s = this.lado === 'right' ? 1 : -1;
+    for (const c of this.cadenas) for (const n of c) { const b = this.huesos[n], r = this.rel[n], q = h[n]; b.position.copy(r.p).applyQuaternion(r.padre.quaternion).add(r.padre.position); b.quaternion.copy(r.padre.quaternion).multiply(qF.set(q[0], q[1] * s, q[2] * s, q[3]).normalize()); }
+    this.punta.copy(this.huesos['index-finger-tip'].position);
+  }
   // Manos reales: cada hueso copia la articulación que ven las cámaras de las gafas
   seguir(joints) {
     if (!this.huesos) return;
